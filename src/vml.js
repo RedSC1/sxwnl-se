@@ -55,8 +55,10 @@ var tu1={
   this.vs=dx,  this.vx=x0+4*dx,  this.vy=y0-3*dy; //vs对应32角分(放大区参数)
   //画地图
   this.can.height = this.can.height;
+  this.ctx.fillStyle = '#F8FCFB';
+  this.ctx.fillRect(0, 0, this.w, this.h);
   this.ctx.beginPath();
-  this.ctx.fillStyle = '#D0D0D0';
+  this.ctx.fillStyle = '#D5E2E0';
   for(i=0; i<ditu0.length; i+=2){
     if(ditu0[i]==1e7) i++,c=1;
     else c=0;
@@ -68,19 +70,19 @@ var tu1={
   this.ctx.fill();
   //创建坐标
   this.ctx.beginPath();
-  this.ctx.strokeStyle="#00FF00";
+  this.ctx.strokeStyle="#86ABA8";
 
   for(i=0;i<=6;i++){ //画水平网格线(y刻度)
    c = y0 - i*dy +0.5; //加0.5使线变细
    this.ctx.moveTo(x0, c);
    this.ctx.lineTo(x0+dx*8, c);
-   if(i) ht_text(this.ctx, x0+2,c, 15*i+'('+(i>3?'+':'')+30*(i-3)+')', '#000000', '12px 宋体');
+   if(i) ht_text(this.ctx, x0+3,c+2, 15*i+'('+(i>3?'+':'')+30*(i-3)+')', '#1F3A3C', '11px sans-serif');
   }
   for(i=0;i<=8;i++){ //画竖直网格线(x刻度)
    c = x0 + i*dx + 0.5; //加0.5使线变细
    this.ctx.moveTo(c, y0);
    this.ctx.lineTo(c, y0-dy*6);
-   if(i>0&&i<8) ht_text(this.ctx, c-10,y0, 30*(i-4)+'('+(i<=4?45*i:45*i-360)+')', '#000000', '12px 宋体');
+   if(i>0&&i<8) ht_text(this.ctx, c-12,y0+3, 30*(i-4)+'('+(i<=4?45*i:45*i-360)+')', '#1F3A3C', '11px sans-serif');
   }
   this.ctx.stroke();
   //创建地标
@@ -90,13 +92,13 @@ var tu1={
    J = J/45, W = W/30+3;
    J = x0+dx*J-5;
    W = y0-dy*W-8;
-   ht_text(this.ctx,J,W, '·'+this.diming[i+2], '#000000', '12px 宋体' );
+   ht_text(this.ctx,J,W, '·'+this.diming[i+2], '#07585C', '11px sans-serif' );
   }
  },
 
  draw1:function(sm,J,W,bei){ //地平坐标中画日、月。sm日或月,J经度,W纬度,bei为真时,表示坐标图中的0度为正北,否则为正南
   //经纬度转为格数
-  var col = sm=='sun' ? '#FF0000' : '#B0A070';
+  var col = sm=='sun' ? '#D92B2B' : '#B8860B';
   if(bei) J = J - Math.PI;
   J = rad2rrad(J);
   W = W*180/Math.PI/15;
@@ -105,7 +107,7 @@ var tu1={
  },
  draw1b:function(sm,J,W,gst){ //时角坐标中画日、月。sm日或月,赤经,赤纬,恒星时
   //经纬度转为格数
-  var col = sm=='sun' ? '#FF0000' : '#B0A070';
+  var col = sm=='sun' ? '#D92B2B' : '#B8860B';
   W = W*180/Math.PI/30+3;
   J = rad2mrad(J-gst)*180/Math.PI/45;
   ht_oval2(this.ctx,this.x0+J*this.dx, this.y0-W*this.dy, 4, col);
@@ -118,8 +120,8 @@ var tu1={
   sr = v/32*sr/60,  mr = v/32*mr/60; //日月面大小转为点数
   if(Math.abs(dJ)>3.5*this.dx || Math.abs(dW)>2.5*this.dy) return; //出界
   //画日月
-  ht_oval2(this.ctx,this.vx,    this.vy,   sr, '#FF0000');
-  ht_oval2(this.ctx,this.vx+dJ, this.vy-dW,mr, '#A0A000');
+  ht_oval2(this.ctx,this.vx,    this.vy,   sr, '#D92B2B');
+  ht_oval2(this.ctx,this.vx+dJ, this.vy-dW,mr, '#B89600');
  },
  draw2b:function(J1,W1,J2,W2, mr,er,Er){ //画月食放大图,转入月、地影坐标及视半径(前者为月),半径单位是角秒。未做大气折射的修正。
   var dJ=-rad2rrad(J1-J2), dW=W1-W2, v=this.vs/2;
@@ -127,9 +129,9 @@ var tu1={
   dJ = v/32*dJ/60,   dW = v/32*dW/60;   //坐标转为点数
   er = v/32*er/60, Er = v/32*Er/60, mr = v/32*mr/60; //日月面大小转为点数
   if(Math.abs(dJ)>3.5*this.dx || Math.abs(dW)>2.5*this.dy) return; //出界
-  ht_oval2(this.ctx,this.vx+dJ, this.vy-dW,mr, '#A0A000');         //月亮
-  ht_oval2(this.ctx,this.vx,    this.vy,   Er, 'rgba(0,0,0,0.2)'); //半影
-  ht_oval2(this.ctx,this.vx,    this.vy,   er, 'rgba(0,0,0,0.4)'); //本影
+  ht_oval2(this.ctx,this.vx+dJ, this.vy-dW,mr, '#B89600');         //月亮
+  ht_oval2(this.ctx,this.vx,    this.vy,   Er, 'rgba(7,88,92,0.22)'); //半影
+  ht_oval2(this.ctx,this.vx,    this.vy,   er, 'rgba(7,88,92,0.48)'); //本影
  },
  draw3:function(J,W,bl){ //画出日食中心线，J,W为某中心点的地标，bl表示是否保留路径
   var i, ph = this.rsph;
@@ -140,7 +142,7 @@ var tu1={
    ph[ph.length] = J, ph[ph.length] = W;
   }
   this.ctx.beginPath();
-  this.ctx.strokeStyle = '#FF0000';
+  this.ctx.strokeStyle = '#D92B2B';
   for(i=0;i<ph.length;i+=2){
     J = ph[i], W = ph[i+1];
     this.ctx.moveTo(J,W);
@@ -160,10 +162,12 @@ var tu2={
   var i,a,js,xc,yc;
   var R=this.eR, R2=this.eR*1.2;
   this.can.height = this.can.height; //清除画布
-  ht_oval1(this.ctx,this.x0,this.y0,R,'#000000'); //画地球圆
+  this.ctx.fillStyle = '#F8FCFB';
+  this.ctx.fillRect(0, 0, this.can.width, this.can.height);
+  ht_oval1(this.ctx,this.x0,this.y0,R,'#1F3A3C'); //画地球圆
   //画黄赤道与地心极轴
-  ht_line(this.ctx,this.x0-R2, this.y0,    this.x0+R2,  this.y0,    '#000000');
-  ht_line(this.ctx,this.x0,    this.y0+R2, this.x0,     this.y0-R2, '#000000');
+  ht_line(this.ctx,this.x0-R2, this.y0,    this.x0+R2,  this.y0,    '#6F908E');
+  ht_line(this.ctx,this.x0,    this.y0+R2, this.x0,     this.y0-R2, '#6F908E');
 
   for(i=0;i<as.length;i++){ //画斜线
    a = as[i];
@@ -175,17 +179,17 @@ var tu2={
     xc = r*cos(s);
     yc = r*sin(s);
     k = (k+dk)/(1-k*dk);
-    ht_text(this.ctx,400,210,"贝黄交线", "#FF0000", '20px 宋体');
+    ht_text(this.ctx,388,210,"贝黄交线", "#C81E1E", 'bold 16px sans-serif');
    }else{
     //在赤道贝塞尔坐标中显示北极
     js = Math.PI/2-a.I[1];
-    ht_oval2(this.ctx, this.x0, this.y0-R*cos(js), 3, js>0?'#00a0ff':'#000000');
-    ht_text(this.ctx,400,210,"贝赤交线", "#FF0000", '20px 宋体');
+    ht_oval2(this.ctx, this.x0, this.y0-R*cos(js), 3, js>0?'#07585C':'#1F3A3C');
+    ht_text(this.ctx,388,210,"贝赤交线", "#C81E1E", 'bold 16px sans-serif');
    }
-   ht_text(this.ctx,10,30,"影轴-贝塞尔交线", "#FF0000", '16px 宋体');
+   ht_text(this.ctx,14,18,"影轴-贝塞尔交线", "#07585C", 'bold 15px sans-serif');
    //画线斜线
    ht_line(this.ctx, this.x0-R2,  this.y0-(k*(-1.2-xc)+yc)*R,
-                     this.x0+R2,  this.y0-(k*( 1.2-xc)+yc)*R, '#000000');
+                     this.x0+R2,  this.y0-(k*( 1.2-xc)+yc)*R, '#162223');
   }
  }
 };
@@ -231,7 +235,7 @@ var tu3={
   this.lineArr( [ p1[n1],p1[n1+1],  p2[n2],p2[n2+1] ], color ); //p1与p2两线头部连接
  },
  draw:function(F, J0,W0, eR, jb, tylx){ //jb局部放大参数
-  var col1 = '#FF6060', col2 = '#80F080', n;
+  var col1 = '#D93636', col2 = '#1F9D68', n;
   touY.setlx(tylx,J0,W0, jb);
   this.x0 = eR * 2.2 / 2;
   this.y0 = eR * 2.2 / 2;
@@ -240,9 +244,11 @@ var tu3={
   eR /= jb[2];
   this.eR = eR;
 
+  this.ctx.fillStyle = '#F8FCFB';
+  this.ctx.fillRect(0, 0, this.can.width, this.can.height);
 
-  this.lineArr(ditu1,'#808080'); //地图shape
-  this.lineArr(ditu2,'#D0D0FF'); //地图shape(国界)
+  this.lineArr(ditu1,'#5E7A78'); //地图shape
+  this.lineArr(ditu2,'#BDD4D2'); //地图shape(国界)
   this.drawJWQ(24,11); //经纬圈
 
   this.lineArr( F.p1, col1 ); //初亏复圆线1，二次方程第1根

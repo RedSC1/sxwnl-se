@@ -7,25 +7,665 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
 <style>
- td {font-family:宋体,serif; font-size:12px; line-height:150%}
- .bd0   {border: 0px}
- .bd1   {border: 1px solid #888888;padding: 10px}
- .bd2   {border: 2px solid #000000}
- .dTop  {border-top:    1px solid #000000}
- .dBot  {border-bottom: 1px solid #000000}
- .dRig  {border-right:  1px solid #888888}
- .dLef  {border-left:   1px solid #888888}
- .dRB   {border-right: 1px solid #000000;border-bottom: 1px solid #000000}
- .dRT   {border-right: 1px solid #000000;border-top:    1px solid #000000}
- .dBot2 {border-bottom: 1px solid #C0C0C0}
- .dTop2 {border-top:    1px solid #C0C0C0}
+ :root {
+  --teal: #07585C;
+  --teal-dark: #043D40;
+  --teal-light: #D5EBE7;
+  --teal-pale: #EEF6F5;
+  --teal-tint: #F7FBFA;
+  --today-bg: #FFD579;
+  --today-bd: #C88A1E;
+  --border: #7E9B99;
+  --border-soft: #C0D3D1;
+  --ink: #162223;
+  --muted: #4A6263;
+  --red: #C81E1E;
+  --blue: #10529B;
+ }
+ *, *::before, *::after { box-sizing: border-box; }
+ body {
+  margin: 0;
+  padding: 10px 12px 14px;
+  min-height: 100vh;
+  background:
+   radial-gradient(ellipse at 15% 10%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 48%),
+   radial-gradient(ellipse at 85% 85%, rgba(7, 88, 92, 0.28) 0%, rgba(7, 88, 92, 0) 55%),
+   linear-gradient(155deg, #CDE7E4 0%, #9BCBC7 48%, #7BB4B1 100%);
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+ }
+ a { color: var(--blue); text-decoration: none; }
+ a:hover { color: var(--teal); text-decoration: underline; }
+ hr { border: 0; border-top: 1px solid var(--border-soft); margin: 8px 0; }
+ input[type=text], select, textarea {
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: #FFFFFF;
+  border: 1px solid #7E9D9B;
+  border-top-color: #5D7C7A;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 2px rgba(7, 88, 92, 0.08);
+  padding: 1px 5px;
+ }
+ input[type=text], select { height: 24px; vertical-align: middle; }
+ input[type=text]:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #137F85;
+  box-shadow: 0 0 4px rgba(19, 127, 133, 0.35);
+ }
+ input[type=checkbox] { accent-color: var(--teal); vertical-align: middle; margin: 0 3px 0 4px; }
+ #Cb_J, #Cb_W, #Cd_J, #Cd_W, #Cf_J, #Cf_W, #Cp9_J, #Cp9_W, #Cp11_J {
+  width: 94px;
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 12px;
+ }
+ input[type=button], button {
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: linear-gradient(180deg, #FCFEFE 0%, #EBF5F4 49%, #D4E8E5 50%, #E4F2F0 100%);
+  border: 1px solid #729492;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 1px rgba(7, 88, 92, 0.1);
+  padding: 1px 9px;
+  height: 24px;
+  cursor: pointer;
+  vertical-align: middle;
+ }
+ input[type=button]:hover, button:hover {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E3F6F4 49%, #C2E5E0 50%, #D9F0ED 100%);
+  border-color: #127A80;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.92), 0 0 5px rgba(18, 122, 128, 0.35);
+ }
+ input[type=button]:active, button:active {
+  background: linear-gradient(180deg, #C3DDD9 0%, #D6EAE7 100%);
+  box-shadow: inset 0 1px 2px rgba(4, 61, 64, 0.3);
+ }
+ textarea {
+  width: 100%;
+  background: #FCFEFE;
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  margin-top: 8px;
+  resize: vertical;
+ }
+ canvas {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  background: #F8FCFB;
+ }
 
- .cal-nav {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0}
- .cal-nav span {display:flex;align-items:center;gap:4px}
- .cal-nav input {box-sizing:border-box;height:26px;text-align:center}
- .cal-nav input[type=button] {min-width:40px;padding:1px 6px}
- #Cal_y {width:52px}
- #Cal_m {width:32px}
+ /* Win7 Aero Glass Outer Window Frame */
+ .app-shell {
+  width: 96%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 7px 7px;
+  background:
+   linear-gradient(130deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(4, 52, 55, 0.24) 56%, rgba(255, 255, 255, 0.2) 100%),
+   rgba(7, 74, 78, 0.80);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(4, 52, 55, 0.78);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(4, 48, 51, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+ }
+ .app-header, .app-main, .app-footer {
+  width: 100%;
+  border-collapse: collapse;
+ }
+ .app-titlebar {
+  background: transparent;
+  color: #FFFFFF;
+  padding: 6px 4px 5px;
+ }
+ .titlebar-flex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+ }
+ .brand-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  text-shadow: 0 1px 3px rgba(0, 28, 30, 0.75), 0 0 8px rgba(255, 255, 255, 0.28);
+ }
+ .brand-sx {
+  font-family: "KaiTi", "STKaiti", "楷体_GB2312", serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #FFD579;
+  letter-spacing: 1px;
+ }
+ .brand-twl {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+ }
+ .brand-se {
+  display: inline-block;
+  padding: 0 5px;
+  background: linear-gradient(180deg, #FFE49E 0%, #FFD579 50%, #F2BE52 51%, #FFD579 100%);
+  color: var(--teal-dark);
+  font: 700 italic 11.5px/16px Arial, sans-serif;
+  border-radius: 2px;
+  border: 1px solid rgba(4, 61, 64, 0.45);
+  text-shadow: none;
+ }
+ .clock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 12px;
+  color: #F2FAF9;
+  text-shadow: 0 1px 2px rgba(0, 28, 30, 0.7);
+ }
+ .clock-bar select {
+  height: 22px;
+  font-size: 12px;
+  padding: 0 4px;
+  border-color: rgba(4, 52, 55, 0.75);
+  background: rgba(255, 255, 255, 0.92);
+ }
+ #Clock1 {
+  color: #FFD579;
+  font-weight: 700;
+  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+ }
+ #Clock2 {
+  color: #FFFFFF;
+  font-weight: 700;
+  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+ }
+ .clock-sep { color: rgba(213, 235, 231, 0.65); }
+
+ /* Inner Client Frame inside Aero Glass Bezel */
+ .app-stationbar {
+  background: linear-gradient(180deg, #EDF7F5 0%, #D5EBE7 52%, #C9E3DF 100%);
+  padding: 4px 10px;
+  border: 1px solid rgba(4, 61, 64, 0.55);
+  border-bottom: 1px solid #9CB9B6;
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+ }
+ .station-flex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+ }
+ .station-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+ }
+ .station-lbl { font-weight: 700; color: var(--teal-dark); font-size: 12.5px; }
+ #Sel1 { min-width: 82px; }
+ #Sel2 { min-width: 90px; }
+ #Cal_zdzb {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: var(--teal-dark);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #9CB9B6;
+  padding: 1px 6px;
+  border-radius: 2px;
+ }
+ .station-hint { font-size: 11.5px; color: #2D5254; }
+
+ .app-navbar {
+  background: linear-gradient(180deg, #FAFDFD 0%, #E9F4F2 49%, #DCECE9 50%, #EDF6F4 100%);
+  padding: 5px 10px;
+  border-left: 1px solid rgba(4, 61, 64, 0.55);
+  border-right: 1px solid rgba(4, 61, 64, 0.55);
+  border-bottom: 2px solid var(--teal);
+  box-shadow: inset 0 1px 0 #FFFFFF;
+ }
+ .nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+ }
+ .nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 25px;
+  padding: 0 9px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: linear-gradient(180deg, #FFFFFF 0%, #EDF6F5 49%, #D6EAE7 50%, #E7F3F1 100%);
+  border: 1px solid #7C9C9A;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  text-decoration: none;
+ }
+ .nav-btn:hover {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E3F6F4 49%, #C2E5E0 50%, #D9F0ED 100%);
+  border-color: #127A80;
+  color: var(--teal-dark);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 5px rgba(18, 122, 128, 0.28);
+  text-decoration: none;
+ }
+ .nav-btn.is-active {
+  background: linear-gradient(180deg, #168287 0%, #096266 49%, #05494C 50%, #085D61 100%);
+  color: #FFFFFF;
+  border-color: var(--teal-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(4, 61, 64, 0.22);
+ }
+ .nav-help { margin-left: auto; color: var(--teal-dark); }
+
+ .app-main {
+  background: #FFFFFF;
+  border-left: 1px solid rgba(4, 61, 64, 0.55);
+  border-right: 1px solid rgba(4, 61, 64, 0.55);
+ }
+ .app-main > tbody > tr > td { padding: 8px 10px; vertical-align: top; }
+ .bd0 { border: 0; }
+ .bd1 { border: 0; }
+ .bd2 { border: 2px solid var(--ink); }
+ .dTop { border-top: 1px solid var(--border); }
+ .dBot { border-bottom: 1px solid var(--border); }
+ .dRig { border-right: 1px solid var(--border-soft); }
+ .dLef { border-left: 1px solid var(--border-soft); }
+ .dRB { border-right: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); padding: 8px; }
+ .dRT { border-right: 1px solid var(--border-soft); border-top: 1px solid var(--border-soft); }
+ .dBot2 { border-bottom: 1px solid var(--border-soft); }
+ .dTop2 { border-top: 1px solid var(--border-soft); }
+
+ #help {
+  background: #F4FAF9;
+  border-bottom: 2px solid var(--teal);
+  padding: 10px 14px;
+  line-height: 1.7;
+ }
+ #help a { font-weight: 700; }
+
+ /* Page 1 split & compact sidebar */
+ .p1-side {
+  width: 296px;
+  background: #F7FBFA;
+  border-right: 1px solid var(--border-soft);
+ }
+ .p1-main { width: auto; }
+ .side-panel {
+  border: 1px solid #B6CECB;
+  border-radius: 3px;
+  background: #FFFFFF;
+  margin-bottom: 7px;
+  box-shadow: 0 1px 2px rgba(7, 88, 92, 0.05);
+ }
+ .side-panel:last-child { margin-bottom: 0; }
+ .side-panel-hd {
+  background: linear-gradient(180deg, #E8F5F3 0%, #D5EBE7 52%, #C9E3DF 100%);
+  color: var(--teal-dark);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-bottom: 1px solid #B6CECB;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+ }
+ .side-panel-bd {
+  padding: 5px 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+ }
+ #Cal5 {
+  font-family: "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow-x: auto;
+ }
+ .cal-ev-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 3px 0;
+  border-bottom: 1px dashed #DCE9E7;
+ }
+ .cal-ev-group:last-child { border-bottom: 0; padding-bottom: 0; }
+ .cal-ev-lbl {
+  flex: 0 0 auto;
+  background: var(--teal-pale);
+  color: var(--teal-dark);
+  border: 1px solid var(--border-soft);
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 1px;
+ }
+ .cal-ev-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 8px;
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 11.5px;
+ }
+ .cal-ev-item em { font-style: normal; color: var(--teal); font-weight: 700; }
+ .side-tips { margin: 0; padding-left: 15px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+ .side-tips li { margin-bottom: 2px; }
+ .side-tips li:last-child { margin-bottom: 0; }
+ .tip-em { color: var(--red); font-weight: 700; }
+
+ /* Calendar navigation & grid */
+ .cal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  background: linear-gradient(180deg, #F6FBFA 0%, #E7F2F0 100%);
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+ }
+ .cal-nav span { display: inline-flex; align-items: center; gap: 3px; }
+ .cal-nav input { text-align: center; }
+ .cal-nav input[type=button] { min-width: 40px; padding: 1px 7px; }
+ #Cal_y { width: 56px; font-weight: 700; }
+ #Cal_m { width: 34px; font-weight: 700; }
+
+ .cal-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: 1px solid #7F9E9C;
+  background: #FFFFFF;
+ }
+ .cal-era {
+  background: linear-gradient(180deg, #178287 0%, #07585C 49%, #044548 50%, #096368 100%);
+  color: #FFFFFF;
+  padding: 5px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--teal-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  text-shadow: 0 1px 2px rgba(0, 28, 30, 0.55);
+ }
+ .cal-era-lg { font-family: "Songti SC", "SimSun", 宋体, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+ .cal-era-sm { font-family: "Songti SC", "SimSun", 宋体, serif; font-size: 12.5px; font-weight: 700; }
+ .cal-head {
+  width: 14.2857%;
+  background: linear-gradient(180deg, #E8F5F3 0%, #D5EBE7 52%, #C9E3DF 100%);
+  color: var(--ink);
+  font-family: "Songti SC", "SimSun", 宋体, serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  padding: 4px 2px;
+  border: 1px solid #B5CECB;
+ }
+ .cal-head.cal-wknd { color: var(--red); }
+ .cal-empty, .cal-cell {
+  border: 1px solid #E3EEEC;
+  vertical-align: top;
+  text-align: center;
+  height: 74px;
+  padding: 12px 3px 4px;
+ }
+ .cal-empty { background: #F9FCFC; }
+ .cal-wknd-cell { background: #FFFDFC; }
+ .cal-cell { cursor: pointer; transition: background-color 0.08s ease; }
+ .cal-cell:hover { background: #E9F5F3; }
+ .cal-cell.cal-today {
+  background: var(--today-bg);
+  box-shadow: inset 0 0 0 1.5px var(--today-bd);
+ }
+ .cal-cell.cal-today:hover { background: #FFCA59; }
+ .cal-day-top { line-height: 1.08; margin-bottom: 2px; }
+ .cal-num {
+  font-family: "Arial Black", "Arial-Black", Impact, sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: #000000;
+  letter-spacing: -0.3px;
+ }
+ .cal-num-hol { color: #EE0000; }
+ .cal-day-sub {
+  font-family: "Songti SC", "SimSun", 宋体, serif;
+  font-size: 12px;
+  line-height: 1.25;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+ }
+ .cal-sym { margin-right: 2px; font-weight: 700; }
+ .cal-sym-shuo { color: #544D18; }
+ .cal-sym-wang { color: #D97706; }
+ .cal-sym-xian { color: #B45309; }
+ .cal-sym-jq { color: #15803D; }
+ .cal-hol-a { color: var(--red); font-weight: 700; }
+ .cal-hol-b { color: var(--blue); }
+ .cal-lun-m { color: var(--teal); font-weight: 700; }
+ .cal-lun { color: #3A4E50; }
+
+ /* Floating tooltip */
+ #Cal_pan {
+  position: fixed;
+  z-index: 999;
+  width: 196px;
+  display: none;
+  pointer-events: none;
+ }
+ #Cal_pan_in {
+  background: linear-gradient(180deg, rgba(16, 114, 119, 0.96) 0%, rgba(7, 88, 92, 0.96) 50%, rgba(5, 67, 70, 0.96) 100%);
+  color: #FFFFFF;
+  border: 1px solid var(--teal-dark);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(4, 52, 55, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  padding: 6px 9px;
+  font-size: 11.5px;
+  line-height: 1.48;
+  text-align: left;
+ }
+ .pan-hd {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FFD579;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  padding-bottom: 2px;
+  margin-bottom: 3px;
+ }
+ .pan-meta { color: #D5EBE7; }
+ .pan-ev { color: #FFD579; margin-top: 2px; }
+ .pan-hol { color: #FFE4E4; margin-top: 2px; }
+
+ /* Feature page toolbars & outputs */
+ .ctrl-bar {
+  background: linear-gradient(180deg, #F6FBFA 0%, #E7F2F0 100%);
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  line-height: 2.0;
+  text-align: left;
+ }
+ .note-box {
+  background: #F6FAFA;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--teal);
+  padding: 7px 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+  color: var(--muted);
+ }
+ .mono-out {
+  background: #FCFEFE;
+  border: 1px solid var(--border-soft);
+  padding: 9px 11px;
+  margin-top: 8px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-x: auto;
+  text-align: left;
+ }
+
+ /* Page 3 */
+ .p3-side { width: 292px; border-right: 1px solid var(--border-soft); background: #F9FCFC; }
+ #Cal_zb table {
+  width: 100%;
+  background: #9DB9B7 !important;
+  border-collapse: separate;
+  border-spacing: 1px;
+  margin-top: 6px;
+ }
+ #Cal_zb td { background: #FFFFFF !important; padding: 5px 6px !important; font-size: 12px; }
+ #Cal_zb pre {
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.42;
+  margin: 0;
+ }
+ #Cb_zb {
+  background: var(--teal-tint);
+  border: 1px solid var(--border-soft);
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+ }
+ #Cb_b1, #Cb_b2 {
+  vertical-align: top;
+  background: #F9FCFC;
+  border: 1px solid var(--border-soft);
+  padding: 8px 10px;
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+ }
+ #Cb_zb:empty, #Cb_b1:empty, #Cb_b2:empty { display: none; }
+
+ /* Page 6 天象 grouped chips */
+ .tx-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 6px 0;
+  text-align: left;
+ }
+ .tx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 5px;
+  padding: 5px 8px;
+  background: #F7FBFA;
+  border: 1px solid var(--border-soft);
+ }
+ .tx-lbl {
+  font-weight: 700;
+  color: var(--teal-dark);
+  min-width: 68px;
+ }
+ .tx-row a {
+  display: inline-block;
+  padding: 1px 7px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EAF3F1 100%);
+  border: 1px solid #96B3B1;
+  border-radius: 2px;
+  color: var(--ink);
+  font-size: 12px;
+ }
+ .tx-row a:hover {
+  background: var(--teal);
+  color: #FFFFFF;
+  border-color: var(--teal-dark);
+  text-decoration: none;
+ }
+
+ /* Page 9, 10, 11, 12, 13 */
+ #Cp9_out table { border-collapse: collapse; margin-top: 6px; }
+ #Cp9_out td {
+  border: 1px solid var(--border-soft);
+  padding: 5px 9px;
+  vertical-align: top;
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+ }
+ #Cp10_b1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  margin: 5px 0;
+ }
+ #Cp10_b1 a {
+  display: inline-block;
+  padding: 1px 6px;
+  background: #FFFFFF;
+  border: 1px solid #95B2B0;
+  border-radius: 2px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+ }
+ #Cp10_b1 a:hover { background: var(--teal); color: #FFFFFF; text-decoration: none; }
+ #Cp10_tz table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+ #Cp10_tz td { border: 1px solid var(--border-soft); padding: 6px 8px; font-size: 12px; }
+ #Cp10_tz tr[bgcolor="#EEFFEE"] td { background: var(--teal-light) !important; font-weight: 700; color: var(--teal-dark); }
+ #Cal6 {
+  background: #F9FCFC;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--teal);
+  padding: 9px 11px;
+  margin-top: 8px;
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: nowrap;
+  overflow-x: auto;
+ }
+ #Cal6 i { font-style: normal; }
+ #GJ2_out table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+ #GJ2_out td {
+  border: 1px solid var(--border-soft);
+  padding: 4px 8px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+ }
+ #GJ2_out tr:first-child td { background: var(--teal-light); font-weight: 700; text-align: center; }
+
+ .const-page { text-align: left; line-height: 1.7; font-size: 13px; }
+ .const-sec {
+  background: linear-gradient(180deg, #E8F5F3 0%, #D5EBE7 100%);
+  color: var(--teal-dark);
+  border-left: 3px solid var(--teal);
+  padding: 3px 10px;
+  margin: 10px 0 5px;
+  font-weight: 700;
+  font-size: 13px;
+ }
+ .const-sec:first-child { margin-top: 0; }
+
+ /* Footer */
+ .app-footer {
+  background: var(--teal-pale);
+  border: 1px solid rgba(4, 61, 64, 0.55);
+  border-top: 1px solid var(--border-soft);
+  border-radius: 0 0 3px 3px;
+  overflow: hidden;
+ }
+ .app-footer td { padding: 5px 10px; font-size: 11.5px; color: var(--muted); }
+ .foot-tools { border-bottom: 1px solid var(--border-soft); text-align: center; }
+ .foot-copy { background: #F5FAF9; text-align: center; line-height: 1.5; }
+ .foot-orig { color: var(--red); }
 </style>
 <!--js1S-->
 <script language=javascript src=tools.js></script><!--工具函数-->
@@ -40,51 +680,83 @@
 <!--js1E-->
 </head>
 <body>
-<center>
-<table width=770 cellspacing=0 cellpadding=2>
-  <tr><td width="100%" align=right>
-  <!--本地时间--><span id=Clock1 style='color:red;font-weight:bold'></span>
-  <!--时区选择--><select id=Sel_zhou onchange="change_zhou()"></select> <select id=Sel_dq onchange="change_dq()"></select>
-  <!--外地时间--><span id=Sel_sqsm></span>&nbsp;<span id=Clock2 style='font-weight:bold;color:blue'></span>
+<div class="app-shell">
+<table class="app-header" cellspacing=0 cellpadding=0>
+  <tr><td class="app-titlebar">
+   <div class="titlebar-flex">
+    <div class="brand-wrap">
+     <span class="brand-sx">寿星</span><span class="brand-twl">天文历</span>
+     <b class="brand-se" title="Second Edition">SE</b>
+    </div>
+    <div class="clock-bar">
+     <span>本地 <span id=Clock1></span></span>
+     <span class="clock-sep">|</span>
+     <!--时区选择--><select id=Sel_zhou onchange="change_zhou()"></select> <select id=Sel_dq onchange="change_dq()"></select>
+     <!--外地时间--><span id=Sel_sqsm></span> <span id=Clock2></span>
+    </div>
+   </div>
   </td></tr>
 
-  <tr><td width="100%" bgcolor="#D5EBE7">
-  <!--软件版本--><span style='font-family:楷体_GB2312,serif;font-size:16px;color:#FF0000;font-weight:bold'>寿星</span><span style='font-size:12px;font-weight:bold'><i>天文历</i></span> <b title="Second Edition" style="font: bold italic 15px Arial,sans-serif;color:#07585C">SE</b>
-  <!--经纬选择--><select id=Sel1 onchange="change(0)" style="width:80px"></select> <select id=Sel2 onchange="change2()"></select>
-  <!--经度纬度--><span id=Cal_zdzb></span>
+  <tr><td class="app-stationbar">
+   <div class="station-flex">
+    <div class="station-left">
+     <span class="station-lbl">观测站</span>
+     <!--经纬选择--><select id=Sel1 onchange="change(0)"></select> <select id=Sel2 onchange="change2()"></select>
+     <!--经度纬度--><span id=Cal_zdzb></span>
+    </div>
+    <span class="station-hint">按住 Ctrl 移出月历格可锁定当日摘要</span>
+   </div>
   </td></tr>
 
-  <tr><td>
-  <input type=button onclick="showPage(1)" value="月历">
-  <input type=button onclick="showPage(2)" value="年历">
-  <input type=button onclick="showPage(3)" value="日月食"> <input type=button onclick="showPage(4)" value="地方食">
-  <input type=button onclick="showPage(5)" value="星历">
-  <a href='javascript:showPage(6)'>天象</a>
-  <a href='javascript:showPage(7)'>恒星</a>
-  <a href='javascript:showPage(8)'>气朔</a>
-  <a href='javascript:showPage(9)'>升降</a>
-  <input type=button onclick="showPage(10)" value="日食概略">
-  <a href='javascript:showPage(11)'>八字</a>
-  <a href='javascript:showPage(12)'>工具</a>
-  <a href='javascript:showPage(13)'>常数</a>
-  <a href='readme.htm'>帮助</a>
+  <tr><td class="app-navbar">
+   <div class="nav-list">
+    <button type="button" class="nav-btn is-active" id=nav_1 onclick="showPage(1)">月历</button>
+    <button type="button" class="nav-btn" id=nav_2 onclick="showPage(2)">年历</button>
+    <button type="button" class="nav-btn" id=nav_3 onclick="showPage(3)">日月食</button>
+    <button type="button" class="nav-btn" id=nav_4 onclick="showPage(4)">地方食</button>
+    <button type="button" class="nav-btn" id=nav_5 onclick="showPage(5)">星历</button>
+    <button type="button" class="nav-btn" id=nav_6 onclick="showPage(6)">天象</button>
+    <button type="button" class="nav-btn" id=nav_7 onclick="showPage(7)">恒星</button>
+    <button type="button" class="nav-btn" id=nav_8 onclick="showPage(8)">气朔</button>
+    <button type="button" class="nav-btn" id=nav_9 onclick="showPage(9)">升降</button>
+    <button type="button" class="nav-btn" id=nav_10 onclick="showPage(10)">日食概略</button>
+    <button type="button" class="nav-btn" id=nav_11 onclick="showPage(11)">八字</button>
+    <button type="button" class="nav-btn" id=nav_12 onclick="showPage(12)">工具</button>
+    <button type="button" class="nav-btn" id=nav_13 onclick="showPage(13)">常数</button>
+    <a class="nav-btn nav-help" href="readme.htm">帮助</a>
+   </div>
   </td></tr>
 </table>
 
 
-<table width=770 class=bd1>
+<table class="app-main">
 <!--帮助-->
 <tr><td class=dBot2 colspan=2 id=help style="display:none"></td></tr>
 
 <!--月历表-->
 <tr id=page1>
- <td width="35%" valign=top style='line-height: 150%' class=dRig>
-  <br><b>　提示：</b>如果按住ctrl键不放，再将鼠标移出日历区，即可保持该日信息摘要不变；日月升降是本地时间，气朔时刻是北京时间；输入公元前212年方法是B212或*212或-211；BC4713至9999年有效,<font color=red><b><i>BC722年以后与实历相符。</i></b></font><br><br>
-  <!--日月出没--><div align=center id=Cal5></div><br>
-  <!--月相节气--><div align=center id=Cal4></div>
+ <td class="p1-side" valign=top>
+  <div class="side-panel">
+   <div class="side-panel-hd">日月升降（当地时间）</div>
+   <!--日月出没--><div class="side-panel-bd" id=Cal5></div>
+  </div>
+  <div class="side-panel">
+   <div class="side-panel-hd">本月气朔月相（北京时间）</div>
+   <!--月相节气--><div class="side-panel-bd" id=Cal4></div>
+  </div>
+  <div class="side-panel">
+   <div class="side-panel-hd">使用说明</div>
+   <div class="side-panel-bd">
+    <ul class="side-tips">
+     <li>按住 <b>Ctrl</b> 移出日历区可保持当日信息摘要不变。</li>
+     <li>公元前 212 年可输入 <code>B212</code>、<code>*212</code> 或 <code>-211</code>。</li>
+     <li>BC4713 至 9999 年有效，<span class="tip-em">BC722 年以后与实历相符。</span></li>
+    </ul>
+   </div>
+  </div>
  </td>
 
- <td width="65%" valign=top>
+ <td class="p1-main" valign=top>
 <table width="100%" cellspacing=0 cellpadding=0><!--月历表-->
  <tr><td>
   <div class="cal-nav">
@@ -101,43 +773,49 @@
 
 <!--年历表-->
 <tr id=page2 style="display:none"><td class=dBot2 colspan=2>
-  公元<input type=text size=4 id=Cp2_y value=2008>年<input type=checkbox id=Cp2_tg checked>时刻/干支
-  <input type=button onclick="getNianLi(0)"  value="确定">
-  <input type=button onclick="getNianLi(-1)"  value="年↑">
-  <input type=button onclick="getNianLi(1)" value="年↓">
-  年数<input type=text size=2 id=Cp2_n value=2>
-  <input type=button onclick="getNianLiN()"  value="多年">
-  <div id=Cal7></div>
+  <div class="ctrl-bar">
+   公元<input type=text size=4 id=Cp2_y value=2008>年
+   <label><input type=checkbox id=Cp2_tg checked>时刻/干支</label>
+   <input type=button onclick="getNianLi(0)"  value="确定">
+   <input type=button onclick="getNianLi(-1)"  value="年↑">
+   <input type=button onclick="getNianLi(1)" value="年↓">
+   年数<input type=text size=2 id=Cp2_n value=2>
+   <input type=button onclick="getNianLiN()"  value="多年">
+  </div>
+  <div id=Cal7 class="mono-out"></div>
 </td></tr>
 
 <!--日月食图表-->
 <tr id=page3 style="display:none">
- <td width="35%" valign=top style='line-height: 150%' class=dRig>
-  <div align=center>暂停<input id=Cal_pause type=checkbox checked></div><br>
+ <td class="p3-side" valign=top>
+  <div align=center><label><input id=Cal_pause type=checkbox checked>暂停即时坐标</label></div>
   <div id=Cal_zb></div>
  </td>
 
- <td width="65%" valign=top>
+ <td valign=top>
 <table width="100%" cellspacing=0 cellpadding=0>
  <tr><td>
- 经度<input id=Cb_J type=text size=11 value=0>纬度<input id=Cb_W type=text size=9 value=0>海拔<input id=Cb_high type=text size=2 value=0>km
- 北/南<input id=Cb_bei type=checkbox>  时角坐标<input id=Cb_sjzb type=checkbox>
+ <div class="ctrl-bar">
+ 经度<input id=Cb_J type=text size=11 value=0> 纬度<input id=Cb_W type=text size=9 value=0> 海拔<input id=Cb_high type=text size=2 value=0>km
+ <label><input id=Cb_bei type=checkbox>北/南</label>
+ <label><input id=Cb_sjzb type=checkbox>时角坐标</label>
  <a href="javascript:showHelp(2)">帮助</a><br>
- 公元<input id=Cb_y type=text size=4 value=2008>年<input id=Cb_m type=text size=2 value=8 maxleng=2>月<input id=Cb_d type=text size=2 value=1>日<input id=Cb_t type=text size=8 value="18:17:15">时间<select id=Cb_ut><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select>
- NASA<input id=Cb_nasa type=checkbox>
+ 公元<input id=Cb_y type=text size=4 value=2008>年<input id=Cb_m type=text size=2 value=8 maxleng=2>月<input id=Cb_d type=text size=2 value=1>日<input id=Cb_t type=text size=8 value="18:17:15"> 时间<select id=Cb_ut><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select>
+ <label><input id=Cb_nasa type=checkbox>NASA</label>
  <input type=button value="今" onclick="tu_calc(0)"><br>
  朔望粗定位
  <input type=button value="&lt;-" onclick="tu_calc(4)"><input type=button value="朔" onclick="tu_calc(5)"><input type=button value="+&gt;" onclick="tu_calc(6)">
  <input type=button value="&lt;-" onclick="tu_calc(7)"><input type=button value="望" onclick="tu_calc(8)"><input type=button value="+&gt;" onclick="tu_calc(9)">
  步长<input type=text id=Cb_step size=3 value=300>秒
  <input type=button value="&lt;-" onclick="tu_calc(1)"><input type=button value="确定" onclick="tu_calc(2)"><input type=button value="+&gt;" onclick="tu_calc(3)">
- 日食路径<input id=Cb_phSave type=checkbox>
+ <label><input id=Cb_phSave type=checkbox>日食路径</label>
+ </div>
  </td></tr>
  <tr><td id=Cb_zb></td></tr>
  <tr><td align=center><canvas id="Can1" width="480" height="350"></canvas></td></tr>
- <tr><td align=center><font color=red>本图表中，天坐标(横坐标方位角,纵坐标高度角)与地坐标合用，括号内为地标。</font></td></tr>
- <tr><td>
-   <table width="100%" cellspacing=0 cellpadding=0><tr>
+ <tr><td align=center><div class="note-box">本图表中，天坐标(横坐标方位角,纵坐标高度角)与地坐标合用，括号内为地标。</div></td></tr>
+ <tr><td style="padding-top:8px">
+   <table width="100%" cellspacing=6 cellpadding=0><tr>
    <td id=Cb_b1 width="50%"></td><!--日食界线表-->
    <td id=Cb_b2 width="50%"></td><!--日月食时刻表-->
    </tr></table>
@@ -147,11 +825,13 @@
 </tr>
 
 <!--地方日食表-->
-<tr id=page4 style="display:none"><td class=dBot2 colspan=2 align=center>
- 公元<input id=Cc_y type=text size=4 value=2008>年<input id=Cc_m type=text size=2 value=8 maxleng=2>月<input id=Cc_d type=text size=2 value=1>日
- <input type=button value="&lt;-" onclick="dfRS(1)"><input type=button value="朔" onclick="dfRS(0)"><input type=button value="+&gt;" onclick="dfRS(2)">
- NASA<input id=Cc_nasa type=checkbox> 时间<select id=Cc_ut><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select><br>
- <textarea cols=107 rows=15 id=Cc_db>*地名,纬度,经度,海拔(米)
+<tr id=page4 style="display:none"><td class=dBot2 colspan=2>
+ <div class="ctrl-bar">
+  公元<input id=Cc_y type=text size=4 value=2008>年<input id=Cc_m type=text size=2 value=8 maxleng=2>月<input id=Cc_d type=text size=2 value=1>日
+  <input type=button value="&lt;-" onclick="dfRS(1)"><input type=button value="朔" onclick="dfRS(0)"><input type=button value="+&gt;" onclick="dfRS(2)">
+  <label><input id=Cc_nasa type=checkbox>NASA</label> 时间<select id=Cc_ut><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select>
+ </div>
+ <textarea cols=107 rows=12 id=Cc_db>*地名,纬度,经度,海拔(米)
 北京, 39.93, 116.37,  31  # 天津, 39.14, 117.19,   3  # 太原, 37.87, 112.56, 778
 沈阳, 41.78, 123.41,  41  # 长春, 43.89, 125.31, 237  # 上海, 31.23, 121.46,   5
 南京, 32.05, 118.76,   9  # 杭州, 30.29, 120.17,  42  # 拉萨, 29.66,  91.13,3658
@@ -162,108 +842,152 @@
 武汉, 30.60, 114.30,  25  # 广州, 23.13, 113.27,   7  # 昆明, 25.05, 102.72,1891
 台北, 25.03, 121.50,   9  # 哈市, 45.80, 126.53, 150
 
-</textarea><br>
- <textarea cols=107 rows=15 id=Cc_tb></textarea><br>
- P1指两圆相初亏切点的方位，从日面北点起算(赤道坐标系中,日面顶点)，向东测量。日面在我们的视觉平面上，按上北下南左东右西确定方向。<br>
- P2指复圆方位角。V1,V2也是切点方位，起算点从地平坐标中的日面顶点开始。<br>
- 食分中的*号表示日没食分，食甚发生在日没后；#号表示日出食分，食甚发生在日出前。
+</textarea>
+ <textarea cols=107 rows=13 id=Cc_tb></textarea>
+ <div class="note-box">
+  P1 指两圆相初亏切点的方位，从日面北点起算(赤道坐标系中,日面顶点)，向东测量。日面在我们的视觉平面上，按上北下南左东右西确定方向。<br>
+  P2 指复圆方位角。V1,V2 也是切点方位，起算点从地平坐标中的日面顶点开始。<br>
+  食分中的 <b>*</b> 号表示日没食分，食甚发生在日没后；<b>#</b> 号表示日出食分，食甚发生在日出前。
+ </div>
 </td></tr>
 
 <!--行星星历表-->
-<tr id=page5 style="display:none"><td class=dBot2 colspan=2 align=center>
+<tr id=page5 style="display:none"><td class=dBot2 colspan=2>
+ <div class="ctrl-bar">
  <select id=Cd_xt>
   <option value=1 selected>水星</option><option value=2>金星</option>
   <option value=3>火星</option><option value=4>木星</option>
   <option value=5>土星</option><option value=6>天王</option>
   <option value=7>海王</option><option value=8>冥王</option>
   <option value=9>太阳</option><option value=10>月亮</option>
- </select> 
+ </select>
  <input id=Cd_y type=text size=4 value=2008>年<input id=Cd_m type=text size=2 value=1 maxleng=2>月<input id=Cd_d type=text size=2 value=1>日 <input id=Cd_t type=text size=8 value="00:00:00">
  时间<select id=Cd_ut><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select> <a href="javascript:showHelp(4)">帮助</a><br>
  经度<input id=Cd_J type=text size=10 value=0>
  纬度<input id=Cd_W type=text size=8 value=0>
  间隔<input id=Cd_dt type=text size=4 value=1>(天)
  个数<input id=Cd_n type=text size=4 value=10>
- <input type=button value="确定" onclick="pCalc()"><br>
- <textarea cols=64 rows=20 id=Cd_tab></textarea><br>
+ <input type=button value="确定" onclick="pCalc()">
+ </div>
+ <textarea cols=64 rows=20 id=Cd_tab></textarea>
 </td></tr>
 
 <!--天象表-->
-<tr id=page6 style="display:none"><td class=dBot2 colspan=2 align=center>
-<input id=Ce_y type=text size=4 value=2008>年<input id=Ce_m type=text size=2 value=1 maxleng=2>月<input id=Ce_d type=text size=2 value=1>日 TD
-个数<input id=Ce_n type=text size=4 value=10>
-<a href="javascript:showHelp(5)">帮助</a><br>
-<a href="javascript:tianXiang(1,0)">月亮近点</a> <a href="javascript:tianXiang(2,0)">月亮远点</a>
-<a href="javascript:tianXiang(3,0)">月亮升交</a> <a href="javascript:tianXiang(4,0)">月亮降交</a>
-<a href="javascript:tianXiang(5,0)">地球近日</a> <a href="javascript:tianXiang(6,0)">地球远日</a><br>
-<a href="javascript:tianXiang(7,0)">水东大距</a> <a href="javascript:tianXiang(8,0)">水西大距</a>
-<a href="javascript:tianXiang(9,0)">金东大距</a> <a href="javascript:tianXiang(10,0)">金西大距</a><br>
-[赤经合月] <a href="javascript:tianXiang(11,1)">水</a>
-<a href="javascript:tianXiang(11,2)">金</a> <a href="javascript:tianXiang(11,3)">火</a>
-<a href="javascript:tianXiang(11,4)">木</a> <a href="javascript:tianXiang(11,5)">土</a>
-<a href="javascript:tianXiang(11,6)">天</a> <a href="javascript:tianXiang(11,7)">海</a><br>
-[黄经合日] <a href="javascript:tianXiang(12,1)">水上</a>
-<a href="javascript:tianXiang(12,2)">金上</a> <a href="javascript:tianXiang(12,3)">火</a>
-<a href="javascript:tianXiang(12,4)">木</a> <a href="javascript:tianXiang(12,5)">土</a>
-<a href="javascript:tianXiang(12,6)">天</a> <a href="javascript:tianXiang(12,7)">海</a>
-[行星顺留] <a href="javascript:tianXiang(14,1)">水</a>
-<a href="javascript:tianXiang(14,2)">金</a> <a href="javascript:tianXiang(14,3)">火</a>
-<a href="javascript:tianXiang(14,4)">木</a> <a href="javascript:tianXiang(14,5)">土</a>
-<a href="javascript:tianXiang(14,6)">天</a> <a href="javascript:tianXiang(14,7)">海</a><br>
-[黄经冲日] <a href="javascript:tianXiang(13,1)">水下</a>
-<a href="javascript:tianXiang(13,2)">金下</a> <a href="javascript:tianXiang(13,3)">火</a>
-<a href="javascript:tianXiang(13,4)">木</a> <a href="javascript:tianXiang(13,5)">土</a>
-<a href="javascript:tianXiang(13,6)">天</a> <a href="javascript:tianXiang(13,7)">海</a>
-[行星逆留] <a href="javascript:tianXiang(15,1)">水</a>
-<a href="javascript:tianXiang(15,2)">金</a> <a href="javascript:tianXiang(15,3)">火</a>
-<a href="javascript:tianXiang(15,4)">木</a> <a href="javascript:tianXiang(15,5)">土</a>
-<a href="javascript:tianXiang(15,6)">天</a> <a href="javascript:tianXiang(15,7)">海</a><br>
-<textarea cols=64 rows=20 id=Ce_tab></textarea><br>
+<tr id=page6 style="display:none"><td class=dBot2 colspan=2>
+<div class="ctrl-bar">
+ <input id=Ce_y type=text size=4 value=2008>年<input id=Ce_m type=text size=2 value=1 maxleng=2>月<input id=Ce_d type=text size=2 value=1>日 TD
+ 个数<input id=Ce_n type=text size=4 value=10>
+ <a href="javascript:showHelp(5)">帮助</a>
+</div>
+<div class="tx-groups">
+ <div class="tx-row">
+  <span class="tx-lbl">日地月</span>
+  <a href="javascript:tianXiang(1,0)">月亮近点</a>
+  <a href="javascript:tianXiang(2,0)">月亮远点</a>
+  <a href="javascript:tianXiang(3,0)">月亮升交</a>
+  <a href="javascript:tianXiang(4,0)">月亮降交</a>
+  <a href="javascript:tianXiang(5,0)">地球近日</a>
+  <a href="javascript:tianXiang(6,0)">地球远日</a>
+  <a href="javascript:tianXiang(7,0)">水东大距</a>
+  <a href="javascript:tianXiang(8,0)">水西大距</a>
+  <a href="javascript:tianXiang(9,0)">金东大距</a>
+  <a href="javascript:tianXiang(10,0)">金西大距</a>
+ </div>
+ <div class="tx-row">
+  <span class="tx-lbl">赤经合月</span>
+  <a href="javascript:tianXiang(11,1)">水</a>
+  <a href="javascript:tianXiang(11,2)">金</a>
+  <a href="javascript:tianXiang(11,3)">火</a>
+  <a href="javascript:tianXiang(11,4)">木</a>
+  <a href="javascript:tianXiang(11,5)">土</a>
+  <a href="javascript:tianXiang(11,6)">天</a>
+  <a href="javascript:tianXiang(11,7)">海</a>
+  <span class="tx-lbl" style="margin-left:12px">黄经合日</span>
+  <a href="javascript:tianXiang(12,1)">水上</a>
+  <a href="javascript:tianXiang(12,2)">金上</a>
+  <a href="javascript:tianXiang(12,3)">火</a>
+  <a href="javascript:tianXiang(12,4)">木</a>
+  <a href="javascript:tianXiang(12,5)">土</a>
+  <a href="javascript:tianXiang(12,6)">天</a>
+  <a href="javascript:tianXiang(12,7)">海</a>
+ </div>
+ <div class="tx-row">
+  <span class="tx-lbl">黄经冲日</span>
+  <a href="javascript:tianXiang(13,1)">水下</a>
+  <a href="javascript:tianXiang(13,2)">金下</a>
+  <a href="javascript:tianXiang(13,3)">火</a>
+  <a href="javascript:tianXiang(13,4)">木</a>
+  <a href="javascript:tianXiang(13,5)">土</a>
+  <a href="javascript:tianXiang(13,6)">天</a>
+  <a href="javascript:tianXiang(13,7)">海</a>
+  <span class="tx-lbl" style="margin-left:12px">顺留 / 逆留</span>
+  <a href="javascript:tianXiang(14,1)">水顺</a>
+  <a href="javascript:tianXiang(14,2)">金顺</a>
+  <a href="javascript:tianXiang(14,3)">火顺</a>
+  <a href="javascript:tianXiang(14,4)">木顺</a>
+  <a href="javascript:tianXiang(14,5)">土顺</a>
+  <a href="javascript:tianXiang(14,6)">天顺</a>
+  <a href="javascript:tianXiang(14,7)">海顺</a>
+  <a href="javascript:tianXiang(15,1)">水逆</a>
+  <a href="javascript:tianXiang(15,2)">金逆</a>
+  <a href="javascript:tianXiang(15,3)">火逆</a>
+  <a href="javascript:tianXiang(15,4)">木逆</a>
+  <a href="javascript:tianXiang(15,5)">土逆</a>
+  <a href="javascript:tianXiang(15,6)">天逆</a>
+  <a href="javascript:tianXiang(15,7)">海逆</a>
+ </div>
+</div>
+<textarea cols=64 rows=18 id=Ce_tab></textarea>
 </td></tr>
 
 <!--恒星星历表-->
-<tr id=page7 style="display:none"><td class=dBot2 colspan=2 align=center>
+<tr id=page7 style="display:none"><td class=dBot2 colspan=2>
+<div class="ctrl-bar">
 <select id=Cf_xk onchange='javascript:showHXK(this.options[this.selectedIndex].value)'></select>
 <select id=Cf_lx><option value=0>视位置</option><option value=1>站坐标</option><option value=2>平位置</option></select>
 <input id=Cf_y type=text size=4 value=2008>年<input id=Cf_m type=text size=2 value=1 maxleng=2>月<input id=Cf_d type=text size=2 value=1>日 <input id=Cf_t type=text size=8 value="00:00:00">
 时间<select id=Cf_ut><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select>
-略短章<input id=Cf_nsn type=checkbox><br>
-
+<label><input id=Cf_nsn type=checkbox>略短章</label><br>
 经度<input id=Cf_J type=text size=10 value=0>
 纬度<input id=Cf_W type=text size=8 value=0>
-
 间隔<input id=Cf_dt type=text size=4 value=10>(天)
 个数<input id=Cf_n type=text size=4 value=10>
 <input type=button value="确定" onclick="aCalc()">
-<a href="javascript:showHelp(6)">帮助</a><br>
-<textarea cols=75 rows=15 id=Cf_db style="font-family:宋体,serif;font-size: 12px" wrap=off></textarea><br>
-<textarea cols=75 rows=15 id=Cf_xl style="font-size: 12px"></textarea><br>
+<a href="javascript:showHelp(6)">帮助</a>
+</div>
+<textarea cols=75 rows=13 id=Cf_db wrap=off></textarea>
+<textarea cols=75 rows=14 id=Cf_xl></textarea>
 </td></tr>
 
 <!--气朔表-->
 <tr id=page8 style="display:none"><td class=dBot2 colspan=2>
+<div class="ctrl-bar">
 <input id=Cp8_y type=text size=4 value=2008>年
 <input id=Cp8_n type=text size=4 value=24>个
 <input type=button value="定朔" onclick="suoCalc(0)" ><input type=button value="定望" onclick="suoCalc(180)">
 <input type=button value="上弦" onclick="suoCalc(90)"><input type=button value="下弦" onclick="suoCalc(270)">
 <input type=button value="任意" onclick="suoCalc(-1)">
 <input type=button value="定气" onclick="qiCalc()"><input type=button value="定候" onclick="houCalc()">
-<div id=Cp8_out></div>
+</div>
+<div id=Cp8_out class="mono-out"></div>
 </td></tr>
 
 <!--升降表-->
 <tr id=page9 style="display:none"><td class=dBot2 colspan=2>
+<div class="ctrl-bar">
 经度<input id=Cp9_J type=text size=10 value="0">
 纬度<input id=Cp9_W type=text size=8  value="0">
 <input id=Cp9_y type=text size=4 value=2008>年<input id=Cp9_m type=text size=2 value=1 maxleng=2>月<input id=Cp9_d type=text size=2 value=1>日
-<input type=button value="确定" onclick="shengjiang()"> <input type=button value="太阳升降" onclick="shengjiang2()"> <input type=button value="时差表" onclick="shengjiang3()"><br>
-<div id=Cp9_out></div>
+<input type=button value="确定" onclick="shengjiang()"> <input type=button value="太阳升降" onclick="shengjiang2()"> <input type=button value="时差表" onclick="shengjiang3()">
+</div>
+<div id=Cp9_out class="mono-out"></div>
 </td></tr>
 
 <!--日食概略图-->
 <tr id=page10 style="display:none"><td class=dBot2 colspan=2>
 <table width="100%" cellspacing=0 cellpadding=0>
  <tr><td>
+ <div class="ctrl-bar">
  公元<input id=Cp10_y type=text size=4 value=2008>年<input id=Cp10_m type=text size=2 value=8 maxleng=2>月
  月数<input type=text id=Cp10_an size=3 value=200>
  <input type=button value="搜索" onclick="tuGL_search(0)">
@@ -279,20 +1003,21 @@
   <option value=6585.32>沙罗</option>
   <option value=346.620>食年</option>
  </select>
- 界线<input type=checkbox id=Cp10_showJX checked>
+ <label><input type=checkbox id=Cp10_showJX checked>界线</label>
  <input type=button value="&lt;-" onclick="tu2_calc(3)"><input type=button value="特征" onclick="tu2_calc(2)"><input type=button value="+&gt;" onclick="tu2_calc(4)">
  <input type=button value="界线表" onclick="tu2_jxb()">
 
  <hr>
 
- 黄/赤<input type=checkbox id=Cp10_hc>
+ <label><input type=checkbox id=Cp10_hc>黄/赤</label>
  步数<input type=text id=Cp10_bn size=3 value=10>
  <input type=button value="确定" onclick="tu2_calc(5)">
-
+ </div>
  </td></tr>
  <tr><td id=Cp10_tz></td></tr>
- <tr><td align=center><canvas id="Can2" width="480" height="420"></canvas></td></tr>
+ <tr><td align=center style="padding:8px 0"><canvas id="Can2" width="480" height="420"></canvas></td></tr>
  <tr><td id=Can3_pan>
+ <div class="ctrl-bar">
  平面中心:经<input type=textbox id=Cp10_J0 value="0" size=5>纬<input type=textbox id=Cp10_W0 value="0" size=5>
  球半径<input type=textbox id=Cp10_eR value="250" size=5>
  <select id=Cp10_tylx>
@@ -323,17 +1048,21 @@
  y0<input id=Cp10_y0 type=text size=3 value="0">
  dx<input id=Cp10_dx type=text size=3 value="10">
  dy<input id=Cp10_dy type=text size=3 value="10">
-
+ </div>
  </td></tr>
- <tr><td align=center><canvas id="Can3" width="700" height="520"></canvas></td></tr>
- <tr><td><hr>　小圆点为北极,北极向阳高亮,背阳变黑,只显示最后一条线的北极。站在日心观测，斜线为白道，水平线为赤道(用户可选黄道)，竖直线过地心自转轴(或黄轴)，大圆是贝塞尔基面上的地球圆面。方位角给出大阳的地平坐标。全的食分为月日视径比，食带宽的单位是千米。<br>
-　类型：T全食，T0无中心全食，T1有中心全食但本影没有完全进入，A环食，A0无中心环食，A1有中心环食但伪本影没有全部进入地球，P偏食，H环全环，H2全全环，H3环全全。因为只采用二点线性插值，所以P类型(γ值较大时)的精度稍差一些。
+ <tr><td align=center style="padding:8px 0"><canvas id="Can3" width="700" height="520"></canvas></td></tr>
+ <tr><td>
+  <div class="note-box">
+   小圆点为北极，北极向阳高亮，背阳变黑，只显示最后一条线的北极。站在日心观测，斜线为白道，水平线为赤道(用户可选黄道)，竖直线过地心自转轴(或黄轴)，大圆是贝塞尔基面上的地球圆面。方位角给出太阳的地平坐标。全的食分为月日视径比，食带宽的单位是千米。<br>
+   类型：T全食，T0无中心全食，T1有中心全食但本影没有完全进入，A环食，A0无中心环食，A1有中心环食但伪本影没有全部进入地球，P偏食，H环全环，H2全全环，H3环全全。因为只采用二点线性插值，所以P类型(γ值较大时)的精度稍差一些。
+  </div>
  </td></tr>
 </table>
 </td></tr>
 
 <!--命理八字-->
 <tr id=page11 style="display:none"><td class=dBot2 colspan=2>
+ <div class="ctrl-bar">
  经度 <input id=Cp11_J type=text size=10 value="0"> 公元
  <input type=text id=Cml_y size=4 maxlength=5 value='2008'>年
  <input type=text id=Cml_m size=2 maxlength=2 value='01'>月
@@ -341,13 +1070,15 @@
  <input type=text id=Cml_his size=8 value='12:00:00'>
  <input type=button value="确定" onclick='ML_calc()'>
  <input type=button value="此刻" onclick='ML_settime()'>
+ </div>
  <div id=Cal6></div>
 </td></tr>
 
 <!--工具-->
 <tr id=page12 style="display:none"><td class=dBot2 colspan=2>
+ <div class="ctrl-bar">
  儒略日计算1： JD <input id=GJ1_jd type=text size=10 value="2451545"> <input type=button value="确定" onclick='GJ1_calc1()'>
- <span id=GJ1_out style="font-size:16px;color:red"></span><br>
+ <span id=GJ1_out style="font-size:15px;font-weight:700;color:#C81E1E"></span><br>
  儒略日计算2：公元<input id=GJ1_y  type=text size=4 value=2008>年<input id=GJ1_m  type=text size=2 value=1 maxleng=2>月<input id=GJ1_d  type=text size=2 value=1>日<input id=GJ1_t  type=text size=8 value="12:00:00">  <input type=button value="转儒略日" onclick='GJ1_calc2(0)'> <input type=button value="减去上行" onclick='GJ1_calc2(1)'> <input type=button value="年内积日" onclick='GJ1_calc2(2)'><br>
  儒略日计算3：公元<input id=GJ1_y2 type=text size=4 value=2000>年<input id=GJ1_m2 type=text size=2 value=1 maxleng=2>月<input id=GJ1_d2 type=text size=2 value=1>日<input id=GJ1_t2 type=text size=8 value="12:00:00">  <input type=button value="两行相减" onclick='GJ1_calc2(3)'>
  <hr>
@@ -362,14 +1093,15 @@
  <input type=button value="现代" onclick='GJ2_pi()'>
  <input type=button value="现代2" onclick='GJ2_machin.pi()'>
  <input type=button value="清除" onclick='GJ2_cls()'>
- <div id=GJ2_out></div>
+ </div>
+ <div id=GJ2_out class="mono-out"></div>
 
 </td></tr>
 
 
 <!--常数表等-->
-<tr id=page13 style="display:none"><td class=dBot2 colspan=2>
-<center><b>定义常数</b></center>
+<tr id=page13 style="display:none"><td class="dBot2 const-page" colspan=2>
+<div class="const-sec">定义常数</div>
 儒略日：d = 86400秒<br>
 儒略年：y = 365.25d<br>
 儒略世纪：cy = 36525d<br>
@@ -378,7 +1110,7 @@
 光速：c = 299792458米/秒<br>
 <font color=red>注意：</font>J2000.0 = 2451545.0, J2001.0 = J2000.0 + 365.25, 其它类推。<br>
 
-<center><b>初始常数</b></center>
+<div class="const-sec">初始常数</div>
 一AU的光行时间：499.004783806(±0.00000001)秒<br>
 地球赤道半径：6378136.6米<br>
 地球形状引力因子：J<sub>2</sub> = 0.0010826359<br>
@@ -392,7 +1124,7 @@
 黄赤交角：ε<sub>0</sub> = 84381".409 DE405赤道&J2000惯性黄道<br>
 月地质量比：μ = 0.0123000383 = 1/81.300560<br>
 
-<center><b>推导常数</b></center>
+<div class="const-sec">推导常数</div>
 一AU长度：1.49597870691*10<sup>11</sup>米(±3米)<br>
 章动常数(标准历元2000年)：N = 9".2052331<br>
 太阳视差：π = 8".794144<br>
@@ -402,7 +1134,7 @@
 太阳质量：S = GS/G = 1.9888*10<sup>30</sup>千克<br>
 日地质量比：S/E = 332946.050895<br>
 
-<center><b>行星质量系统(太阳与行星质量比)</b></center>
+<div class="const-sec">行星质量系统(太阳与行星质量比)</div>
 太阳：1　　　　　　　　　水星：6023600(±250)<br>
 金星：408523.71(±0.06)　地月：328900.561400<br>
 火星：3098708 (±9)　　　木星：1047.3486(±0.0008)<br>
@@ -410,31 +1142,25 @@
 天王：19412.24(±0.04) 　冥王：1.352*10<sup>8</sup><br>
 根据IAU，2006年第26届大会有关决议，冥王星被定义为矮行星。<br>
 
-<center><b>年长度</b></center>
+<div class="const-sec">年长度</div>
 回归年：365.24218968 - 0.0000000616(t-2000) = 365天05时48分45.1秒 at 2008.0<br>
 恒星年：365.25636306 + 0.0000000010(t-2000) = 365天06时09分09.8秒 at 2008.0<br>
 近点年：365.25963586 + 0.0000000317(t-2000) = 365天06时13分52.6秒 at 2008.0<br>
 食　年：346.62007598 + 0.0000003240(t-2000) = 346天14时52分54.8秒 at 2008.0<br>
-<center><b>月长度</b></center>
+<div class="const-sec">月长度</div>
 朔望月：29.53058885 + 0.0000000022(t-2000) = 29天12时44分02.9秒 at 2008.0<br>
 回归月：27.32158224 + 0.0000000015(t-2000) = 27天07时43分04.7秒 at 2008.0<br>
 恒星月：27.32166155 + 0.0000000019(t-2000) = 27天07时43分11.6秒 at 2008.0<br>
 近点月：27.55454988 - 0.0000000104(t-2000) = 27天13时18分33.1秒 at 2008.0<br>
 交点月：27.21222082 + 0.0000000038(t-2000) = 27天05时05分35.9秒 at 2008.0<br>
-<center><b>说明</b></center>
+<div class="const-sec">说明</div>
 　　年月长度的解析表达取自《2008年中国天文年历》，这些数据通常与早期IAU推荐值有关，常做为教科书标准参考值，本软件实际星历计算采用更理想的解析表达，以便与实际星历计算相符。行星质量系统取自JPL数值积分的初始值。黄经总岁差的IAU2000采用值与其它理论采用值几乎相同，每世纪一般只相差几个毫角秒。
 </td></tr>
 
-<!--版权区-->
-<tr><td class=dTop2 colspan=2 align=center> <font color=red> 邮箱 xunmeng04#163.com 许剑伟(福建莆田第十中学)保留版权 &copy; 2008-2009</font><br>寿星天文历 SE 0.1.0 开发版　由 <a href="https://github.com/RedSC1" target="_blank" rel="noopener">RedSC1</a> 维护
-<br>SE 修订了日月星历、行星修正系数、岁差、章动及气朔快算公式。古历修正表沿用原版。</td></tr>
-
 </table>
 
-<div id=Cal_pan style="font-size:12px; position:absolute; z-index:1; width:160px;
-filter: shadow(#333333,135);display:none">
- <div id=Cal_pan_in style="background-color:#07585C;width:150px;text-align:center;line-height: 150%; color:#FFFFFF;
- display:block;filter:Alpha(opacity=90)">abc</div><br>
+<div id=Cal_pan>
+ <div id=Cal_pan_in>abc</div>
 </div>
 
 <script language=javascript>
@@ -863,7 +1589,7 @@ function tu_calc(ly){ //ly是取时间的方式,xm是计算的项目
   Cb_b1.innerHTML = '';
   return;
  }
- tu1.ecShow(0,0,0,0);
+ if(tu1.ecShow) tu1.ecShow(0,0,0,0);
  Cb_zb.innerHTML = Cb_b1.innerHTML = Cb_b2.innerHTML = '';
 
 }
@@ -954,6 +1680,7 @@ function tu2_calc(fs,jd0){
   if(Cp10_showJX.checked){
     Can2.style.display='none';
     Can3.style.display='block';
+    Can3_pan.style.display = '';
     tu3.init(Can3);
     tu3_buff=rsGS.jieX(jd); //取界线
     var J0=(tu3_buff.zxJ*radd).toFixed(0);
@@ -1160,32 +1887,15 @@ function houCalc(){ //定候测试函数
 function showPage(pg){
   showHelp(0); //关闭可能已打开的帮助页面
   Cal_pause.checked=true;
-  page1.style.display='none';
-  page2.style.display='none';
-  page3.style.display='none';
-  page4.style.display='none';
-  page5.style.display='none';
-  page6.style.display='none';
-  page7.style.display='none';
-  page8.style.display='none';
-  page9.style.display='none';
-  page10.style.display='none';
-  page11.style.display='none';
-  page12.style.display='none';
-  page13.style.display='none';
-  if(pg==1) page1.style.display='block';
-  if(pg==2){page2.style.display='block'; getNianLi(0);} //年历
-  if(pg==3){page3.style.display='block'; tu_calc(2);} //图表
-  if(pg==4) page4.style.display='block'; //地方日食
-  if(pg==5) page5.style.display='block'; //行星星历
-  if(pg==6) page6.style.display='block'; //行星天象
-  if(pg==7) page7.style.display='block'; //恒星星历
-  if(pg==8) page8.style.display='block'; //气朔表
-  if(pg==9) page9.style.display='block'; //升降表
-  if(pg==10) page10.style.display='block'; //食概
-  if(pg==11) page11.style.display='block'; //命理八字
-  if(pg==12) page12.style.display='block'; //工具
-  if(pg==13) page13.style.display='block'; //常数表
+  var i, p, nb;
+  for(i=1;i<=13;i++){
+   p = document.getElementById('page'+i);
+   if(p) p.style.display = (i==pg) ? '' : 'none';
+   nb = document.getElementById('nav_'+i);
+   if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
+  }
+  if(pg==2) getNianLi(0); //年历
+  if(pg==3) tu_calc(2); //图表
 }
 
 /********************
@@ -1381,8 +2091,9 @@ function RTS1(jd,vJ,vW,tz){
 /**********************
 日历(某日)信息页面生成
 **********************/
-function showMessD(n){ //显时本月第n日的摘要信息。调用前应先执月历页面生成，产生有效的lun对象
- if(event){ if(event.ctrlKey) return; }
+function showMessD(n, ev){ //显时本月第n日的摘要信息。调用前应先执月历页面生成，产生有效的lun对象
+ var e = ev || window.event;
+ if(e && e.ctrlKey) return;
  if(!lun.dn||n>=lun.dn) return;
  var vJ = Sel2.vJ-0, vW = Sel2.vW-0;
 
@@ -1393,25 +2104,37 @@ function showMessD(n){ //显时本月第n日的摘要信息。调用前应先执
  if(n==-2) Cal5.bak = Cal5.innerHTML = RTS1(curJD, vJ, vW, curTZ);
  if(n<0) return;
  //显示n指定的日期信息
- var ob = lun.lun[n];
+ var ob = lun.lun[n], s = '', evStr = '', holStr = '';
  Cal5.innerHTML = RTS1(ob.d0, vJ, vW, curTZ);
- if(window.event && window.event.srcElement.tagName=='SPAN'){ //鼠标移过日期上方
-  s  = Ayear2year(ob.y) + '年' + ob.m + '月' + ob.d + '日<br>'
-  s += ob.Lyear3+'年 星期' + JD.Weeks[ob.week] + ' ' + ob.XiZ +'<br>';
-  s += ob.Lyear4+'年 '+ob.Lleap + ob.Lmc + '月' + (ob.Ldn>29?'大 ':'小 ') + ob.Ldc + '日<br>';
-  s += ob.Lyear2+'年 '+ob.Lmonth2+'月 '+ob.Lday2+'日<br>';
-  s += '回历['+ob.Hyear+'年'+ob.Hmonth+'月'+ob.Hday+'日]<br>';
-  s += 'JD '+(ob.d0+J2000)+'('+ob.d0+')<br>';
-  if(ob.yxmc) s += ob.yxmc+' '+ob.yxsj+' ';
-  if(ob.jqmc) s += '定'+ob.jqmc+' '+ob.jqsj+'<br>';
-  else { if(ob.Ljq) s += ob.Ljq+'<br>';}
-  if(ob.A)    s += ob.A +' ';
-  if(ob.B)    s += ob.B +' ';
-  if(ob.C)    s += ob.C;
-  Cal_pan.style.display = 'block'; //先显示再传值屏幕流畅
+ if(e){ //鼠标移过日期单元格
+  s  = '<div class="pan-hd">' + Ayear2year(ob.y) + '年' + ob.m + '月' + ob.d + '日 · 星期' + JD.Weeks[ob.week] + '</div>';
+  s += '<div class="pan-meta">' + ob.Lyear3+'年 ' + ob.XiZ + '</div>';
+  s += '<div>' + ob.Lyear4+'年 '+ob.Lleap + ob.Lmc + '月' + (ob.Ldn>29?'大 ':'小 ') + ob.Ldc + '日</div>';
+  s += '<div>' + ob.Lyear2+'年 '+ob.Lmonth2+'月 '+ob.Lday2+'日</div>';
+  s += '<div class="pan-meta">回历 ['+ob.Hyear+'年'+ob.Hmonth+'月'+ob.Hday+'日]</div>';
+  s += '<div class="pan-meta">JD '+(ob.d0+J2000)+' ('+ob.d0+')</div>';
+  if(ob.yxmc) evStr += ob.yxmc+' '+ob.yxsj+' ';
+  if(ob.jqmc) evStr += '定'+ob.jqmc+' '+ob.jqsj;
+  else if(ob.Ljq) evStr += ob.Ljq;
+  if(evStr) s += '<div class="pan-ev">' + evStr + '</div>';
+  if(ob.A) holStr += ob.A + ' ';
+  if(ob.B) holStr += ob.B + ' ';
+  if(ob.C) holStr += ob.C;
+  if(holStr) s += '<div class="pan-hol">' + holStr + '</div>';
+  Cal_pan.style.display = 'block';
   Cal_pan_in.innerHTML = s;
-  Cal_pan.style.left = window.event.x+document.body.scrollLeft + ( (ob.week>3) ? -180 : 20 )+'px';
-  Cal_pan.style.top  = window.event.y+document.body.scrollTop  - ( (ob.weeki<2)?    0 :100 )+'px';
+  var cx = (e.clientX !== undefined ? e.clientX : e.x || 0);
+  var cy = (e.clientY !== undefined ? e.clientY : e.y || 0);
+  var panW = Cal_pan.offsetWidth || 196;
+  var panH = Cal_pan.offsetHeight || 155;
+  var px = (ob.week > 3) ? (cx - panW - 14) : (cx + 16);
+  var py = (ob.weeki < 2) ? (cy + 12) : (cy - panH - 10);
+  if(px + panW > window.innerWidth - 8) px = window.innerWidth - panW - 8;
+  if(px < 8) px = 8;
+  if(py + panH > window.innerHeight - 8) py = window.innerHeight - panH - 8;
+  if(py < 8) py = 8;
+  Cal_pan.style.left = px + 'px';
+  Cal_pan.style.top  = py + 'px';
  }
 }
 
@@ -1599,25 +2322,24 @@ function K_show(f){
 
 </script>
 
-<br>
-<table width=770 border=0 cellpadding=3 cellspacing=0>
-<tr><td align=center>
-［<a href="javascript:dingQi_v();">定气速度测试</a> <a href="javascript:dingSuo_v();">定朔速度测试</a>］
- ［<a href='javascript:K_show(1)'>气朔计算</a> <a href='javascript:K_show(0)'>清空</a>］
- ［<a href='indexmp.htm'>移动版</a> <a href='https://qaiu.top' target="_blank">QAIU</a> <a
-        href='http://bbs.nongli.net/' target="_blank">农历论坛</a>］
-</td></tr>
-<tr><td>
-<div id=pan_1 style='display:none'>
+<table class="app-footer" border=0 cellpadding=0 cellspacing=0>
+<tr><td class="foot-tools">
+ ［<a href="javascript:dingQi_v();">定气速度测试</a> · <a href="javascript:dingSuo_v();">定朔速度测试</a>］
+ ［<a href='javascript:K_show(1)'>气朔计算</a> · <a href='javascript:K_show(0)'>清空</a>］
+ ［<a href='indexmp.htm'>移动版</a> · <a href='https://qaiu.top' target="_blank" rel="noopener">QAIU</a> · <a href='http://bbs.nongli.net/' target="_blank" rel="noopener">农历论坛</a>］
+<div id=pan_1 style='display:none;margin-top:6px'>
  年首 <input type=text size=4 id=year  value=2000>
  个数 <input type=text size=3 id=testN value=10>
  <input type=button value=粗定气误差 onclick=dingQi_cmp()>
  <input type=button value=粗定朔误差 onclick=dingSuo_cmp()>
 </div>
+<div id=out></div>
 </td></tr>
-<tr><td><div id=out></div></td></tr>
+<tr><td class="foot-copy">
+ <span class="foot-orig">邮箱 xunmeng04#163.com 许剑伟(福建莆田第十中学)保留版权 &copy; 2008-2009</span><br>
+ 寿星天文历 SE 0.1.0 开发版　由 <a href="https://github.com/RedSC1" target="_blank" rel="noopener">RedSC1</a> 维护<br>
+ SE 修订了日月星历、行星修正系数、岁差、章动及气朔快算公式。古历修正表沿用原版。
+</td></tr>
 </table>
-
-
-</center>
+</div>
 </body></html>

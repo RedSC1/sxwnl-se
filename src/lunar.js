@@ -878,75 +878,74 @@ function Lunar(){
 
  //html月历生成,结果返回在lun中,curJD为当前日期(用于设置今日标识)
  this.yueLiHTML=function(By,Bm,curJD){
-  var sty_head =' style="font-family: 宋体,serif; font-size: 14px; text-align: center; background-color: #D5EBE7; color: #000000; font-weight: bold" ';
-  var sty_body =' style="font-family: 宋体,serif; font-size: 12px; text-align: center " ';
-  var sty_date =' style="font-family: Arial Black; text-align: center;font-size: 20px" ';
-  var sty_date2=' style="font-family: Arial Black; text-align: center;font-size: 20px; color: #FF0000" ';
-  var sty_cur  =' style="background-color:#FFD579" ';
-
-  var i,j, c,c2, cr="",isM;
+  var i,j, c,c2, cr="",isM, clsTd, clsNum;
   var ob; //日历物件
 
   this.yueLiCalc(By,Bm);    //农历计算
   //年份处理
   c = this.nianhao +' 农历'+this.Ly+'年【'+this.ShX+'年】'; //干支纪年
-  if(c.length>33) c = '<span style="font-size:12px">'+c+'</span>';
-  else            c = '<span style="font-size:16px;font-weight:bold">'+c+'</span>';
+  if(c.length>36) c = '<span class="cal-era-sm">'+c+'</span>';
+  else            c = '<span class="cal-era-lg">'+c+'</span>';
 
-  var ta0='<tr><td colspan=7 style="background-color:#07585C;color:#FFFFFF">'+c+'</td></tr>'; //显示年号
+  var ta0='<tr><td colspan=7 class="cal-era">'+c+'</td></tr>'; //显示年号
 
   //月历处理
-  ta0+='<tr>'
-	+'<td'+sty_head+'width="%14">日</td>'
-	+'<td'+sty_head+'width="%14">一</td>'
-	+'<td'+sty_head+'width="%14">二</td>'
-	+'<td'+sty_head+'width="%14">三</td>'
-	+'<td'+sty_head+'width="%14">四</td>'
-	+'<td'+sty_head+'width="%14">五</td>'
-	+'<td'+sty_head+'width="%14">六</td></tr>';
+  ta0+='<tr class="cal-head-row">'
+	+'<th class="cal-head cal-wknd">日</th>'
+	+'<th class="cal-head">一</th>'
+	+'<th class="cal-head">二</th>'
+	+'<th class="cal-head">三</th>'
+	+'<th class="cal-head">四</th>'
+	+'<th class="cal-head">五</th>'
+	+'<th class="cal-head cal-wknd">六</th></tr>';
   for(i=0;i<this.dn;i++){ //遍历本月各日(公历)
     //生成i日的日历页面
     ob = this.lun[i];
-    if(!i){ for(j=0;j<this.w0;j++) cr+='<td'+sty_body+'></td>'; } //首行前面的空单元格
+    if(!i){ for(j=0;j<this.w0;j++) cr+='<td class="cal-empty"></td>'; } //首行前面的空单元格
 
     c = '', isM = ''; //文字格式控制项
-    if(ob.A)   c += '<font color=red>' +this.substr2(ob.A,4,'..')+'</font>';
-    if(!c && ob.B)   c = '<font color=blue>'+this.substr2(ob.B,4,'..')+'</font>';
-    if(!c && ob.Ldc=="初一") c = ob.Lleap + ob.Lmc +'月'+ (ob.Ldn==30?'大':'小'); //农历历月(闰月及大小等)
-    if(!c) c = ob.Ldc; //取农历日名称
+    if(ob.A)   c += '<span class="cal-hol-a">' +this.substr2(ob.A,6,'..')+'</span>';
+    if(!c && ob.B)   c = '<span class="cal-hol-b">'+this.substr2(ob.B,6,'..')+'</span>';
+    if(!c && ob.Ldc=="初一") c = '<span class="cal-lun-m">'+ob.Lleap + ob.Lmc +'月'+ (ob.Ldn==30?'大':'小')+'</span>'; //农历历月(闰月及大小等)
+    if(!c) c = '<span class="cal-lun">'+ob.Ldc+'</span>'; //取农历日名称
 
-    if(ob.yxmc=="朔")   isM = '<font color=#505000>●</font>'; //取月相
-    if(ob.yxmc=="望")   isM = '<font color=#F0B000>●</font>'; //取月相
-    if(ob.yxmc=="上弦") isM = '<font color=#F0B000><b>∪</b></font>';
-    if(ob.yxmc=="下弦") isM = '<font color=#F0B000><b>∩</b></font>';
+    if(ob.yxmc=="朔")   isM = '<span class="cal-sym cal-sym-shuo">●</span>'; //取月相
+    if(ob.yxmc=="望")   isM = '<span class="cal-sym cal-sym-wang">●</span>'; //取月相
+    if(ob.yxmc=="上弦") isM = '<span class="cal-sym cal-sym-xian">∪</span>';
+    if(ob.yxmc=="下弦") isM = '<span class="cal-sym cal-sym-xian">∩</span>';
 
-    if(ob.jqmc) isM += '<font color=#00C000>◆</font>'; //定气标记
+    if(ob.jqmc) isM += '<span class="cal-sym cal-sym-jq">◆</span>'; //定气标记
 
-    if(ob.Fjia) c2 = sty_date2; //节日置红色
-    else        c2 = sty_date;
-    c2 += ' onmouseover="showMessD('+i+')"';
-    c2 += ' onmouseout ="showMessD(-1)"';
-    c2 = '<span' + c2 + '>' +ob.d + '</span>'; //公历的日名称
+    clsTd = 'cal-cell';
+    if(ob.week==0 || ob.week==6) clsTd += ' cal-wknd-cell';
+    if(ob.d0 == curJD) clsTd += ' cal-today';
 
-    if(ob.d0 == curJD) c2='<span'+sty_cur+'>'+c2+'</span>'; //今日标识
+    clsNum = ob.Fjia ? 'cal-num cal-num-hol' : 'cal-num';
+    c2 = '<span class="'+clsNum+'">' + ob.d + '</span>'; //公历的日名称
 
-
-    cr += '<td'+sty_body+'width="14%">'+c2+'<br>'+isM+c+'</td>';
-    if(i==this.dn-1) { for(j=0;j<6-ob.week;j++) cr+='<td'+sty_body+'></td>'; } //末行后面的空单元格
+    cr += '<td class="'+clsTd+'" data-di="'+i+'"'
+       +' onmouseover="showMessD('+i+',event)"'
+       +' onmouseout="showMessD(-1,event)"'
+       +' onclick="showMessD('+i+',event,1)">'
+       +'<div class="cal-day-top">'+c2+'</div>'
+       +'<div class="cal-day-sub">'+isM+c+'</div></td>';
+    if(i==this.dn-1) { for(j=0;j<6-ob.week;j++) cr+='<td class="cal-empty"></td>'; } //末行后面的空单元格
     if(i==this.dn-1||ob.week==6) ta0+='<tr>'+cr+'</tr>', cr="";
   }
-  this.pg1='<table border=0 cellpadding=3 cellspacing=1 width="100%">'+ta0+'</table>';
+  this.pg1='<table class="cal-table" border=0 cellpadding=0 cellspacing=0 width="100%">'+ta0+'</table>';
 
   var b2='',b3='',b4='';
   for(i=0;i<this.dn;i++){
     ob=this.lun[i];
-    c = i+1; if(c<10) c='&nbsp;'+c;
+    c = i+1; if(c<10) c='0'+c;
     //if(ob.Ldc =='初一') b1 += c +'日 '+ob.Lleap+ob.Lmc+'月' + (ob.Ldn==30?'大':'小')+' &nbsp;';
-    if(ob.yxmc=='朔'  ||ob.yxmc=="望"  ) b2 += c +'日 ' + ob.yxsj + ob.yxmc + '月 &nbsp;';
-    if(ob.yxmc=='上弦'||ob.yxmc=="下弦") b3 += c +'日 ' + ob.yxsj + ob.yxmc + ' &nbsp;';
-    if(ob.jqmc) b4 += c +'日 ' + ob.jqsj + ob.jqmc + ' &nbsp;';
+    if(ob.yxmc=='朔'  ||ob.yxmc=="望"  ) b2 += '<span class="cal-ev-item"><b>'+c+'日</b> '+ob.yxsj+' <em>'+ob.yxmc+'月</em></span>';
+    if(ob.yxmc=='上弦'||ob.yxmc=="下弦") b3 += '<span class="cal-ev-item"><b>'+c+'日</b> '+ob.yxsj+' <em>'+ob.yxmc+'</em></span>';
+    if(ob.jqmc) b4 += '<span class="cal-ev-item"><b>'+c+'日</b> '+ob.jqsj+' <em>'+ob.jqmc+'</em></span>';
   }
-  this.pg2 = b2+'<br>'+b3+'<br>'+b4;
+  this.pg2 = '<div class="cal-ev-group"><span class="cal-ev-lbl">朔望</span><div class="cal-ev-list">'+b2+'</div></div>'
+           + '<div class="cal-ev-group"><span class="cal-ev-lbl">弦月</span><div class="cal-ev-list">'+b3+'</div></div>'
+           + '<div class="cal-ev-group"><span class="cal-ev-lbl">定气</span><div class="cal-ev-list">'+b4+'</div></div>';
  };
 }
 
