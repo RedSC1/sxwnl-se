@@ -157,7 +157,7 @@ function HDzngxc(t,a){ //光行差黄道修正(恒星周年光行差),精度一�
 function CDzngxc(t,a){ //计算周年光行差对赤道坐标的影响值,t儒略世纪数(J2000起算),精度一般
  //先把周日运动看圆周运动
  var r=getGxcConst(t);            //取光行差计算的常数或系数
- var E=prece(t,'E','P03');  //黄赤交角,取0.409也可以,对结果影响不很大
+ var E=prece(t,'E','V2011');  //黄赤交角,取0.409也可以,对结果影响不很大
  var sinL=sin(r.L), cosL=cos(r.L);
  var cosE=cos(E), tanE=tan(E);
  var sinR=sin(a[0]),cosR=cos(a[0]);
@@ -202,7 +202,7 @@ function scGxc(z,v,f){ //严格的恒星视差或光行差改正
 function sun2000(t,n){
  var a = e_coord(t,n,n,n);
  a[0]+=Math.PI, a[1]=-a[1]; //太阳Date黄道坐标
- a = HDllr_D2J(t,a,'P03');  //转到J2000坐标
+ a = HDllr_D2J(t,a,'V2011');  //转到J2000坐标
  return a;
 }
 
@@ -386,7 +386,7 @@ function hxCalc(t, F, Q, lx, L, fa){ //多颗同时计算,t儒略世纪TD,只算
   v = evSSB(t); //地球SSB直角速度(光行差使用的)
   p = epSSB(t); //地球SSB直角位置(视差修正使用的)
   a = sun2000(t,20); //太阳J2000球面坐标(引力偏转用的)
-  a = llrConv(a,84381.406/rad); //太阳赤道坐标
+  a = llrConv(a,hcjj(0)); //太阳赤道坐标
   gstP = pGST2(t*36525); //平恒星时
   gst  = gstP + d[0]*Math.cos(E); //真恒星时
  }
@@ -403,7 +403,7 @@ function hxCalc(t, F, Q, lx, L, fa){ //多颗同时计算,t儒略世纪TD,只算
    z = ylpz(z,a);    //引力偏转修正
    z = scGxc(z,p,1); //周年视差修正
    z = scGxc(z,v,0); //光行差修正
-   z = CDllr_J2D(t,z,'P03'); //转到当日赤道(岁差修正)
+   z = CDllr_J2D(t,z,'V2011'); //转到当日赤道(岁差修正)
    z = CDnutation(z,E,d[0],d[1]); //章动修正
    if(lx==1){ //站心坐标
     var sj = rad2rrad(gst + L - z[0]); //得到此刻天体时角
@@ -414,7 +414,7 @@ function hxCalc(t, F, Q, lx, L, fa){ //多颗同时计算,t儒略世纪TD,只算
    }
   }
   if(lx==2){
-   z = CDllr_J2D(t,z,'P03'); //转到当日赤道(岁差修正)
+   z = CDllr_J2D(t,z,'V2011'); //转到当日赤道(岁差修正)
   }
   if(lx==0||lx==2) s += rad2strE(z[0],1,3) + ' ' + rad2strE(z[1],0,2) + '\r\n';  //视位置或平位置
   else             s += rad2strE(z[0],0,2) + ' ' + rad2strE(z[1],0,2) + '\r\n';
