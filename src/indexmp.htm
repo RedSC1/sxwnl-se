@@ -20,6 +20,13 @@
  .dBot2 {border-bottom: 1px solid #C0C0C0; font-size:12px}
  .dTop2 {border-top:    1px solid #C0C0C0; font-size:12px}
 
+ .cal-nav {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0}
+ .cal-nav span {display:flex;align-items:center;gap:4px}
+ .cal-nav input {box-sizing:border-box;height:26px;text-align:center}
+ .cal-nav input[type=button] {min-width:40px;padding:1px 6px}
+ #Cal_y {width:52px}
+ #Cal_m {width:32px}
+ .cal-nav span:first-child {flex-basis:100%}
 </style>
 <!--js1S-->
 <script language=javascript src=tools.js></script><!--工具函数-->
@@ -42,8 +49,8 @@
   <!--外地时间--><span id=Sel_sqsm></span>&nbsp;<span id=Clock2 style='font-weight:bold;color:blue'></span>
   </td></tr>
 
-  <tr><td width="100%" bgcolor="#E0E0FF">
-  <!--软件版本--><span style='font-family:楷体_GB2312,serif;font-size:16px;color:#FF0000;font-weight:bold'>寿星</span><span style='font-size:12px;font-weight:bold'><i>天文历</i></span> <b title="Second Edition" style="font: bold italic 15px Arial,sans-serif;color:#17499B">SE</b>
+  <tr><td width="100%" bgcolor="#D5EBE7">
+  <!--软件版本--><span style='font-family:楷体_GB2312,serif;font-size:16px;color:#FF0000;font-weight:bold'>寿星</span><span style='font-size:12px;font-weight:bold'><i>天文历</i></span> <b title="Second Edition" style="font: bold italic 15px Arial,sans-serif;color:#07585C">SE</b>
   <!--经纬选择--><select id=Sel1 onchange="change(0)" style="width:80px"></select> <select id=Sel2 onchange="change2()"></select>
   <!--经度纬度--><span id=Cal_zdzb></span>
   </td></tr>
@@ -76,12 +83,13 @@
 <tr id=page1><td valign=top>
  <table width="100%" cellspacing=0 cellpadding=0><!--月历表-->
   <tr><td>
-   公元<input type=text id=Cal_y size=4 value=2008>年<input type=text maxlength=2 id=Cal_m size=2 value=1>月
-   <input type=button value="确定" onclick='getLunar()'><br>
-   <input type=button value="年↑" onclick='changeYear(0)'><input type=button value="年↓" onclick='changeYear(1)'>
-   <input type=button value="月↑" onclick='changeMonth(0)'><input type=button value="月↓" onclick='changeMonth(1)'>
-   <input type=button onclick='changeMonth(2)' value='今'><br>
-   <div id=Cal2></div>
+   <div class="cal-nav">
+    <span>公元<input type=text id=Cal_y size=4 value=2008>年<input type=text maxlength=2 id=Cal_m size=2 value=1>月<input type=button value="确定" onclick='getLunar()'></span>
+    <span><input type=button value="年↑" onclick='changeYear(0)'><input type=button value="年↓" onclick='changeYear(1)'></span>
+    <span><input type=button value="月↑" onclick='changeMonth(0)'><input type=button value="月↓" onclick='changeMonth(1)'></span>
+    <input type=button onclick='changeMonth(2)' value='今天'>
+  </div>
+  <div id=Cal2></div>
   </td></tr>
   <tr><td class=dTop2 align=center>
    <br>
@@ -445,7 +453,7 @@
 </table>
 
 <div id=Cal_pan style="font-size:12px; position:absolute; z-index:1; width:160;FILTER: shadow(color=#333333,direction=135);display:none">
- <div id=Cal_pan_in style="background-color:#5555A0;width:150;text-align:center;line-height: 150%; color:#FFFFFF; display:block;filter:Alpha(opacity=90)">abc</div><br>
+ <div id=Cal_pan_in style="background-color:#07585C;width:150;text-align:center;line-height: 150%; color:#FFFFFF; display:block;filter:Alpha(opacity=90)">abc</div><br>
 </div>
 
 <script language=javascript>
