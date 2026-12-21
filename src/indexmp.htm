@@ -482,49 +482,90 @@
  }
 
  /* Page 3 mobile stacked */
- #page3:not([style*="none"]) {
-  display: flex;
-  flex-direction: column-reverse;
+ /* 日月食 */
+ #ec { font-size:13px; font-variant-numeric:tabular-nums; }
+ #ec button { height:28px; }
+ #ec .ec-tools, #ec .ec-input, #ec .ec-title, #ec .ec-input div, #ec .ec-tools div {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px;
  }
- #page3 > td {
-  display: block;
-  width: 100% !important;
-  border-right: 0 !important;
+ #ec .ec-input div { gap:4px; }
+ #ec .ec-tools { background:linear-gradient(#fafdfe,#e9f4f2 49%,#dcece9 50%,#edf6f4); border:1px solid #92b2b0; border-radius:4px; box-shadow:inset 0 1px white; padding:7px; gap:8px 16px; color:#07585c; }
+ #ec .ec-tools div:last-child, #ecRange { margin-left:auto; }
+ #ec .ec-input { padding:7px 0; justify-content:space-between; }
+ #ec input[type=text] { text-align:center; padding:2px; }
+ #ec label { white-space:nowrap; }
+ #ec summary { cursor:pointer; color:#07585c; padding:4px 0; }
+ #ecError { color:#ab251e; }
+ #ec .ec-title { border-radius:5px 5px 0 0; justify-content:space-between; padding:7px 10px; margin-top:5px; }
+ #ec .ec-title, #ec #ecPlay {
+  background:linear-gradient(#178287,#07585c 49%,#044548 50%,#096368);
+  color:white; border:1px solid #05494c; box-shadow:inset 0 1px rgba(255,255,255,.4);
+  text-shadow:0 1px 2px #003338;
  }
- #Cal_zb { overflow-x: auto; }
- #Cal_zb table {
-  width: 100%;
-  background: #9DB9B7 !important;
-  border-collapse: separate;
-  border-spacing: 1px;
-  margin-top: 6px;
- }
- #Cal_zb td { background: #FFFFFF !important; padding: 5px !important; font-size: 12px; }
- #Cal_zb pre {
-  font-family: ui-monospace, Consolas, Menlo, monospace;
-  font-size: 11.5px;
-  line-height: 1.4;
-  margin: 0;
- }
- #Cb_zb {
-  background: var(--teal-tint);
-  border: 1px solid var(--border-soft);
-  padding: 6px 8px;
-  margin-bottom: 8px;
-  font-size: 12.5px;
- }
- #Cb_b1, #Cb_b2 {
-  display: block;
-  width: 100% !important;
-  background: #F9FCFC;
-  border: 1px solid var(--border-soft);
-  padding: 8px;
-  margin-top: 8px;
-  font-family: ui-monospace, Consolas, Menlo, monospace;
-  font-size: 12.5px;
-  line-height: 1.55;
- }
- #Cb_zb:empty, #Cb_b1:empty, #Cb_b2:empty { display: none; }
+ #ecTitle { font-family:inherit; font-weight:600; font-size:15px; }
+ #ec details summary { text-shadow:0 1px white; }
+ #ec #ecProjection { height:22px; font-size:12px; padding:0 7px; margin-left:6px; }
+ #ec #ecPlay:hover { filter:brightness(1.2); }
+ #ec #ecPlay:active { filter:brightness(.9); }
+ #ecStamp { font:14px monospace; }
+ .ec-views, .ec-data { display:grid; grid-template-columns:1.1fr 1fr 1.36fr; border:1px solid #adc9c7; }
+ .ec-data { grid-template-columns:1.1fr 1fr 1fr; }
+ .ec-views section { min-width:0; display:flex; flex-direction:column; align-items:center; background:linear-gradient(#fff,#edf6f5); border-left:1px solid #a5bfbd; }
+ #ec h4 { display:flex; justify-content:center; align-items:center; width:100%; box-sizing:border-box;
+  font-size:13px; height:31px; margin:0; color:#154c50; text-shadow:0 1px white;
+  background:linear-gradient(#f8fdfc,#e3f2ef 49%,#d1e7e4 50%,#e6f3f1);
+  border-bottom:1px solid #9dbbb9; box-shadow:inset 0 1px white; }
+ #ec canvas { display:block; width:100%; height:210px; object-fit:contain; background:transparent; border:none; margin:auto; }
+ #ecFocus { border-left:0; }
+ #ec #Can1 { background:radial-gradient(ellipse at 50% 40%,#214552,#102d38 68%,#09232c); box-shadow:inset 0 2px 6px #061c24; }
+ #ecNote { color:#17494b; font-weight:bold; }
+ #ec .ec-views section div { display:flex; flex-direction:column; justify-content:center; min-height:48px; box-sizing:border-box; }
+ #ec .ec-views #ecAlt, #ec .ec-views #ecLegend { display:block; }
+ .ec-views section div { padding:6px; font-size:12px; text-align:center; line-height:1.5; }
+ #ecMap { cursor:zoom-in; }
+ #ec #ecFollow { font-size:12px; margin-left:4px; }
+ #ecZoom { width:min(820px,96vw); max-width:96vw; max-height:94vh; padding:6px; box-sizing:border-box; color:#17494b; border:1px solid #4d8484; border-radius:7px; background:linear-gradient(#fafdfe,#d3ebe7); box-shadow:0 12px 44px #001d2570,inset 0 0 0 1px white; }
+ #ecZoom::backdrop { background:#05242b88; }
+ #ecZoom header, #ecZoom footer { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center; padding:5px; }
+ #ecZoom header { background:linear-gradient(#158186,#096266 49%,#05494c 50%,#085d61); color:white; border-radius:4px 4px 0 0; }
+ #ecZoom header button { margin-left:auto; }
+ #ec #ecLarge { display:block; height:auto; width:min(100%,69vh); margin:auto; }
+ #ecZoomView { background:radial-gradient(white,#f0fafa); border:1px solid #94b4b1; }
+ #ecZoomInfo { text-align:center; line-height:1.6; font-size:12px; }
+ #ecZoomSlider { flex:1; min-width:80px; accent-color:#07585c; }
+ #ecTime { padding:2px 10px 9px; border:1px solid #94b4b1; border-top:0; border-radius:0 0 5px 5px; box-shadow:inset 0 1px white; background:linear-gradient(#f8fcfc,#e3f1ee 52%,#c9e3df); }
+ #ec button[hidden] { display:none; }
+ #ec #ecPlay { min-width:68px; }
+ #ec button:disabled { opacity:.55; cursor:default; }
+ #ecRange { font-size:12px; color:#4a6263; }
+ #ecSlider { width:100%; margin:3px 0 7px; accent-color:#07585c; cursor:pointer; }
+ #ecMarks { display:flex; flex-wrap:wrap; gap:5px; }
+ #ecMarks button { flex:1; height:auto; min-width:98px; padding:4px; }
+ #ecMarks .peak { border-color:#b98530; background:linear-gradient(#fff6d9,#ffe5a2 49%,#f7cb6a 50%,#ffe09b); text-shadow:0 1px #fff5ce; }
+ #ecMarks b { display:block; font:13px monospace; }
+ #ecData { margin-top:6px; }
+ .ec-data > div { min-width:0; overflow:auto; padding:6px; }
+ #Cal_zb table { width:100%; background:#9db9b7!important; border-spacing:1px; }
+ #Cal_zb td { background:white!important; padding:4px!important; font-size:12px; }
+ #Cal_zb pre { margin:0; font:11.5px/1.45 monospace; }
+ #Cb_zb, #Cb_b1, #Cb_b2 { font-size:12px; padding:6px; line-height:1.7; }
+ #Cb_b1, #Cb_b2 { font-family:monospace; }
+ #Cb_zb:empty, #Cb_b1:empty, #Cb_b2:empty { display:none; }
+
+ #ec .ec-tools, #ec .ec-input { gap:6px; justify-content:flex-start; }
+ #ec .ec-tools div:last-child, #ecRange { margin-left:0; }
+ #ec button { min-height:30px; padding:2px 6px; }
+ #ec .ec-views, #ec .ec-data { grid-template-columns:minmax(0,1fr); }
+ #ec .ec-views { display:contents; }
+ #ec { display:flex; flex-direction:column; }
+ #ecFocus { order:1; }
+ #ecTime { order:2; }
+ #ec section:not(#ecFocus) { order:3; border:1px solid #adc9c7; }
+ #ecData { order:4; }
+ #ec .ec-input input[type=text] { max-width:80px; }
+ #ec #Cb_high { width:40px; }
+ #ecMarks button { min-width:110px; }
+
 
  /* Page 6 天象 grouped chips */
  .tx-groups {
@@ -736,45 +777,64 @@
 </td></tr>
 
 <!--日月食图表-->
-<tr id=page3 style="display:none">
- <td width="35%" valign=top class=dRig>
-  <div class="side-panel" style="margin-top:0">
-   <div class="side-panel-hd">即时天文坐标 <label style="float:right;font-weight:400"><input id=Cal_pause type=checkbox checked>暂停</label></div>
-   <div class="side-panel-bd" id=Cal_zb></div>
+<tr id=page3 style="display:none"><td colspan=2>
+ <div id="ec" onkeydown="if(event.key=='Enter' && event.target.type=='text')tu_calc(2)">
+  <div class="ec-tools">
+   <div><strong>本地日食</strong><button onclick="tu1.seek(0,-1)">上一次</button><button onclick="tu1.seek(0,1)">下一次</button></div>
+   <div><strong>全球日食</strong><button onclick="tu1.seek(0,-1,true)">上一次</button><button onclick="tu1.seek(0,1,true)">下一次</button></div>
+   <div><strong>全球月食</strong><button onclick="tu1.seek(1,-1)">上一次</button><button onclick="tu1.seek(1,1)">下一次</button></div>
+   <div><button onclick="tu_calc(0)">此刻</button><button onclick="showHelp(2)">帮助</button></div>
   </div>
- </td>
-
- <td width="65%" valign=top>
-<table width="100%" cellspacing=0 cellpadding=0>
- <tr><td>
- <div class="ctrl-bar">
- 经度<input id=Cb_J type=text size=10 value=0> 纬度<input id=Cb_W type=text size=8 value=0> 海拔<input id=Cb_high type=text size=2 value=0>km<br>
- <label><input id=Cb_bei type=checkbox>北/南</label> <label><input id=Cb_sjzb type=checkbox>时角坐标</label>
- <a href="javascript:showHelp(2)">帮助</a><br>
- 公元<input id=Cb_y type=text size=4 value=2008>年<input id=Cb_m type=text size=2 value=8 maxleng=2>月<input id=Cb_d type=text size=2 value=1>日 <input id=Cb_t type=text size=8 value="18:17:15"><br>
- 时间<select id=Cb_ut><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select>
- <label><input id=Cb_nasa type=checkbox>NASA</label>
- <input type=button value="今" onclick="tu_calc(0)"><br>
- 朔望
- <input type=button value="&lt;-" onclick="tu_calc(4)"><input type=button value="朔" onclick="tu_calc(5)"><input type=button value="+&gt;" onclick="tu_calc(6)">
- <input type=button value="&lt;-" onclick="tu_calc(7)"><input type=button value="望" onclick="tu_calc(8)"><input type=button value="+&gt;" onclick="tu_calc(9)"><br>
- 步长<input type=text id=Cb_step size=3 value=300>秒
- <input type=button value="&lt;-" onclick="tu_calc(1)"><input type=button value="确定" onclick="tu_calc(2)"><input type=button value="+&gt;" onclick="tu_calc(3)">
- <label><input id=Cb_phSave type=checkbox>日食路径</label>
+  <div class="ec-input">
+   <div><input aria-label="年" id=Cb_y type=text size=5 value=2008>年<input aria-label="月" id=Cb_m type=text size=2 value=8>月<input aria-label="日" id=Cb_d type=text size=2 value=1>日 <input aria-label="时刻" id=Cb_t type=text size=8 value="18:17:15"></div>
+   <div><select aria-label="时间基准" id=Cb_ut onchange="tu1.retime()"><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select>
+   <button onclick="tu_calc(2)">确定</button></div>
+   <div><label>经度 <input id=Cb_J type=text size=10 value=0></label><label>纬度 <input id=Cb_W type=text size=9 value=0></label><label>海拔 <input id=Cb_high type=text size=3 value=0> km</label></div>
+  </div>
+  <details><summary>朔望定位与绘图设置</summary>
+   <div class="ec-input">
+    <div><button onclick="tu_calc(4)">上一朔</button><button onclick="tu_calc(5)">朔</button><button onclick="tu_calc(6)">下一朔</button></div>
+    <div><button onclick="tu_calc(7)">上一望</button><button onclick="tu_calc(8)">望</button><button onclick="tu_calc(9)">下一望</button></div>
+    <label><input id=Cb_nasa type=checkbox onchange="tu_calc(2)">NASA 视径</label>
+    <label><input id=Cb_bei type=checkbox onchange="tu1.redraw()">南向上</label>
+    <label><input id=Cb_sjzb type=checkbox onchange="tu1.redraw()">时角坐标</label>
+    <label><input id=Cb_phSave type=checkbox checked onchange="tu1.redraw()">日食路径</label>
+   </div>
+  </details>
+  <div id="ecError" role="alert"></div>
+  <div class="ec-title"><strong id="ecTitle"></strong><span id="ecStamp"></span></div>
+  <div class="ec-views">
+   <section id="ecFocus"><h4 id="ecLabel">食象</h4><canvas id="Can1" width="600" height="440" aria-label="日月食放大图"></canvas><div id="ecNote"></div></section>
+   <section><h4 id="ecSkyTitle">当地天空</h4><canvas id="ecSky" width="520" height="440" aria-label="日月方位与高度"></canvas><div id="ecAlt"></div></section>
+   <section><h4><span id="ecMapTitle">世界地图</span> <button id="ecProjection" onclick="tu1.toggleMap()">切换球形</button><label id="ecFollow" hidden><input type="checkbox" id="ecLock" onchange="tu1.follow(this.checked)">跟随</label></h4><canvas id="ecMap" tabindex="0" role="button" title="点击放大地图" onclick="tu1.zoom()" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();tu1.zoom()}" width="760" height="440" aria-label="观测地与日食路径"></canvas><div id="ecLegend"></div></section>
+  </div>
+  <dialog id="ecZoom" aria-labelledby="ecZoomTitle" onclose="tu1.refreshMap()">
+   <header><strong id="ecZoomTitle"></strong><span id="ecZoomStamp"></span><button onclick="ecZoom.close()">关闭</button></header>
+   <div id="ecZoomView"><canvas id="ecLarge" aria-label="放大的食象地图"></canvas><div id="ecZoomInfo"></div></div>
+   <footer>
+    <label id="ecZoomFollow"><input type="checkbox" id="ecZoomLock" onchange="tu1.follow(this.checked)">跟随食中心</label>
+    <label id="ecMagOpt" style="color:#005899"><input type="checkbox" id="ecMag" checked onchange="tu1.refreshMap()">等食分线</label>
+    <label id="ecHourOpt" style="color:#14602e"><input type="checkbox" id="ecHour" checked onchange="tu1.refreshMap()">食甚等时线（UT）</label>
+   </footer>
+   <footer><button id="ecZoomPlay" onclick="tu1.play();tu1.refreshMap()">播放</button><input id="ecZoomSlider" type="range" min="0" max="10000" aria-label="大图推演时刻" oninput="tu1.scrub(this.value)"><button id="ecZoomPeak" onclick="tu1.peak()">跳到食甚</button></footer>
+  </dialog>
+  <div id="ecTime">
+   <div class="ec-input">
+    <div><button id="ecPlay" onclick="tu1.play()">播放</button><button id="ecMax" onclick="tu1.peak()">跳到食甚</button><button id="ecSwitch" onclick="tu1.switchSolar()">全球过程</button></div>
+    <div><button onclick="tu_calc(1)">后退</button><label>步长 <input type=text id=Cb_step size=4 value=300> 秒</label><button onclick="tu_calc(3)">前进</button></div>
+    <span id="ecRange"></span>
+   </div>
+   <input id="ecSlider" type="range" min="0" max="10000" step="1" aria-label="推演时刻" oninput="tu1.scrub(this.value)">
+   <div id="ecMarks"></div>
+  </div>
+  <details id="ecData"><summary>日月坐标、食分与界线表</summary>
+   <div id=Cb_zb></div>
+   <div class="ec-data"><div><label><input id=Cal_pause type=checkbox checked onchange="if(this.checked)tu1.redraw()">坐标跟随推演（取消则显示此刻）</label><div id=Cal_zb></div></div>
+   <div id=Cb_b2></div><div id=Cb_b1></div></div>
+  </details>
  </div>
- </td></tr>
- <tr><td id=Cb_zb></td></tr>
- <tr><td align=center><canvas id="Can1" width="480" height="350"></canvas></td></tr>
- <tr><td align=center><div class="note-box">本图表中，天坐标(横坐标方位角,纵坐标高度角)与地坐标合用，括号内为地标。</div></td></tr>
- <tr><td>
-   <table width="100%" cellspacing=0 cellpadding=0><tr>
-   <td id=Cb_b1 width="50%"></td><!--日食界线表-->
-   <td id=Cb_b2 width="50%"></td><!--日月食时刻表-->
-   </tr></table>
- </td></tr>
-</table>
- </td>
-</tr>
+</td></tr>
+
 
 <!--地方日食表-->
 <tr id=page4 style="display:none"><td class=dBot2>
@@ -1425,137 +1485,6 @@ function zxsCopy(J,W){ //复制某时刻中心食地标，并计算该处日食
   Cb_W.value=W;
   tu_calc(2);
 }
-function tu_calc(ly){ //ly是取时间的方式,xm是计算的项目
- tu1.init(Can1); //画布初始化
- tu1.showzb();
- var jd; //J2000起算的儒略日数(当地时间)
- var vJ = Cb_J.value/radd;
- var vW = Cb_W.value/radd;
- var tb = Cb_ut.value-0; //时间基准
- //取时间
- jd = JD.JD( year2Ayear(Cb_y.value), Cb_m.value-0, (Cb_d.value-0)+timeStr2hour(Cb_t.value)/24 ) - J2000;  //取屏幕时间
- if(ly==0) jd = TD2scr(nowTD(), tb); //取现在时间
- if(ly==1) jd -= Cb_step.value/86400;
- if(ly==2); //常规取时间
- if(ly==3) jd += Cb_step.value/86400;
-
- if(ly==4) jd -=29.53;
- if(ly==5) ;
- if(ly==6) jd +=29.53;
- if(ly==7) jd -=29.53;
- if(ly==8) ;
- if(ly==9) jd +=29.53;
-
- if(ly==4||ly==5||ly==6) jd = XL.MS_aLon_t2( Math.floor((jd+8)/29.5306)*pi2 )*36525;
- if(ly==7||ly==8||ly==9) jd = XL.MS_aLon_t2( Math.floor((jd-4)/29.5306)*pi2+Math.PI )*36525;
- if(ly>=4&&ly<=9){
-   jd = TD2scr(jd, tb);
- }
-
- //置时间
- var ts=JD.JD2str(jd+J2000);
- Cb_y.value = ts.substr(0,5)-0;
- Cb_m.value = ts.substr(6,2);
- Cb_d.value = ts.substr(9,2);
- Cb_t.value = ts.substr(12,8);
-
- jd = scr2TD(jd, tb); //转为力学时
- var i;
-
-
- msc.calc(jd,vJ,vW,Cb_high.value-0);
- Cal_zb.innerHTML=msc.toHTML(1); //显示坐标
-
- if(Cb_sjzb.checked){
-  tu1.draw1b('sun', msc.sCJ,msc.sCW, msc.gst);
-  tu1.draw1b('moon',msc.mCJ,msc.mCW, msc.gst);
- }else{
-  tu1.draw1('sun', msc.sPJ,msc.sPW, Cb_bei.checked);
-  tu1.draw1('moon',msc.mPJ,msc.mPW, Cb_bei.checked);
- }
-
- var msHJ = rad2mrad(msc.mHJ-msc.sHJ);
- var s='',J1,W1,J2,W2,  sr,mr,er,Er,d0,d1,d2;
-
- if(msHJ<3/radd || msHJ>357/radd){ //日食图表放大计算
-  J1=msc.mCJ2,W1=msc.mCW2, J2=msc.sCJ2, W2=msc.sCW2;  //用未做大气折射的来计算日食
-  sr=msc.sRad, mr=msc.mRad;
-  d1=j1_j2(J1,W1,J2,W2)*rad,d0=mr+sr;
-  tu1.draw2a(J1,W1,J2,W2,mr,sr);
-  tu1.draw3(msc.zx_J,msc.zx_W,Cb_phSave.checked);
-  s2 = '此刻月亮本影中心线不经过地球。';
-  if(msc.zx_W!=100){
-    var zxsJ=(msc.zx_J/Math.PI*180).toFixed(5);
-    var zxsW=(msc.zx_W/Math.PI*180).toFixed(5);
-    s2 = '食中心地标：经 '+ zxsJ  +' 纬 '+ zxsW
-       +' <a href="javascript:zxsCopy('+zxsJ+','+zxsW+')">此地</a>';
-  }
-
-  s = '日月测站视半径 '+m2fm(sr,2,0)+'及'+m2fm(mr,2,0)+' <font color=red>'+s2+'</font><br>'
-    + '日月中心视距 '+m2fm( d1,2,0 ) +' 日月半径和 '+m2fm(d0,2,0) + ' 半径差 ' + m2fm(sr-mr,2,0) +' 距外切 '+m2fm(d1-d0,2,0);
-  Cb_zb.innerHTML = s;
-
-  //显示南北界数据
-  rsPL.nasa_r=0; if(Cb_nasa.checked) rsPL.nasa_r=1; //视径选择
-  s=JD.JD2str(jd+J2000)+' TD<br>南北界点：经度　　　　纬度<br>',mc=new Array('食中心点','本影北界','本影南界','半影北界','半影南界');
-  rsPL.nbj(jd);
-  for(i=0;i<5;i++){
-    s += mc[i]+'：';
-    if(rsPL.V[i*2+1]==100) { s += '无　　　　　无<br>'; continue; }
-    s += (rsPL.V[i*2]*radd).toFixed(5)+'　'+(rsPL.V[i*2+1]*radd).toFixed(5)+'<br>';
-  }
-  s += '中心类型：'+rsPL.Vc+'食<br>';
-  s += '本影南北界距约'+rsPL.Vb;
-  Cb_b1.innerHTML = s;
-
-  //显示食甚等时间
-  rsPL.nasa_r=0; if(Cb_nasa.checked) rsPL.nasa_r=1; //视径选择
-  var td=' TD',mc=new Array('初亏','食甚','复圆','食既','生光');
-  rsPL.secMax(jd, vJ,vW, Cb_high.value-0);
-  if(rsPL.LX=='环') mc[3]='环食始',mc[4]='环食终'; //环食没有食既和生光
-  var s='时间表 (日'+rsPL.LX+'食)<br>'
-  for(i=0;i<5;i++){
-   jd=rsPL.sT[i]; if(!jd) continue;
-   td = tbStr(jd, tb), jd = TD2scr(jd, tb); //按所选时间基准换算
-   s+=mc[i]+':'+JD.JD2str(jd+J2000)+td+'<br>';
-  }
-  s+='时长: '+m2fm(rsPL.dur*86400,1,1)+'<br>';
-  s+='食分: '+rsPL.sf.toFixed(5)+rsPL.sflx+'<br>';
-  s+='月日视径比: '+rsPL.b1.toFixed(5)+'(全或环食分)<br>';
-  s+='是否NASA径比(1是,0否): '+rsPL.nasa_r+'<br>';
-  s+='食分指日面直径被遮比例';
-  Cb_b2.innerHTML = s;
-  return;
- }
- if(msHJ>170/radd && msHJ<190/radd){ //月食图表放大计算
-  J1=msc.mCJ,W1=msc.mCW, J2=msc.sCJ+Math.PI, W2=-msc.sCW;
-  er=msc.eShadow, Er=msc.eShadow2, mr=msc.e_mRad; //用未做大气折射的来计算日食
-  d1=j1_j2(J1,W1,J2,W2)*rad, d0=mr+er,d2=mr+Er;
-  tu1.draw2b(J1,W1,J2,W2, mr,er,Er);
-  s= '本影半径 '+m2fm(er,2,0)+' 半影半径 '+m2fm(Er,2,0)+' 月亮地心视半径 '+m2fm(mr,2,0)+'<br>'
-    + '影月中心距 '+m2fm( d1,2,0 ) +' 影月半径和 '+m2fm(d0,2,0) +' 距相切 <font color=red>'+m2fm(d1-d0,2,0) +'</font> 距第二相切 '+m2fm(d1-d2,2,0) ;
-  Cb_zb.innerHTML = s;
-
-  //显示月食食甚等
-  var td=' TD',mc=new Array('初亏','食甚','复圆','半影食始','半影食终','食既','生光');
-  ysPL.lecMax(jd);
-  var s='时间表(月'+ysPL.LX+'食)<br>';
-  for(i=0;i<7;i++){
-   jd=ysPL.lT[i]; if(!jd) continue;
-   td = tbStr(jd, tb), jd = TD2scr(jd, tb); //按所选时间基准换算
-   s+=mc[i]+':'+JD.JD2str(jd+J2000)+td+'<br>';
-  }
-  s+='食分:'+ysPL.sf.toFixed(5)+'<br>';
-  s+='食分指月面直径被遮比例';
-  Cb_b2.innerHTML = s;
-  Cb_b1.innerHTML = '';
-  return;
- }
- if(tu1.ecShow) tu1.ecShow(0,0,0,0);
- Cb_zb.innerHTML = Cb_b1.innerHTML = Cb_b2.innerHTML = '';
-
-}
-
 //==================日食概略图=================
 function tu2_jxb(){ //显示界线表
  var jd = Cp10_jd.value-J2000; //取屏幕时间
@@ -1847,6 +1776,7 @@ function houCalc(){ //定候测试函数
 //页面生成有关的函数
 //==========================
 function showPage(pg){
+  tu1.stop();
   showHelp(0); //关闭可能已打开的帮助页面
   Cal_pause.checked=true;
   var i, p, nb;
@@ -1892,7 +1822,8 @@ function change_dq(){ //国家或地区改变
   v = v.split('#');
   Sel_dq.v = v[0]; //标准时差(1900年前及无时区库时使用)
   Sel_dq.tz= v[1]; //IANA时区名,如 America/Los_Angeles
-  Sel_sqsm.innerHTML=v[2];  //时区说明
+  Sel_sqsm.innerHTML=v[2];
+  tu1.retime();  //时区说明
 }
 
 function change_zhou(){ //洲别改变
@@ -1956,7 +1887,8 @@ function change2(){
   Cb_J.value=(v.J/Math.PI*180).toFixed(6), Cb_W.value=(v.W/Math.PI*180).toFixed(6);
   Cf_J.value = Cd_J.value = Cp9_J.value = Cb_J.value;
   Cf_W.value = Cd_W.value = Cp9_W.value = Cb_W.value;
-  Cp11_J.value = Cb_J.value
+  Cp11_J.value = Cb_J.value;
+  tu1.redraw();
   Cal_zdzb.innerHTML = '经 '+rad2str2(v.J) + ' 纬 '+rad2str2(v.W);
   showMessD(-2);
   storageL.setItem('Sel1',Sel1.selectedIndex,1000);
