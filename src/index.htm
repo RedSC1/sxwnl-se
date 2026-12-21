@@ -273,11 +273,13 @@
  }
  .nav-help { margin-left: auto; color: var(--teal-dark); }
 
- .app-main {
-  background: #FFFFFF;
-  border-left: 1px solid rgba(4, 61, 64, 0.55);
-  border-right: 1px solid rgba(4, 61, 64, 0.55);
+ /* 内容区与页脚共用一条连续边框，避免折叠表格边线错开。 */
+ .app-body {
+  display:flex; flex-direction:column; flex:1; min-height:0;
+  border:1px solid #789b9a; border-top:0;
+  border-radius:0 0 3px 3px; overflow:hidden;
  }
+ .app-main { background:#fff; }
  .app-main > tbody > tr > td { padding: 8px 10px; vertical-align: top; }
  .bd0 { border: 0; }
  .bd1 { border: 0; }
@@ -336,38 +338,53 @@
   white-space: nowrap;
   overflow-x: auto;
  }
- .cal-ev-group {
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 3px 0;
-  border-bottom: 1px dashed #DCE9E7;
+ .side-panel-hd { display:flex; justify-content:space-between; align-items:center; padding:5px 9px; font-size:13px; }
+ .side-panel-hd small { font-weight:400; color:#365b5c; font-size:11.5px; }
+ #dayInfo { padding:0; height:143px; display:flex; flex-direction:column; font-variant-numeric:tabular-nums; }
+ .day-lunar, .day-line { display:flex; justify-content:space-between; align-items:baseline; }
+ .day-lunar { padding:6px 10px 4px; background:linear-gradient(#f5fbfa,#fff); color:#07585c; }
+ .day-lunar strong { font-size:15px; }
+ @media (max-width:900px) {
+  .day-lunar strong { font-size:13px; }
+  .day-lunar span { font-size:11px; }
+  .day-lunar { padding-inline:7px; }
  }
- .cal-ev-group:last-child { border-bottom: 0; padding-bottom: 0; }
- .cal-ev-lbl {
-  flex: 0 0 auto;
-  background: var(--teal-pale);
-  color: var(--teal-dark);
-  border: 1px solid var(--border-soft);
-  padding: 0 4px;
-  font-size: 11px;
-  font-weight: 700;
-  margin-top: 1px;
+ .day-lunar small { font-size:12px; margin-left:5px; }
+ .day-line { padding:0 10px; line-height:20px; }
+ .day-line span, .day-lunar span { color:#496566; }
+ .day-line div span:first-child { display:inline-block; min-width:46px; }
+ .day-notes { margin:4px 9px 0; padding:4px 1px; border-top:1px solid #dce9e7; color:#914812; overflow:auto; line-height:17px; }
+ .day-notes:empty { display:none; }
+ #Cal5 { display:grid; grid-template-columns:1fr 1fr; gap:2px 16px; }
+ #Cal5 span { display:flex; justify-content:space-between; color:#476263; }
+ #Cal5 b { font-weight:500; color:var(--ink); }
+ #Cal4 button {
+  display:grid; grid-template-columns:1fr 1fr 1.2fr; align-items:center;
+  width:100%; text-align:left; height:24px; font-variant-numeric:tabular-nums;
+  border:0; border-radius:0; border-bottom:1px solid #e4efed; box-shadow:none; background:white;
  }
- .cal-ev-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px 8px;
-  font-family: ui-monospace, Consolas, Menlo, monospace;
-  font-size: 11.5px;
+ #Cal4 button:last-child { border-bottom:0; }
+ #Cal4 button:hover, #Cal4 button:focus-visible { background:#e5f4f2; }
+ #Cal4 button[aria-pressed=true] { background:#fff1cb; }
+ #Cal4 b { color:#07585c; }
+ #Cal4 button.term b { color:#376e19; }
+ #Cal4 time { text-align:right; }
+ @media(max-height:810px){
+  .side-panel-hd { padding:3px 8px; }
+  .side-panel { margin-bottom:5px; }
+  #Cal4 button { height:21px; }
+  #dayInfo { height:118px; }
+  .day-lunar { padding-block:3px; }
+  .day-line { line-height:17px; }
+  .day-notes { margin-top:2px; padding-block:2px; line-height:15px; }
+  #Cal5 { row-gap:0; }
+  .side-panel-bd { padding:3px 8px; }
+  #page1 { --month-pad:5px; }
+  .app-main .cal-head, .app-main .cal-era { height:26px; padding-block:2px; }
+  .app-footer .foot-copy { line-height:1.3; padding-block:3px; }
  }
- .cal-ev-item em { font-style: normal; color: var(--teal); font-weight: 700; }
- .side-tips { margin: 0; padding-left: 15px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
- .side-tips li { margin-bottom: 2px; }
- .side-tips li:last-child { margin-bottom: 0; }
- .tip-em { color: var(--red); font-weight: 700; }
-
- /* Calendar navigation & grid */
+ .year-help { padding:1px 4px; color:#496565; font-size:12px; line-height:1.6; }
+ .year-help summary { cursor:pointer; color:var(--blue); }
  .cal-nav {
   display: flex;
   flex-wrap: wrap;
@@ -379,12 +396,17 @@
   border: 1px solid var(--border-soft);
   border-radius: 3px;
  }
- .cal-nav span { display: inline-flex; align-items: center; gap: 3px; }
- .cal-nav input { text-align: center; }
- .cal-nav input[type=button] { min-width: 40px; padding: 1px 7px; }
- #Cal_y { width: 56px; font-weight: 700; }
- #Cal_m { width: 34px; font-weight: 700; }
-
+ .cal-nav span { display:inline-flex; align-items:center; gap:4px; }
+ .cal-nav span:first-child { margin-right:auto; }
+ .cal-nav input { text-align:center; font-weight:600; }
+ .cal-nav button { min-width:46px; height:26px; }
+ .cal-nav .cal-now { font-weight:700; color:var(--teal-dark); }
+ #Cal_y { width:64px; }
+ #Cal_m { width:34px; }
+ @media(max-width:940px){
+  .cal-nav { gap:4px; padding:4px; }
+  .cal-nav button { padding:1px 4px; min-width:36px; }
+ }
  .cal-table {
   width: 100%;
   table-layout: fixed;
@@ -401,13 +423,12 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
   text-shadow: 0 1px 2px rgba(0, 28, 30, 0.55);
  }
- .cal-era-lg { font-family: "Songti SC", "SimSun", 宋体, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
- .cal-era-sm { font-family: "Songti SC", "SimSun", 宋体, serif; font-size: 12.5px; font-weight: 700; }
+ .cal-era-lg { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+ .cal-era-sm { font-size: 12.5px; font-weight: 700; }
  .cal-head {
   width: 14.2857%;
   background: linear-gradient(180deg, #E8F5F3 0%, #D5EBE7 52%, #C9E3DF 100%);
   color: var(--ink);
-  font-family: "Songti SC", "SimSun", 宋体, serif;
   font-size: 14px;
   font-weight: 700;
   text-align: center;
@@ -416,38 +437,77 @@
  }
  .cal-head.cal-wknd { color: var(--red); }
  .cal-empty, .cal-cell {
-  border: 1px solid #E3EEEC;
-  vertical-align: top;
-  text-align: center;
-  height: 74px;
-  padding: 12px 3px 4px;
+  border-bottom:1px solid #dceae9;
+  border-inline:1px solid #eff5f4;
+  vertical-align:middle;
+  text-align:center;
+  padding:2px;
+ }
+ @media screen {
+  .app-main #page1 > td { padding-block:var(--month-pad,8px); }
+  .month-column {
+   display:flex; flex-direction:column;
+   min-height:calc(100cqh - 2 * var(--month-pad,8px));
+  }
+  .month-events { flex:auto; display:flex; flex-direction:column; margin-bottom:0; }
+  #Cal4 { flex:auto; display:flex; flex-direction:column; }
+  #Cal4 button { flex:1 0 auto; }
+  .month-column .year-help { padding:5px 6px; border:1px solid #c4d9d6; border-top:0; }
+  .month-column .year-help, .month-column .cal-key { min-height:31px; line-height:18px; }
+  #Cal2 { flex:auto; display:grid; }
+  .cal-table { height:100%; }
  }
  .cal-empty { background: #F9FCFC; }
  .cal-wknd-cell { background: #FFFDFC; }
- .cal-cell { cursor: pointer; transition: background-color 0.08s ease; }
- .cal-cell:hover { background: #E9F5F3; }
- .cal-cell.cal-today {
-  background: var(--today-bg);
-  box-shadow: inset 0 0 0 1.5px var(--today-bd);
+ .cal-cell { position:relative; cursor:pointer; }
+ .cal-cell:hover { background:#e9f5f3; }
+ .cal-cell[aria-selected=true] { background:linear-gradient(#ecfaf8,#cdebe7); }
+ .cal-cell.cal-today { background:linear-gradient(#ffebae,var(--today-bg)); }
+ .cal-cell.cal-today::after, .cal-cell[aria-selected=true]::after {
+  content:""; position:absolute; inset:0; border:2px solid #148685; pointer-events:none;
  }
- .cal-cell.cal-today:hover { background: #FFCA59; }
- .cal-day-top { line-height: 1.08; margin-bottom: 2px; }
+ .cal-cell.cal-today::after { border-color:#c88a1e; }
+ .cal-cell:focus-visible { outline:2px solid #07585c; outline-offset:-3px; }
+ .cal-day-top { height:30px; line-height:30px; margin-bottom:1px; }
  .cal-num {
   font-family: "Arial Black", "Arial-Black", Impact, sans-serif;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   color: #000000;
   letter-spacing: -0.3px;
  }
  .cal-num-hol { color: #EE0000; }
  .cal-day-sub {
-  font-family: "Songti SC", "SimSun", 宋体, serif;
-  font-size: 12px;
-  line-height: 1.25;
-  word-break: break-word;
-  overflow-wrap: anywhere;
+  height:19px; line-height:19px; font-size:13px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
  }
- .cal-sym { margin-right: 2px; font-weight: 700; }
+ .cal-sym { margin-right:2px; font-weight:700; }
+ .cal-next {
+  display:flex; align-items:center; justify-content:space-evenly;
+  height:clamp(28px,calc(100cqh - 470px),46px);
+  background:linear-gradient(#fff,#edf7f6); border-inline:1px solid #c4d9d6;
+  color:#496566; font-size:13px; font-variant-numeric:tabular-nums;
+ }
+ .cal-next span { flex:1; text-align:center; white-space:nowrap; }
+ .cal-next span + span { border-left:1px solid #b5cecb; }
+ .cal-next b { color:var(--teal-dark); margin:0 8px; }
+ .cal-next small { font-size:12px; margin-left:8px; }
+ @container (max-width:835px) {
+  .cal-next { font-size:12px; }
+  .cal-next b { margin:0 4px; }
+  .cal-next small { margin-left:4px; }
+ }
+ .cal-key {
+  display:flex; align-items:center; justify-content:center; gap:6px 20px;
+  flex-wrap:wrap; background:#f5faf9; border:1px solid #c4d9d6;
+  border-top:0; padding:6px; font-size:12px; color:#45605f;
+ }
+ .cal-key span { white-space:nowrap; }
+ @container (max-width:835px){
+  .cal-day-sub { font-size:12px; }
+  .cal-day-sub .cal-sym { position:absolute; left:4px; top:4px; font-size:11px; line-height:13px; }
+  .cal-day-sub .cal-sym + .cal-sym { top:17px; }
+ }
  .cal-sym-shuo { color: #544D18; }
  .cal-sym-wang { color: #D97706; }
  .cal-sym-xian { color: #B45309; }
@@ -456,37 +516,6 @@
  .cal-hol-b { color: var(--blue); }
  .cal-lun-m { color: var(--teal); font-weight: 700; }
  .cal-lun { color: #3A4E50; }
-
- /* Floating tooltip */
- #Cal_pan {
-  position: fixed;
-  z-index: 999;
-  width: 196px;
-  display: none;
-  pointer-events: none;
- }
- #Cal_pan_in {
-  background: linear-gradient(180deg, rgba(16, 114, 119, 0.96) 0%, rgba(7, 88, 92, 0.96) 50%, rgba(5, 67, 70, 0.96) 100%);
-  color: #FFFFFF;
-  border: 1px solid var(--teal-dark);
-  border-radius: 4px;
-  box-shadow: 0 6px 18px rgba(4, 52, 55, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  padding: 6px 9px;
-  font-size: 11.5px;
-  line-height: 1.48;
-  text-align: left;
- }
- .pan-hd {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #FFD579;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-  padding-bottom: 2px;
-  margin-bottom: 3px;
- }
- .pan-meta { color: #D5EBE7; }
- .pan-ev { color: #FFD579; margin-top: 2px; }
- .pan-hol { color: #FFE4E4; margin-top: 2px; }
 
  /* Feature page toolbars & outputs */
  .ctrl-bar {
@@ -521,7 +550,69 @@
   text-align: left;
  }
 
- /* Page 3 */
+ /* 年历 */
+ .year-tools, .year-tools fieldset, .year-tools label {
+  display:flex; align-items:center; gap:5px; margin:0;
+ }
+ .year-tools {
+  position:sticky; top:0; z-index:1; justify-content:space-between; flex-wrap:wrap;
+  padding:7px 9px; border:1px solid #9ebdb9; border-radius:3px;
+  background:linear-gradient(#fafdfe,#e9f4f2 49%,#dcece9 50%,#edf6f4);
+  box-shadow:inset 0 1px white,0 1px 2px #18474518;
+ }
+ .year-tools fieldset { border:none; min-width:0; padding:0; }
+ .year-tools input { text-align:center; font-weight:600; }
+ #Cp2_y { width:64px; }
+ #Cp2_n { width:42px; }
+ .year-tools .year-mode { gap:0; }
+ .year-mode button { min-width:60px; border-radius:0 3px 3px 0; }
+ .year-mode button:first-child { border-radius:3px 0 0 3px; }
+ .year-mode button[aria-pressed=true] {
+  color:white; border-color:#05494c; background:linear-gradient(#168287,#096266 49%,#05494c 50%,#085d61);
+  box-shadow:inset 0 1px #ffffff60; text-shadow:0 1px #033;
+ }
+ #yearError { color:var(--red); }
+ #yearError:not(:empty) { padding:6px 0; }
+ .year-sheet { margin-top:8px; border:1px solid #94b5b2; background:white; }
+ .year-heading {
+  display:flex; align-items:center; justify-content:space-between; padding:5px 10px;
+  background:linear-gradient(#178287,#07585c 49%,#044548 50%,#096368);
+  color:white; box-shadow:inset 0 1px #ffffff65; text-shadow:0 1px #003839;
+ }
+ .year-heading strong { font-size:15px; }
+ .year-heading span { font-size:12px; }
+ .year-table { width:100%; border-collapse:collapse; table-layout:fixed; text-align:center; }
+ .year-table thead { background:linear-gradient(#f5fcfb,#d4eae7); color:var(--teal-dark); }
+ .year-table th,.year-table td { border-right:1px solid #c4dcda; padding:0; }
+ .year-table tr > :last-child { border-right:0; }
+ .year-table tr { border-bottom:1px solid #d9e9e7; }
+ .year-table thead th { height:29px; }
+ .year-table tbody th { color:#07585c; font-weight:600; }
+ .year-table tbody tr:nth-child(even) { background:#f4f9f9; }
+ .year-table tbody tr.leap { background:linear-gradient(#fff7e4,#ffedbf); }
+ .year-table .leap th { color:#884f00; }
+ .year-table tbody tr:hover { background:#dcf2ef; }
+ .year-table .terms { display:grid; grid-template-columns:1fr 1fr; }
+ .year-event { display:flex; align-items:center; justify-content:center; gap:12px; min-height:33px; }
+ .terms .year-event:nth-child(even) { border-left:1px solid #d9e9e7; }
+ .year-event b { color:#07585c; min-width:2em; }
+ .year-event time { font:13px ui-monospace,Consolas,Menlo,monospace; }
+ .year-event .year-date { width:7em; text-align:right; }
+ .year-event .year-detail { width:7em; text-align:left; }
+ .year-event .different { color:var(--red); font-weight:600; }
+ .year-event .different small { display:block; font-size:11px; }
+ .year-note { padding:6px 10px; color:#476765; font-size:12px; background:#f6fbfa; }
+ @media(max-height:810px){
+  .year-event { min-height:25px; }
+  .year-table thead th { height:25px; }
+ }
+ @container (max-width:840px){
+  .year-event { gap:6px; font-size:12px; }
+  .year-event time { font-size:12px; }
+  .year-tools button { padding-inline:6px; }
+ }
+ @media print { .year-tools { display:none; } .year-sheet { break-inside:avoid; } }
+
  /* 日月食 */
  #ec { font-size:13px; font-variant-numeric:tabular-nums; }
  #ec button { height:28px; }
@@ -695,15 +786,60 @@
  /* Footer */
  .app-footer {
   background: var(--teal-pale);
-  border: 1px solid rgba(4, 61, 64, 0.55);
-  border-top: 1px solid var(--border-soft);
-  border-radius: 0 0 3px 3px;
-  overflow: hidden;
+  border-top:1px solid var(--border-soft);
  }
  .app-footer td { padding: 5px 10px; font-size: 11.5px; color: var(--muted); }
  .foot-tools { border-bottom: 1px solid var(--border-soft); text-align: center; }
  .foot-copy { background: #F5FAF9; text-align: center; line-height: 1.5; }
  .foot-orig { color: var(--red); }
+
+ /* 外框随窗口调整，切换功能时只滚动内容区。 */
+ .app-shell {
+  display:flex; flex-direction:column;
+  height:min(816px,calc(100vh - 24px));
+  height:min(816px,calc(100dvh - 24px));
+ }
+ .app-header, .app-main, .app-footer { flex:none; }
+ .app-work {
+  min-height:0; flex:1; overflow:auto; background:linear-gradient(white,#f4f9f9);
+  scrollbar-color:#8cbab7 #e8f3f2; scrollbar-width:thin;
+ }
+ .app-main .ctrl-bar {
+  background:linear-gradient(#f7fcfc,#e1efed);
+  border:1px solid #a3c2bf; border-radius:3px; box-shadow:inset 0 1px white;
+  line-height:2.35;
+ }
+ .ctrl-bar input[type=button] { margin:2px 2px; }
+ .app-main textarea { display:block; margin:8px 0; }
+ .app-main textarea::placeholder { color:#506d6c; }
+ #Cp8_out:empty::before { content:"输入起始年份和个数，选择上方的月相、定气或定候。"; }
+ #Cp9_out:empty::before { content:"点击「确定」查看当日升降时刻，或选择上方的年度表格。"; }
+ #Cal6:empty::before { content:"输入出生时间和经度后点击「确定」，或点击「此刻」使用当前时间。"; }
+ #GJ2_out:empty::before { content:"选择上方的圆周率算法查看计算过程。"; }
+ .mono-out:empty, #Cal6:empty {
+  padding:18px 12px; text-align:center; border:1px solid #c0d3d1;
+  background:#f7fbfa; color:#496565; font:inherit;
+ }
+
+
+ .app-work { scrollbar-gutter:stable; container-type:size; }
+ .app-main { height:100%; }
+ .cal-head,.cal-era { height:31px; }
+ @media (max-width:900px) {
+  .app-shell { width:100%; }
+  .p1-side { width:270px; }
+  .app-main > tbody > tr > td { padding:7px; }
+ }
+ @media print {
+  .app-work { container-type:normal; }
+  .app-main,.app-main .cal-table { height:auto; }
+ }
+ .app-footer { table-layout:fixed; }
+ #out { max-height:20vh; overflow:auto; }
+ @media (max-height:540px) {
+  .app-shell { min-height:500px; }
+ }
+ @media print { .app-shell,.app-body,.app-work { display:block; height:auto; overflow:visible; } }
 </style>
 <!--js1S-->
 <script language=javascript src=tools.js></script><!--工具函数-->
@@ -742,7 +878,7 @@
      <!--经纬选择--><select id=Sel1 onchange="change(0)"></select> <select id=Sel2 onchange="change2()"></select>
      <!--经度纬度--><span id=Cal_zdzb></span>
     </div>
-    <span class="station-hint">按住 Ctrl 移出月历格可锁定当日摘要</span>
+    <span class="station-hint">点击日期查看详情，方向键切换日期</span>
    </div>
   </td></tr>
 
@@ -767,60 +903,76 @@
 </table>
 
 
+<div class="app-body">
+<div id="appWork" class="app-work" role="main" aria-label="历算内容" tabindex="0">
+<div id=help style="display:none"></div>
 <table class="app-main">
-<!--帮助-->
-<tr><td class=dBot2 colspan=2 id=help style="display:none"></td></tr>
 
 <!--月历表-->
 <tr id=page1>
  <td class="p1-side" valign=top>
-  <div class="side-panel">
-   <div class="side-panel-hd">日月升降（当地时间）</div>
-   <!--日月出没--><div class="side-panel-bd" id=Cal5></div>
-  </div>
-  <div class="side-panel">
-   <div class="side-panel-hd">本月气朔月相（北京时间）</div>
-   <!--月相节气--><div class="side-panel-bd" id=Cal4></div>
-  </div>
-  <div class="side-panel">
-   <div class="side-panel-hd">使用说明</div>
-   <div class="side-panel-bd">
-    <ul class="side-tips">
-     <li>按住 <b>Ctrl</b> 移出日历区可保持当日信息摘要不变。</li>
-     <li>公元前 212 年可输入 <code>B212</code>、<code>*212</code> 或 <code>-211</code>。</li>
-     <li>BC4713 至 9999 年有效，<span class="tip-em">BC722 年以后与实历相符。</span></li>
-    </ul>
-   </div>
+  <div class="month-column">
+  <section class="side-panel">
+   <div class="side-panel-hd" id="dayHeading"></div>
+   <div class="side-panel-bd" id="dayInfo"></div>
+  </section>
+  <section class="side-panel">
+   <div class="side-panel-hd">日月升降 <small>本机时间</small></div>
+   <div class="side-panel-bd" id=Cal5></div>
+  </section>
+  <section class="side-panel month-events">
+   <div class="side-panel-hd">本月节气与月相 <small>北京时间</small></div>
+   <div id=Cal4></div>
+  </section>
+  <details class="year-help"><summary>公元前年份怎么输入？</summary>
+   公元前 212 年可输入 B212、*212 或 -211。原版标注的范围为公元前 4713 年至公元 9999 年，公元前 722 年以后与实历相符。
+  </details>
   </div>
  </td>
-
  <td class="p1-main" valign=top>
-<table width="100%" cellspacing=0 cellpadding=0><!--月历表-->
- <tr><td>
-  <div class="cal-nav">
-    <span>公元<input type=text id=Cal_y size=4 value=2008>年<input type=text maxlength=2 id=Cal_m size=2 value=1>月<input type=button value="确定" onclick='getLunar()'></span>
-    <span><input type=button value="年↑" onclick='changeYear(0)'><input type=button value="年↓" onclick='changeYear(1)'></span>
-    <span><input type=button value="月↑" onclick='changeMonth(0)'><input type=button value="月↓" onclick='changeMonth(1)'></span>
-    <input type=button onclick='changeMonth(2)' value='今天'>
-  </div>
+  <div class="month-column">
+  <form class="cal-nav" onsubmit="getLunar();return false">
+    <span><input type=text id=Cal_y aria-label="年份" value=2008> 年 <input type=text maxlength=2 id=Cal_m aria-label="月份" value=1> 月 <button type=submit>转到</button></span>
+    <span><button type=button onclick="changeYear(0)">上一年</button><button type=button onclick="changeMonth(0)">上个月</button></span>
+    <button type=button class="cal-now" onclick="changeMonth(2)">今天</button>
+    <span><button type=button onclick="changeMonth(1)">下个月</button><button type=button onclick="changeYear(1)">下一年</button></span>
+  </form>
   <div id=Cal2></div>
- </td></tr>
-</table>
+  <div class="cal-next" aria-label="所选日期之后的节气与月相（北京时间）">
+   <span id="nextTerm"></span><span id="nextPhase"></span>
+  </div>
+  <div class="cal-key">
+   <span><b class="cal-sym cal-sym-shuo">●</b>朔</span>
+   <span><b class="cal-sym cal-sym-xian">∪</b>上弦</span>
+   <span><b class="cal-sym cal-sym-wang">●</b>望</span>
+   <span><b class="cal-sym cal-sym-xian">∩</b>下弦</span>
+   <span><b class="cal-sym cal-sym-jq">◆</b>节气</span>
+  </div>
+  </div>
  </td>
 </tr>
 
 <!--年历表-->
 <tr id=page2 style="display:none"><td class=dBot2 colspan=2>
-  <div class="ctrl-bar">
-   公元<input type=text size=4 id=Cp2_y value=2008>年
-   <label><input type=checkbox id=Cp2_tg checked>时刻/干支</label>
-   <input type=button onclick="getNianLi(0)"  value="确定">
-   <input type=button onclick="getNianLi(-1)"  value="年↑">
-   <input type=button onclick="getNianLi(1)" value="年↓">
-   年数<input type=text size=2 id=Cp2_n value=2>
-   <input type=button onclick="getNianLiN()"  value="多年">
-  </div>
-  <div id=Cal7 class="mono-out"></div>
+  <form class="year-tools" onsubmit="getNianLi(0);return false">
+   <fieldset aria-label="选择年份">
+    <label><input type=text id=Cp2_y value=2008 aria-label="起始年份" title="公元前 212 年可输入 B212">年</label>
+    <button type=submit>转到</button>
+    <button type=button onclick="getNianLi(-1)">上一年</button>
+    <button type=button onclick="Cp2_y.value=new Date().getFullYear();getNianLi(0)">今年</button>
+    <button type=button onclick="getNianLi(1)">下一年</button>
+   </fieldset>
+   <fieldset class="year-mode" aria-label="年历显示方式">
+    <button type=button id="yearClock" aria-pressed="true" onclick="yearMode(true)">时刻</button>
+    <button type=button id="yearGanzhi" aria-pressed="false" onclick="yearMode(false)">干支</button>
+   </fieldset>
+   <fieldset aria-label="多年连看">
+    <label>连续 <input type=text inputmode=numeric id=Cp2_n value=2 title="1 至 500 年" onkeydown="if(event.key=='Enter'){event.preventDefault();getNianLiN()}"> 年</label>
+    <button type=button onclick="getNianLiN()">查看多年</button>
+   </fieldset>
+  </form>
+  <div id="yearError" role="alert"></div>
+  <div id="Cal7"></div>
 </td></tr>
 
 <!--日月食图表-->
@@ -902,7 +1054,7 @@
 台北, 25.03, 121.50,   9  # 哈市, 45.80, 126.53, 150
 
 </textarea>
- <textarea cols=107 rows=13 id=Cc_tb></textarea>
+ <textarea cols=107 rows=13 id=Cc_tb placeholder="选择日期，点击「朔」查看各观测地的日食情况。"></textarea>
  <div class="note-box">
   P1 指两圆相初亏切点的方位，从日面北点起算(赤道坐标系中,日面顶点)，向东测量。日面在我们的视觉平面上，按上北下南左东右西确定方向。<br>
   P2 指复圆方位角。V1,V2 也是切点方位，起算点从地平坐标中的日面顶点开始。<br>
@@ -928,7 +1080,7 @@
  个数<input id=Cd_n type=text size=4 value=10>
  <input type=button value="确定" onclick="pCalc()">
  </div>
- <textarea cols=64 rows=20 id=Cd_tab></textarea>
+ <textarea cols=64 rows=20 id=Cd_tab placeholder="选择天体，设置起始时间、间隔和个数后点击「确定」。"></textarea>
 </td></tr>
 
 <!--天象表-->
@@ -996,7 +1148,7 @@
   <a href="javascript:tianXiang(15,7)">海逆</a>
  </div>
 </div>
-<textarea cols=64 rows=18 id=Ce_tab></textarea>
+<textarea cols=64 rows=18 id=Ce_tab placeholder="选择上方的天象项目查看计算结果。"></textarea>
 </td></tr>
 
 <!--恒星星历表-->
@@ -1015,7 +1167,7 @@
 <a href="javascript:showHelp(6)">帮助</a>
 </div>
 <textarea cols=75 rows=13 id=Cf_db wrap=off></textarea>
-<textarea cols=75 rows=14 id=Cf_xl></textarea>
+<textarea cols=75 rows=14 id=Cf_xl placeholder="选择星表和坐标类型后点击「确定」。"></textarea>
 </td></tr>
 
 <!--气朔表-->
@@ -1217,9 +1369,6 @@
 </td></tr>
 
 </table>
-
-<div id=Cal_pan>
- <div id=Cal_pan_in>abc</div>
 </div>
 
 <script language=javascript>
@@ -1813,6 +1962,8 @@ function houCalc(){ //定候测试函数
 //页面生成有关的函数
 //==========================
 function showPage(pg){
+  var work=document.getElementById("appWork");
+  work.scrollTop=work.scrollLeft=0;
   tu1.stop();
   showHelp(0); //关闭可能已打开的帮助页面
   Cal_pause.checked=true;
@@ -1823,7 +1974,7 @@ function showPage(pg){
    nb = document.getElementById('nav_'+i);
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
-  if(pg==2) getNianLi(0); //年历
+  if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
   if(pg==3) tu_calc(2); //图表
 }
 
@@ -1997,7 +2148,7 @@ function changeMonth(ud){ //跳到上(或下)下月
    if(m>=12) Cal_m.value = 1, Cal_y.value = Ayear2year(y+1);
    else      Cal_m.value = m+1;
  }
- if(ud==2) set_date_screen(2);
+ if(ud==2){ set_date_screen(2); selectedDay=null; }
  getLunar();
 }
 
@@ -2009,82 +2160,123 @@ function changeMonth(ud){ //跳到上(或下)下月
 
 function RTS1(jd,vJ,vW,tz){
  SZJ.calcRTS(jd, 1, vJ, vW, tz); //升降计算,使用北时时间,tz=-8指东8区,jd+tz应在当地正午左右(误差数小时不要紧)
- var s, ob = SZJ.rts[0];
-// JD.setFromJD(jd+J2000);
- s  = '日出 <font color=red>'+ob.s + '</font> 日落 '+ob.j +' 中天 '+ob.z +'<br>';
- s += '月出 '+ob.Ms+ ' 月落 '+ob.Mj+' 月中 '+ob.Mz+'<br>';
- s += '晨起天亮 '+ob.c + ' 晚上天黑 '+ob.h +'<br>';
- s += '日照时间 '+ob.sj+ ' 白天时间 '+ob.ch+'<br>';
- return s;
+ var ob=SZJ.rts[0];
+ return [['日出',ob.s],['日落',ob.j],['月出',ob.Ms],['月落',ob.Mj],
+  ['日中天',ob.z],['月中天',ob.Mz],['天亮',ob.c],['天黑',ob.h],
+  ['日照',ob.sj],['昼长',ob.ch]].map(function(pair){
+   return '<span>'+pair[0]+'<b>'+pair[1]+'</b></span>';
+  }).join('');
 }
 
-
-/**********************
-日历(某日)信息页面生成
-**********************/
-function showMessD(n, ev){ //显时本月第n日的摘要信息。调用前应先执月历页面生成，产生有效的lun对象
- var e = ev || window.event;
- if(e && e.ctrlKey) return;
- if(!lun.dn||n>=lun.dn) return;
- var vJ = Sel2.vJ-0, vW = Sel2.vW-0;
-
- if(n==-1){ //鼠标移出日期上方
-   Cal_pan.style.display = 'none';
-   Cal5.innerHTML = Cal5.bak;
+// 月末也能查到下一次节气和月相，按北京时间的日期计算相隔天数。
+var upcomingDays=[];
+function showUpcoming(day){
+ function render(id,label,key){
+  var next=upcomingDays.find(function(d){ return d.d0>day.d0 && d[key]; });
+  var target=document.getElementById(id);
+  if(!next){ target.textContent=label+' 暂无数据'; return; }
+  var name=next[key];
+  if(name=='朔' || name=='望') name+='月';
+  target.innerHTML=label+'<b>'+name+'</b>'+next.m+'月'+next.d+'日<small>'+(next.d0-day.d0)+' 天后</small>';
  }
- if(n==-2) Cal5.bak = Cal5.innerHTML = RTS1(curJD, vJ, vW, curTZ);
- if(n<0) return;
- //显示n指定的日期信息
- var ob = lun.lun[n], s = '', evStr = '', holStr = '';
- Cal5.innerHTML = RTS1(ob.d0, vJ, vW, curTZ);
- if(e){ //鼠标移过日期单元格
-  s  = '<div class="pan-hd">' + Ayear2year(ob.y) + '年' + ob.m + '月' + ob.d + '日 · 星期' + JD.Weeks[ob.week] + '</div>';
-  s += '<div class="pan-meta">' + ob.Lyear3+'年 ' + ob.XiZ + '</div>';
-  s += '<div>' + ob.Lyear4+'年 '+ob.Lleap + ob.Lmc + '月' + (ob.Ldn>29?'大 ':'小 ') + ob.Ldc + '日</div>';
-  s += '<div>' + ob.Lyear2+'年 '+ob.Lmonth2+'月 '+ob.Lday2+'日</div>';
-  s += '<div class="pan-meta">回历 ['+ob.Hyear+'年'+ob.Hmonth+'月'+ob.Hday+'日]</div>';
-  s += '<div class="pan-meta">JD '+(ob.d0+J2000)+' ('+ob.d0+')</div>';
-  if(ob.yxmc) evStr += ob.yxmc+' '+ob.yxsj+' ';
-  if(ob.jqmc) evStr += '定'+ob.jqmc+' '+ob.jqsj;
-  else if(ob.Ljq) evStr += ob.Ljq;
-  if(evStr) s += '<div class="pan-ev">' + evStr + '</div>';
-  if(ob.A) holStr += ob.A + ' ';
-  if(ob.B) holStr += ob.B + ' ';
-  if(ob.C) holStr += ob.C;
-  if(holStr) s += '<div class="pan-hol">' + holStr + '</div>';
-  Cal_pan.style.display = 'block';
-  Cal_pan_in.innerHTML = s;
-  var cx = (e.clientX !== undefined ? e.clientX : e.x || 0);
-  var cy = (e.clientY !== undefined ? e.clientY : e.y || 0);
-  var panW = Cal_pan.offsetWidth || 196;
-  var panH = Cal_pan.offsetHeight || 155;
-  var px = (ob.week > 3) ? (cx - panW - 14) : (cx + 16);
-  var py = (ob.weeki < 2) ? (cy + 12) : (cy - panH - 10);
-  if(px + panW > window.innerWidth - 8) px = window.innerWidth - panW - 8;
-  if(px < 8) px = 8;
-  if(py + panH > window.innerHeight - 8) py = window.innerHeight - panH - 8;
-  if(py < 8) py = 8;
-  Cal_pan.style.left = px + 'px';
-  Cal_pan.style.top  = py + 'px';
- }
+ render('nextTerm','下一节气','jqmc');
+ render('nextPhase','下一月相','yxmc');
 }
-
-/**********************
-月历页面生成
-**********************/
-function getLunar(){ //月历页面生成
-
-  var By  = year2Ayear(Cal_y.value);
-  var Bm  = Cal_m.value-0;
-  if(By == -10000) return;
-
-  if(!lun.dn || lun.y!=By || lun.m!=Bm){  //月历未计算
-   lun.yueLiHTML(By,Bm,curJD);
-   Cal2.innerHTML = lun.pg1;
-   Cal4.innerHTML = lun.pg2;
+var selectedDay=null;
+function showMessD(n,ev,select){
+ if(!lun.dn || n>=lun.dn) return;
+ if(n<0) n=selectedDay;
+ if(n==null) return;
+ if(select){
+  selectedDay=n;
+  showUpcoming(lun.lun[n]);
+  var cells=Cal2.querySelectorAll('.cal-cell');
+  for(var i=0;i<cells.length;i++){
+   cells[i].setAttribute('aria-selected',i==n);
+   cells[i].tabIndex=i==n?0:-1;
   }
+  Cal4.querySelectorAll('button').forEach(function(button){
+   button.setAttribute('aria-pressed',+button.dataset.di==n);
+  });
+ }
+ var ob=lun.lun[n];
+ dayHeading.innerHTML=Ayear2year(ob.y)+'年'+ob.m+'月'+ob.d+'日<small>星期'+JD.Weeks[ob.week]+'</small>';
+ var notes=[ob.A,ob.B,ob.C].join(' ').trim();
+ if(ob.Ljq && notes.indexOf(ob.Ljq)<0) notes=ob.Ljq+' '+notes;
+ // 农历年以正月初一为界，干支行按立春换年。
+ dayInfo.innerHTML='<div class="day-lunar"><strong>'+ob.Lyear3+'年 '+ob.Lleap+ob.Lmc+'月'+ob.Ldc+
+  '<small>'+(ob.Ldn>29?'大月':'小月')+'</small></strong><span>黄帝'+ob.Lyear4+'年</span></div>'+
+  '<div class="day-line"><div><span>干支</span>'+ob.Lyear2+'年 '+ob.Lmonth2+'月 '+ob.Lday2+'日</div><span>立春换年</span></div>'+
+  '<div class="day-line"><div><span>回历</span>'+ob.Hyear+'年'+ob.Hmonth+'月'+ob.Hday+'日</div><span>'+ob.XiZ+'</span></div>'+
+  '<div class="day-line"><div><span>儒略日</span>'+(ob.d0+J2000)+'</div><span>J2000 '+(ob.d0>=0?'+':'−')+Math.abs(ob.d0)+' 天</span></div>'+
+  '<div class="day-notes">'+notes+'</div>';
+ Cal5.innerHTML=RTS1(ob.d0,+Sel2.vJ,+Sel2.vW,curTZ);
+}
 
-  showMessD(-2);
+// 只缩写桌面月历的主标签。日期详情仍使用原始的 A、B、C 三组名称。
+var calendarShortNames={
+ '世界麻风日':'麻风日','世界湿地日':'湿地日','消费者权益日':'消费者日',
+ '春龙节':'龙抬头','世界气象日':'气象日','世界卫生日':'卫生日',
+ '世界地球日':'地球日','国际护士节':'护士节','国际家庭日':'家庭日',
+ '全国助残日':'助残日','世界无烟日':'无烟日','国际儿童节':'儿童节',
+ '国际禁毒日':'禁毒日','香港回归纪念日':'香港回归','抗日战争纪念日':'七七事变',
+ '世界人口日':'人口日','七夕':'七夕节','抗日战争胜利纪念':'抗战胜利',
+ '中国教师节':'教师节','国际和平日':'和平日','九·一八事变纪念日':'九一八',
+ '世界海事日':'海事日','国庆节假日':'国庆假日','国际减轻自然灾害日':'减灾日',
+ '辛亥革命纪念日':'辛亥革命','世界艾滋病日':'艾滋病日',
+ '西安事变纪念日':'西安事变','南京大屠杀':'公祭日'
+};
+function calendarLabel(names){
+ var name=names.trim().split(/[\s(（]/)[0].replace(/[『』]/g,'');
+ return calendarShortNames[name] || name.slice(0,4);
+}
+
+function getLunar(){
+ var y=year2Ayear(Cal_y.value),m=+Cal_m.value;
+ if(!Cal_y.value.trim() || !Number.isInteger(y) || y==-10000){ Cal_y.focus();return; }
+ if(!Number.isInteger(m) || m<1 || m>12){ Cal_m.focus();Cal_m.select();return; }
+ var day=selectedDay==null?null:lun.lun[selectedDay].d;
+ var following=new Lunar();
+ following.yueLiCalc(m==12?y+1:y,m==12?1:m+1);
+ lun.yueLiHTML(y,m,curJD);
+ upcomingDays=lun.lun.slice(0,lun.dn).concat(following.lun.slice(0,following.dn));
+ Cal2.innerHTML=lun.pg1;
+ Cal4.textContent='';
+ var cells=Cal2.querySelectorAll('.cal-cell');
+ var pick=0;
+ function addEvent(i,name,time,term){
+  var button=document.createElement('button');
+  button.dataset.di=i;
+  button.className=term?'term':'phase';
+  button.innerHTML='<span>'+lun.lun[i].d+' 日</span><b>'+name+'</b><time>'+time+'</time>';
+  button.onclick=function(){ showMessD(i,null,true); };
+  Cal4.appendChild(button);
+ }
+ cells.forEach(function(cell,i){
+  var ob=lun.lun[i];
+  if(day==null?ob.d0==curJD:ob.d<=day) pick=i;
+  if(ob.yxmc && ob.jqmc && ob.jqsj<ob.yxsj) addEvent(i,ob.jqmc,ob.jqsj,true);
+  if(ob.yxmc) addEvent(i,ob.yxmc=='望'?'望月':ob.yxmc=='朔'?'朔月':ob.yxmc,ob.yxsj,false);
+  if(ob.jqmc && (!ob.yxmc || ob.jqsj>=ob.yxsj)) addEvent(i,ob.jqmc,ob.jqsj,true);
+  // 桌面版用固定详情栏，鼠标移出恢复已选日期。移动版仍用共享模板原来的行为。
+  cell.removeAttribute('onmouseover');
+  cell.removeAttribute('onmouseout');
+  cell.onmouseenter=function(e){ if(!e.ctrlKey) showMessD(i); };
+  cell.onmouseleave=function(){ showMessD(-1); };
+  cell.onkeydown=function(e){
+   var step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Enter:0,' ':0}[e.key];
+   if(typeof step!='number') return;
+   e.preventDefault();
+   var next=i+step;
+   if(next<0){ changeMonth(0);next+=lun.dn; }
+   else if(next>=lun.dn){ next-=lun.dn;changeMonth(1); }
+   showMessD(next,null,true);
+   Cal2.querySelector('[aria-selected=true]').focus();
+  };
+  var label=cell.querySelector('.cal-hol-a,.cal-hol-b');
+  if(label) label.textContent=calendarLabel(ob.A||ob.B);
+ });
+ showMessD(pick,null,true);
 }
 
 getLunar(); //调用月历页面生成函数
@@ -2092,24 +2284,84 @@ getLunar(); //调用月历页面生成函数
 /**********************
 年历面页生成
 **********************/
-function getNianLi(dy){ //dy起始年份偏移数
- y=year2Ayear(Cp2_y.value);  if(y==-10000) return;         //检查输入值
- y+=dy;                      Cp2_y.value = Ayear2year(y); //加上偏移年数
- if(y<-10000) { alert('到底了'); return; } //检查输入值
- if(Cp2_tg.checked) Cal7.innerHTML = Ayear2year(y)+'年<br>'+nianLiHTML(y, '');
- else               Cal7.innerHTML = Ayear2year(y)+'年<br>'+nianLi2HTML(y);
-}
-function getNianLiN(){ //dy起始年份偏移数
- y=year2Ayear(Cp2_y.value);
- if(y==-10000) return; //检查输入值
- n=Cp2_n.value-0;
- if(n<1||n>500) {alert("超出范围"); return;}
- var i,s='';
- for(i=0;i<n;i++){
-  if(Cp2_tg.checked) s += Ayear2year(y+i)+'年<br>'+nianLiHTML(y+i, '');
-  else               s += Ayear2year(y+i)+'年<br>'+nianLi2HTML(y+i);
+var yearCount=1;
+function yearMode(clock){
+ var old=yearClock.getAttribute('aria-pressed')=='true';
+ if(clock==old) return;
+ yearClock.setAttribute('aria-pressed',clock);
+ yearGanzhi.setAttribute('aria-pressed',!clock);
+ if(!renderYears(0,yearCount,true)){
+  yearClock.setAttribute('aria-pressed',old);
+  yearGanzhi.setAttribute('aria-pressed',!old);
  }
- Cal7.innerHTML = s;
+}
+function getNianLi(dy){ renderYears(dy,1,false); }
+function getNianLiN(){ renderYears(0,Number(Cp2_n.value),false); }
+function renderYears(offset,count,keepScroll){
+ yearError.textContent='';
+ if(!Number.isInteger(count) || count<1 || count>500){
+  yearError.textContent='连续年数请输入 1 至 500 的整数。';Cp2_n.select();return false;
+ }
+ var text=Cp2_y.value.trim();
+ if(!/^(?:-?|[Bb*])[0-9]+$/.test(text)){
+  yearError.textContent='请输入年份。公元前 212 年可输入 B212。';Cp2_y.select();return false;
+ }
+ var y=year2Ayear(text);
+ if(y==-10000) return false;
+ y+=offset;
+ if(y< -4712 || y+count-1>9999){
+  yearError.textContent='请将起止年份设在公元前 4713 年至公元 9999 年之间。';return false;
+ }
+ var clock=yearClock.getAttribute('aria-pressed')=='true', html=[];
+ for(var i=0;i<count;i++) html.push(yearSheet(y+i,clock));
+ Cp2_y.value=Ayear2year(y);
+ yearCount=count;
+ Cal7.innerHTML=html.join('');
+ if(!keepScroll) appWork.scrollTop=0;
+ return true;
+}
+
+// 沿用原年历的冬至分年和朔、气归日，分列显示排历日期与今算时刻。
+function yearSheet(y,clock){
+ SSQ.calcY(int2((y-2000)*365.2422+180));
+ var rows=[],different=false;
+ function dateText(str){
+  var year=Number(str.slice(0,5));
+  return (year==y?'':year<y?'上年 ':'次年 ')+str.substr(6,5);
+ }
+ function event(day,first,name){
+  var jd=day+J2000, date=dateText(JD.JD2str(jd)),detail;
+  if(clock){
+   var exact=name?obb.qi_accurate2(day):obb.so_accurate2(day);
+   var stamp=JD.JD2str(exact+J2000);
+   detail='<time>'+stamp.slice(-8)+'</time>';
+   if(int2(exact+0.5)!=day){
+    different=true;
+    detail='<span class="different"><small>'+dateText(stamp)+'</small>'+detail+'</span>';
+   }
+  }else{
+   var index=((jd%60)+60)%60;
+   detail=(name?obb.rmc[day-first]+' ':'')+obb.Gan[(index+9)%10]+obb.Zhi[(index+1)%12];
+  }
+  return '<div class="year-event">'+(name?'<b>'+name+'</b>':'')+
+   '<time class="year-date">'+date+'</time><span class="year-detail">'+detail+'</span></div>';
+ }
+ for(var i=0;i<14 && SSQ.HS[i+1]<=SSQ.ZQ[24];i++){
+  var first=SSQ.HS[i],leap=SSQ.leap && i==SSQ.leap,terms=[];
+  for(var j=-2;j<24;j++){
+   var qi=j==-2?SSQ.ZQ.pe2:j==-1?SSQ.ZQ.pe1:SSQ.ZQ[j];
+   if(qi>=first && qi<SSQ.HS[i+1]) terms.push(event(qi,first,obb.jqmc[(j+24)%24]));
+  }
+  rows.push('<tr'+(leap?' class="leap"':'')+'><th scope="row">'+(leap?'闰':'')+SSQ.ym[i]+'月</th><td>'+
+   (SSQ.dx[i]>29?'大':'小')+'</td><td>'+event(first,first,'')+'</td><td><div class="terms">'+terms.join('')+'</div></td></tr>');
+ }
+ var heading=y>0?y+' 年历谱':'公元前 '+(1-y)+' 年历谱';
+ return '<section class="year-sheet"><div class="year-heading"><strong>'+heading+'</strong><span>'+
+  rows.length+' 个农历月　·　'+(clock?'北京时间':'日干支')+'</span></div>'+
+  '<table class="year-table"><colgroup><col style="width:10%"><col style="width:7%"><col style="width:23%"><col></colgroup>'+
+  '<thead><tr><th>农历月</th><th>大小</th><th>初一 · '+(clock?'合朔时刻':'日干支')+'</th><th>节气 · '+(clock?'交节时刻':'农历日期与日干支')+'</th></tr></thead>'+
+  '<tbody>'+rows.join('')+'</tbody></table><div class="year-note">从上年冬至所在月起，至本年冬至所在月之前。'+
+  (different?'<span style="color:var(--red)">红字表示今算日期与排历日期不同。</span>':'')+'</div></section>';
 }
 
 /**********************
@@ -2272,5 +2524,6 @@ function K_show(f){
  SE 修订了日月星历、行星修正系数、岁差、章动及气朔快算公式。古历修正表沿用原版。
 </td></tr>
 </table>
+</div>
 </div>
 </body></html>
