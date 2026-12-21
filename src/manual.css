@@ -1,0 +1,45 @@
+/* 保留手册原有的 780 像素版心，窄窗口跟随可用宽度。 */
+body > center > table {
+  width: 100%;
+  max-width: 780px;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+img, input, td table { max-width: 100%; }
+img { display: block; height: auto; margin: 0 auto; }
+input { box-sizing: border-box; }
+pre {
+  text-indent: 0;
+  white-space: pre-wrap;
+  font-size: 15px;
+}
+td table, [align="center"] { text-indent: 0; }
+.records-data, .records pre { font-size: 14px; }
+.records { table-layout: fixed; }
+#dt-at {
+  border-collapse: collapse;
+  font: 15px/1.5 monospace;
+  text-align: right;
+}
+#dt-at th, #dt-at td { padding: 2px 10px; }
+#dt-at thead { background: #cdf; }
+#dt-at tbody tr:nth-child(even) { background: #f3f6fc; }
+.polynomials span { display: inline-block; white-space: pre; }
+
+@media (max-width: 700px) {
+  pre { font-size: 14px; }
+  td table { font-size: 14px; }
+  .records, .records tbody, .records tr, .records td { display: block; }
+  .records, .records td { box-sizing: border-box; }
+  #dt-at th, #dt-at td { padding: 2px 4px; }
+}
+@media (max-width: 570px) {
+  #dt-at, #dt-at tbody { display: block; }
+  #dt-at thead { display: none; }
+  #dt-at tr { display: grid; grid-template-columns: auto 1fr; padding: 4px; }
+  #dt-at th { grid-row: 1 / 5; text-align: left; }
+  #dt-at td { grid-column: 2; }
+  #dt-at td::before { content: attr(data-label) " = "; }
+  #dt-at tr:last-child th { grid-row: 1; }
+}
+

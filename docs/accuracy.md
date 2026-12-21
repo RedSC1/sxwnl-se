@@ -1,6 +1,6 @@
-# sxwnl-next 本地实验
+# 寿星天文历 SE 的计算模型与精度验证
 
-基线为本仓库 07dbb49。直接打开 src/index.htm 使用源文件版。未重新生成 Windows 合并版。
+基线为本仓库 07dbb49。直接打开 [桌面版](../src/index.htm) 使用源文件版。未重新生成 Windows 合并版。
 
 ## 计算范围
 

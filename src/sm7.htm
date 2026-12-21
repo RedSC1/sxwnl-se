@@ -1,16 +1,82 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><title>帮助</title><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>
+<html lang="zh-CN"><head><title>寿星天文历 SE · 第七章</title><meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="manual.css">
+</head>
 <body>
 <center>
 <table width=780 border=0 cellpadding=3 cellspacing=0>
 <tr><td style='line-height:150%;font-size:16px;text-indent: 20px'>
-<p><a href="#" onclick="window.history.back()">返回</a></p>
+<p><a href="#" onclick="window.history.back()">返回</a>　<a href="readme.htm#manual">目录</a>　<a href="index.htm">首页</a></p>
 
-<p align=center><b>第七章 deltat T 的计算</b></p>
-<p>本文算法来自：美国航空航天局官方网站的 <a href='http://eclipse.gsfc.nasa.gov/SEcat5/deltat.html' target='_blank'>五千年日食宝典[Espenak and Meeus]</a></p>
-<p>力学时与世界时的差值：ΔT = TD - UT1，寿星万年历中ΔT取值与下文基本相同，主要不同之处在于2150年以后加速度取值为31，而本文取值为32。</p>
+<p align=center><b>第七章　ΔT 的计算</b></p>
+<p><b>一、从天象时刻到历日</b></p>
+<p>星历计算使用地球时 TT，地球自转角度的计算涉及世界时 UT1。两者在同一瞬间的读数之差记作 ΔT = TT − UT1，单位为秒。它随地球自转变化，并不总是逐年增加。</p>
+<p>例如，若 ΔT 为 69 秒，TT 的 12 时整对应 UT1 的 11 时 58 分 51 秒。月历程序以日为单位，从 TT 日数减去 ΔT/86400，再加 8/24 得到用于北京时归日的日数。这里用 UT1 近似处理民用时间，未逐项计算 UT1 与 UTC 的差值。</p>
+<p>本章先说明<a href="#current">程序实际采用的表</a>。原手册所引的<a href="#history">历史资料</a>和<a href="#polynomials">十五段多项式</a>仍列在后面，以便对照。两种算法各自从年份求出 ΔT，只取其中一种即可。</p>
+<p id="current"><b>二、程序中的分段表</b></p>
+<p>在 eph0.js 中，dt_calc(y) 返回秒数。dt_T(t) 的输入是从 J2000.0 起算的日数，按 y = 2000 + t/365.2425 求近似十进制年，再将结果除以 86400，返回日数。不要把年数直接传给 dt_T。</p>
+<p>dt_at 每一完整行依次存起始年 y₀、常数项 a 和系数 b、c、d。终止年 y₁ 取自下一行。对 y₀ ≤ y &lt; y₁，先把这一段的时间换算到 0 至 10 的区间，再求三次多项式。</p>
+<pre>    u = 10 × (y − y₀) / (y₁ − y₀)
+    ΔT = a + bu + cu² + du³</pre>
+<p>若要使两段在交界处衔接，可从上一段的末值倒算最后一个系数。记下一段的常数项为 a₁，令 a + 10b + 100c + 1000d = a₁，即得 d = (a₁ − a − 10b − 100c)/1000。以 2012 年为例，66.8 + 2.31260896 − 1.01020896 = 68.1024。这里说的是表列十进制数的代数关系。不能据此推定旧表的每一段也都严格衔接。</p>
+<p>段长随表而定。例如 2012 至 2016 年相隔四年，2014 年对应 u = 5。2048 至 2050 年只有两年，2049 年也对应 u = 5。两段在端点数值相接，并不要求两侧的斜率相等。</p>
+<p><b>例　计算 2026 年的表值</b>　默认表在 2024 和 2028 年之间没有另设节点。令 y = 2026，得 u = 5。</p>
+<pre>    ΔT = 69.1752 − 0.007079642 × 5
+         − 0.0025838298 × 25 + 0.00017457940 × 125
+       = 69.09702847 秒</pre>
+<p>源码注释中另列一组 2024、2026 年备用系数。只有启用这组系数，2026 年才直接取 69.1099 秒。表中的小数位用于复算，并不表示实际测量或预测能达到同样的精度。</p>
+<p>下列各行照录本版 dt_at 中启用的数值。末行只列终止年和该年的 ΔT。源码中注释掉的 2018 年旧值和 2026 年备用节点均未列入。若把注释中的年份也抄进来，前一段的长度随之改变，用同样的系数便会算出不同的结果。</p>
+<table id="dt-at" align="center" aria-label="ΔT 分段系数">
+<thead><tr><th scope="col">起年</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">d</th></tr></thead>
+<tbody>
+<tr><th scope="row">-4000</th> <td data-label="a">108371.7</td> <td data-label="b">-13036.80</td> <td data-label="c">392.000</td> <td data-label="d">0.0000</td></tr>
+<tr><th scope="row">-500</th> <td data-label="a">17201.0</td> <td data-label="b">-627.82</td> <td data-label="c">16.170</td> <td data-label="d">-0.3413</td></tr>
+<tr><th scope="row">-150</th> <td data-label="a">12200.6</td> <td data-label="b">-346.41</td> <td data-label="c">5.403</td> <td data-label="d">-0.1593</td></tr>
+<tr><th scope="row">150</th> <td data-label="a">9113.8</td> <td data-label="b">-328.13</td> <td data-label="c">-1.647</td> <td data-label="d">0.0377</td></tr>
+<tr><th scope="row">500</th> <td data-label="a">5707.5</td> <td data-label="b">-391.41</td> <td data-label="c">0.915</td> <td data-label="d">0.3145</td></tr>
+<tr><th scope="row">900</th> <td data-label="a">2203.4</td> <td data-label="b">-283.45</td> <td data-label="c">13.034</td> <td data-label="d">-0.1778</td></tr>
+<tr><th scope="row">1300</th> <td data-label="a">490.1</td> <td data-label="b">-57.35</td> <td data-label="c">2.085</td> <td data-label="d">-0.0072</td></tr>
+<tr><th scope="row">1600</th> <td data-label="a">120.0</td> <td data-label="b">-9.81</td> <td data-label="c">-1.532</td> <td data-label="d">0.1403</td></tr>
+<tr><th scope="row">1700</th> <td data-label="a">10.2</td> <td data-label="b">-0.91</td> <td data-label="c">0.510</td> <td data-label="d">-0.0370</td></tr>
+<tr><th scope="row">1800</th> <td data-label="a">13.4</td> <td data-label="b">-0.72</td> <td data-label="c">0.202</td> <td data-label="d">-0.0193</td></tr>
+<tr><th scope="row">1830</th> <td data-label="a">7.8</td> <td data-label="b">-1.81</td> <td data-label="c">0.416</td> <td data-label="d">-0.0247</td></tr>
+<tr><th scope="row">1860</th> <td data-label="a">8.3</td> <td data-label="b">-0.13</td> <td data-label="c">-0.406</td> <td data-label="d">0.0292</td></tr>
+<tr><th scope="row">1880</th> <td data-label="a">-5.4</td> <td data-label="b">0.32</td> <td data-label="c">-0.183</td> <td data-label="d">0.0173</td></tr>
+<tr><th scope="row">1900</th> <td data-label="a">-2.3</td> <td data-label="b">2.06</td> <td data-label="c">0.169</td> <td data-label="d">-0.0135</td></tr>
+<tr><th scope="row">1920</th> <td data-label="a">21.2</td> <td data-label="b">1.69</td> <td data-label="c">-0.304</td> <td data-label="d">0.0167</td></tr>
+<tr><th scope="row">1940</th> <td data-label="a">24.2</td> <td data-label="b">1.22</td> <td data-label="c">-0.064</td> <td data-label="d">0.0031</td></tr>
+<tr><th scope="row">1960</th> <td data-label="a">33.2</td> <td data-label="b">0.51</td> <td data-label="c">0.231</td> <td data-label="d">-0.0109</td></tr>
+<tr><th scope="row">1980</th> <td data-label="a">51.0</td> <td data-label="b">1.29</td> <td data-label="c">-0.026</td> <td data-label="d">0.0032</td></tr>
+<tr><th scope="row">2000</th> <td data-label="a">63.87</td> <td data-label="b">0.1</td> <td data-label="c">0</td> <td data-label="d">0</td></tr>
+<tr><th scope="row">2005</th> <td data-label="a">64.7</td> <td data-label="b">0.21</td> <td data-label="c">0</td> <td data-label="d">0</td></tr>
+<tr><th scope="row">2012</th> <td data-label="a">66.8000</td> <td data-label="b">0.000000000</td> <td data-label="c">0.0231260896</td> <td data-label="d">-0.00101020896</td></tr>
+<tr><th scope="row">2016</th> <td data-label="a">68.1024</td> <td data-label="b">0.222898778</td> <td data-label="c">-0.0097051303</td> <td data-label="d">0.00000032525</td></tr>
+<tr><th scope="row">2020</th> <td data-label="a">69.3612</td> <td data-label="b">0.030080139</td> <td data-label="c">-0.0124264083</td> <td data-label="d">0.00075583944</td></tr>
+<tr><th scope="row">2024</th> <td data-label="a">69.1752</td> <td data-label="b">-0.007079642</td> <td data-label="c">-0.0025838298</td> <td data-label="d">0.00017457940</td></tr>
+<tr><th scope="row">2028</th> <td data-label="a">69.0206</td> <td data-label="b">-0.010977560</td> <td data-label="c">0.0008750192</td> <td data-label="d">-0.00000022632</td></tr>
+<tr><th scope="row">2032</th> <td data-label="a">68.9981</td> <td data-label="b">0.006482523</td> <td data-label="c">0.0008660563</td> <td data-label="d">0.00000026914</td></tr>
+<tr><th scope="row">2036</th> <td data-label="a">69.1498</td> <td data-label="b">0.023831419</td> <td data-label="c">0.0008732699</td> <td data-label="d">-0.00000034118</td></tr>
+<tr><th scope="row">2040</th> <td data-label="a">69.4751</td> <td data-label="b">0.041208113</td> <td data-label="c">0.0008647617</td> <td data-label="d">0.00000004270</td></tr>
+<tr><th scope="row">2044</th> <td data-label="a">69.9737</td> <td data-label="b">0.058501589</td> <td data-label="c">0.0008636331</td> <td data-label="d">0.00000002080</td></tr>
+<tr><th scope="row">2048</th> <td data-label="a">70.6451</td> <td data-label="b">0.037885233</td> <td data-label="c">0.0002207234</td> <td data-label="d">-0.00000032467</td></tr>
+<tr><th scope="row">2050</th> <td data-label="a">71.0457</td></tr>
+</tbody></table>
+<p><b>三、2050 年以后的外推</b></p>
+<p>最后一行只给出年份 2050 和节点值 71.0457 秒。程序采用二次式 F(y)，在随后一百年内逐渐消去它与表末值的差。</p>
+<pre>    F(y) = −20 + 31 × ((y − 1820)/100)²
+    2050 ≤ y ≤ 2150
+    ΔT = F(y) − [F(2050) − 71.0457] × (2150 − y)/100
+    y &gt; 2150
+    ΔT = F(y)</pre>
+<p>在 2050 年，修正项使结果等于表末值。在 2150 年，修正项为零，结果为 317.59 秒。二者均为模型值。早于首个节点 −4000 年时，当前程序沿用首段多项式向前外推。</p>
+<p id="history"><b>四、ΔT 的历史参考值</b></p>
+<p>原手册的资料引自 Espenak 和 Meeus 的<a href="https://eclipse.gsfc.nasa.gov/SEcat5/deltat.html">《五千年日食宝典》有关 ΔT 的说明</a>。其中用 TD 表示力学时，写作 ΔT = TD − UT1。下文计算时与本章开头一样，以秒为单位。</p>
+<p>第一表列各年代的参考值及原资料给出的误差，第二表列若干相隔五年的数值和变化量。表中误差不能当作 SE 的误差上限。</p>
+
+
 <center>
-<b>ΔT的参考值</b>
+<b>ΔT 历史参考值</b>
 <table style='font-size:16px;text-align:center' width='350'  border="1">
 <tr bgcolor='#CCDDFF'><td><b>年份</b></td> <td><b>ΔT</b></td> <td><b>误差</b></td></tr>
 <tr><td>-500</td> <td> 17190</td> <td>430</td></tr>
@@ -38,9 +104,9 @@
 <tr><td>1700</td> <td> 9</td>   <td>5</td></tr>
 <tr><td>1750</td> <td> 13</td>  <td>2</td></tr>
 <tr><td>1800</td> <td> 14</td>  <td>1</td></tr>
-<tr><td>1850</td> <td> 7</td>   <td>&lt1</td></tr>
-<tr><td>1900</td> <td> -3</td>  <td>&lt1</td></tr>
-<tr><td>1950</td> <td> 29</td>  <td>&lt0.1</td></tr>
+<tr><td>1850</td> <td> 7</td>   <td>&lt;1</td></tr>
+<tr><td>1900</td> <td> -3</td>  <td>&lt;1</td></tr>
+<tr><td>1950</td> <td> 29</td>  <td>&lt;0.1</td></tr>
 </table>
 <br>
 <table style='font-size:16px;text-align:center' width='350'  border="1">
@@ -56,66 +122,70 @@
 </table>
 
 </center>
-<p>依据历史记录及直接的天文观测(详见以上表格)，可以得到以下一组简单多项式直接计算ΔT，适用范围 -1999至3000。</p>
-<p>我们定义：y = year + (month - 0.5)/12，这样得到该月中间时刻的y值，由此计算 ΔT 已经足够精确。</p>
-
-<pre>
+<p id="polynomials"><b>五、原手册所列的分段多项式</b></p>
+<p>依据历史记录及直接的天文观测，可以用下面一组<a href="https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html">分段多项式</a>近似计算 ΔT。原手册给出的使用范围为 −1999 年至 3000 年。以下保留原式和当时对未来年份所作的估计。</p>
+<p>设 y = year + (month − 0.5)/12，以该月中间的时刻代表全月。取定年份后，先找相应的一段，再按该段的说明求 u 或 t。这里的 u、t 与第二节的归一化变量含义不同。</p>
+<pre class="polynomials">
 <b>-500年 以前：</b>
-  ΔT = -20 + 32 * u^2，式中 u = (y-1820)/100
+  ΔT = -20 <span>+ 32 * u^2</span>，式中 u = (y-1820)/100
 
 <b>-500年 至 +500年：</b>
 
-  ΔT = 10583.6 - 1014.41 * u + 33.78311 * u^2 - 5.952053 * u^3
-        - 0.1798452 * u^4 + 0.022174192 * u^5 + 0.0090316521 * u^6 
+  ΔT = 10583.6 <span>- 1014.41 * u</span> <span>+ 33.78311 * u^2</span> <span>- 5.952053 * u^3</span>
+        <span>- 0.1798452 * u^4</span> <span>+ 0.022174192 * u^5</span> <span>+ 0.0090316521 * u^6</span>
   式中 u = y/100
 
 <b>+500年 至 +1600年：</b>
-  ΔT = 1574.2 - 556.01 * u + 71.23472 * u^2 + 0.319781 * u^3
-        - 0.8503463 * u^4 - 0.005050998 * u^5 + 0.0083572073 * u^6
+  ΔT = 1574.2 <span>- 556.01 * u</span> <span>+ 71.23472 * u^2</span> <span>+ 0.319781 * u^3</span>
+        <span>- 0.8503463 * u^4</span> <span>- 0.005050998 * u^5</span> <span>+ 0.0083572073 * u^6</span>
   式中 u = (y-1000)/100
 
 <b>+1600年 至 +1700年：</b>
-  ΔT = 120 - 0.9808 * t - 0.01532 * t^2 + t^3 / 7129
+  ΔT = 120 <span>- 0.9808 * t</span> <span>- 0.01532 * t^2</span> <span>+ t^3 / 7129</span>
   式中 t = y - 1600
 
 <b>+1700年 至 +1800年：</b>
-  ΔT = 8.83 + 0.1603 * t - 0.0059285 * t^2 + 0.00013336 * t^3 - t^4 / 1174000
+  ΔT = 8.83 <span>+ 0.1603 * t</span> <span>- 0.0059285 * t^2</span> <span>+ 0.00013336 * t^3</span>
+    <span>- t^4 / 1174000</span>
   式中 t = y - 1700
 
 <b>+1800 至 +1860：</b>
-	ΔT = 13.72 - 0.332447 * t + 0.0068612 * t^2 + 0.0041116 * t^3 - 0.00037436 * t^4 
-		+ 0.0000121272 * t^5 - 0.0000001699 * t^6 + 0.000000000875 * t^7
-	where: t = y - 1800
+  ΔT = 13.72 <span>- 0.332447 * t</span> <span>+ 0.0068612 * t^2</span> <span>+ 0.0041116 * t^3</span>
+    <span>- 0.00037436 * t^4</span>
+    <span>+ 0.0000121272 * t^5</span> <span>- 0.0000001699 * t^6</span>
+    <span>+ 0.000000000875 * t^7</span>
+  式中 t = y - 1800
 
 <b>1860 至 1900：</b>
-  ΔT = 7.62 + 0.5737 * t - 0.251754 * t^2 + 0.01680668 * t^3
-        -0.0004473624 * t^4 + t^5 / 233174
+  ΔT = 7.62 <span>+ 0.5737 * t</span> <span>- 0.251754 * t^2</span> <span>+ 0.01680668 * t^3</span>
+        <span>-0.0004473624 * t^4</span> <span>+ t^5 / 233174</span>
   式中 t = y - 1860
 
 <b>1900 至 1920：</b>
 
-	ΔT = -2.79 + 1.494119 * t - 0.0598939 * t^2 + 0.0061966 * t^3 - 0.000197 * t^4
-	where: t = y - 1900
+  ΔT = -2.79 <span>+ 1.494119 * t</span> <span>- 0.0598939 * t^2</span> <span>+ 0.0061966 * t^3</span>
+    <span>- 0.000197 * t^4</span>
+  式中 t = y - 1900
 
 <b>1920 至 1941：</b>
-  ΔT = 21.20 + 0.84493*t - 0.076100 * t^2 + 0.0020936 * t^3
+  ΔT = 21.20 <span>+ 0.84493*t</span> <span>- 0.076100 * t^2</span> <span>+ 0.0020936 * t^3</span>
   式中 t = y - 1920
 
 <b>1941 至 1961：</b>
-  ΔT = 29.07 + 0.407*t - t^2/233 + t^3 / 2547
+  ΔT = 29.07 <span>+ 0.407*t</span> <span>- t^2/233</span> <span>+ t^3 / 2547</span>
   式中 t = y - 1950
 
-<b>1961 and 1986, calculate:</b>
-  ΔT = 45.45 + 1.067*t - t^2/260 - t^3 / 718
+<b>1961 至 1986：</b>
+  ΔT = 45.45 <span>+ 1.067*t</span> <span>- t^2/260</span> <span>- t^3 / 718</span>
   式中t = y - 1975
 
 <b>1986 至 2005：</b>
-  ΔT = 63.86 + 0.3345 * t - 0.060374 * t^2 + 0.0017275 * t^3 + 0.000651814 * t^4 
-       + 0.00002373599 * t^5
+  ΔT = 63.86 <span>+ 0.3345 * t</span> <span>- 0.060374 * t^2</span> <span>+ 0.0017275 * t^3</span>
+       <span>+ 0.000651814 * t^4</span> <span>+ 0.00002373599 * t^5</span>
   式中 t = y - 2000
 
 <b>2005 至 2050：</b>
-  ΔT = 62.92 + 0.32217 * t + 0.005589 * t^2
+  ΔT = 62.92 <span>+ 0.32217 * t</span> <span>+ 0.005589 * t^2</span>
   式中 t = y - 2000
   该表达式源于对2010至2050年ΔT经验估计。
   2010(66.9秒)是从2005开始以0.39秒/年(1995到2005年平均值)的速度线性外推得到；
@@ -123,13 +193,17 @@
 
 <b>2050 至 2150：</b>
   ΔT = -20 + 32 * ((y-1820)/100)^2 - 0.5628 * (2150 - y)
-  
+
   与下式衔接，消除2050处的不连续。
 
 <b>2150年 以后：</b>
-  ΔT = -20 + 32 * u^2
+  ΔT = -20 <span>+ 32 * u^2</span>
   式中 u = (y-1820)/100
 </pre>
+<p><b>六、两种算法的比较</b></p>
+<p>例如求 y = 2050 时的 ΔT。由旧式得 −20 + 32 × 2.3² − 0.5628 × 100 = 93 秒。本版由表末一行直接得到 71.0457 秒，两者相差 21.9543 秒。若交节的地球时相同，减去较大的 ΔT，所得世界时便较早。</p>
+<p>原文特别指出，2150 年以后寿星用的二次项系数为 31，上列旧式取 32。这一区别仍在。以 2150 年为例，旧式得 328.48 秒，本版得 317.59 秒，相差 10.89 秒。在 2050 至 2150 年之间，还须分别考虑两式在 2050 年接续的数值，不能只换一个系数。</p>
+<p>比较两部历书所列的气朔时刻，若能查到地球时，可先比较地球时，再比较换算所用的 ΔT。如此便容易分清差数是从推算天体位置而来，还是从换算钟点而来。</p>
 
 </td></tr>
 </table>
