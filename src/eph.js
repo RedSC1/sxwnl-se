@@ -96,18 +96,18 @@ var SZJ={//日月的升中天降,不考虑气温和气压的影响
   for(i=-1;i<=n;i++){
    if(i>=0&&i<n){ //太阳
     r = SZJ.St(jd+i+sq);
-    this.rts[i].s = JD.timeStr(r.s-sq); //升
-    this.rts[i].z = JD.timeStr(r.z-sq); //中
-    this.rts[i].j = JD.timeStr(r.j-sq); //降
-    this.rts[i].c = JD.timeStr(r.c-sq); //晨
-    this.rts[i].h = JD.timeStr(r.h-sq); //昏
+    this.rts[i].s = civilTime.ut(r.s,-sq*24).slice(-8); //升
+    this.rts[i].z = civilTime.ut(r.z,-sq*24).slice(-8); //中
+    this.rts[i].j = civilTime.ut(r.j,-sq*24).slice(-8); //降
+    this.rts[i].c = civilTime.ut(r.c,-sq*24).slice(-8); //晨
+    this.rts[i].h = civilTime.ut(r.h,-sq*24).slice(-8); //昏
     this.rts[i].ch = JD.timeStr(r.h-r.c-0.5); //光照时间,timeStr()内部+0.5,所以这里补上-0.5
     this.rts[i].sj = JD.timeStr(r.j-r.s-0.5); //昼长
    }
    r = SZJ.Mt(jd+i+sq); //月亮
-   c=int2(r.s-sq+0.5)-jd;  if(c>=0&&c<n) this.rts[c].Ms = JD.timeStr(r.s-sq);
-   c=int2(r.z-sq+0.5)-jd;  if(c>=0&&c<n) this.rts[c].Mz = JD.timeStr(r.z-sq);
-   c=int2(r.j-sq+0.5)-jd;  if(c>=0&&c<n) this.rts[c].Mj = JD.timeStr(r.j-sq);
+   c=int2(r.s-sq+0.5)-jd;  if(c>=0&&c<n) this.rts[c].Ms = civilTime.ut(r.s,-sq*24).slice(-8);
+   c=int2(r.z-sq+0.5)-jd;  if(c>=0&&c<n) this.rts[c].Mz = civilTime.ut(r.z,-sq*24).slice(-8);
+   c=int2(r.j-sq+0.5)-jd;  if(c>=0&&c<n) this.rts[c].Mj = civilTime.ut(r.j,-sq*24).slice(-8);
   }
   this.rts.dn = n;
  }
@@ -560,7 +560,7 @@ var msc={
 
   if(fs){
    s += '<tr><td bgcolor=white align=center>';
-   s += '力学时 ' +JD.JD2str(this.T+J2000);
+   s += '地球时 TT ' +JD.JD2str(this.T+J2000);
    s += ' ΔT=' + (this.dt*86400).toFixed(1) +'秒<br>';
    s += '黄经章 '+(this.dL/pi2*360*3600).toFixed(2) +'" ';
    s += '交角章 '+(this.dE/pi2*360*3600).toFixed(2) +'" ';
@@ -1281,7 +1281,7 @@ var rsGS={
    p = this.nanbei(M,vx,vy, -1, r,     I); if(p[1]!=100) s2+=rad2str2(p[0])+' '+rad2str2(p[1])+' ', k++; else s2+='------------------- '; //半影南界
    if(k) s+=s2+'<br>';
   }
-  return '<pre>时间(力学时) 半影北界限 本影北界线 中心线 本影南界线 半影南界线，(伪本影南北界应互换)<br>'+s+'</pre>';
+  return '<pre>时间(地球时 TT) 半影北界限 本影北界线 中心线 本影南界线 半影南界线，(伪本影南北界应互换)<br>'+s+'</pre>';
  }
 };
 

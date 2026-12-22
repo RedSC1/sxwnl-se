@@ -419,6 +419,6 @@ function hxCalc(t, F, Q, lx, L, fa){ //多颗同时计算,t儒略世纪TD,只算
   if(lx==0||lx==2) s += rad2strE(z[0],1,3) + ' ' + rad2strE(z[1],0,2) + '\r\n';  //视位置或平位置
   else             s += rad2strE(z[0],0,2) + ' ' + rad2strE(z[1],0,2) + '\r\n';
  }
- return JD.JD2str(t*36525+J2000)+' TD ' + s0 + '\r\n' + s+'\r\n';
+ return JD.JD2str(t*36525+J2000)+' TT ' + s0 + '\r\n' + s+'\r\n';
 }
 

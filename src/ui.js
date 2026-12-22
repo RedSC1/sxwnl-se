@@ -1,9 +1,8 @@
 // 两个入口共享的页面逻辑。依赖表单的初始化由页面在表单之后调用。
 function initCalendar(mobile){
  var today=new Date();
- function two(n){ return n<10?'0'+n:n; }
- var values={y:today.getFullYear(),m:two(today.getMonth()+1),d:two(today.getDate()),
-  t:[today.getHours(),today.getMinutes(),today.getSeconds()].map(two).join(':')};
+ var values={y:today.getFullYear(),m:twoDigits(today.getMonth()+1),d:twoDigits(today.getDate()),
+  t:clockHMS(today)};
  function fill(prefix,fields,suffix){
   for(var i=0;i<fields.length;i++){
    var field=fields.charAt(i);
@@ -34,7 +33,7 @@ var curJD; //现在日期
 var curTZ; //当前时区
 
 /*********************
-时间基准换算 (0=所选时区, 1=UTC世界时, 2=TD力学时)
+时间基准换算 (0=所选时区, 1=UTC / UT1, 2=TT地球时)
 "所选时区"指页面右上角的时区选择框(洲 + 国家或地区)。时差不再自带夏令时规则表,
 而是向浏览器内置的IANA时区库(Intl)查询,故夏令时、历史时制变更等均按该库为准,
 且随浏览器更新,无须本程序维护。
@@ -72,39 +71,47 @@ function zoneOfsV(ut,h,tz){ //ut:J2000起算的世界时日数, h:标准时差(�
 function zoneOfs(ut){ //右上角所选时区在ut时刻的时差(小时,东为正)
  return zoneOfsV(ut, Sel_dq.v-0, Sel_dq.tz);
 }
-function zoneStr(ut){ //所选时区在ut时刻的名称:有当地缩写则用之(如PDT),否则用UTC+8式
- var h,s,m;
- if(Sel_dq.tz && JD.DD(ut+J2000).Y>=cs_tzY0){
-  s=tzQuery(ut,Sel_dq.tz,'short');    //如 PDT、GMT+8
-  if(/^[A-Za-z]{2,5}$/.test(s)) return s;
- }
- h=zoneOfs(ut); s=(h<0?'-':'+');
+function offsetStr(scale,h){
+ var m,s=(h<0?'-':'+');
  h=Math.abs(h); m='0'+Math.round((h-int2(h))*60); h=int2(h);
- return 'UTC'+s+h+(m.substr(m.length-2,2)=='00' ? '' : ':'+m.substr(m.length-2,2));
+ return scale+s+h+(m.substr(m.length-2,2)=='00' ? '' : ':'+m.substr(m.length-2,2));
 }
-function nowTD(){ //当前时刻的力学时(J2000起算)
- var ut=(new Date())/86400000-10957.5;
- return ut+dt_T(ut);
+// 界面输入输出共用一套时标。天文计算仍直接使用 TT、UT1。
+function nowTD(){
+ return civilTime.fromClock(Date.now()/86400000-10957.5);
 }
-function UT2scr(ut,tb){ //世界时转屏幕时间
- if(tb==2) return ut+dt_T(ut);
- if(tb==1) return ut;
- return ut+zoneOfs(ut)/24;
+function scr2TD(jd,tb,leap){
+ if(tb==2) return leap?NaN:jd;
+ if(tb==0) jd-=zoneOfs(jd-zoneOfs(jd)/24)/24;
+ return civilTime.fromClock(jd,leap);
 }
-function TD2scr(jd,tb){ //力学时转屏幕时间
- if(tb==2) return jd;
- return UT2scr(jd-dt_T(jd),tb);
+function readTime(y,m,d,t,tb){
+ var leap=/^(?:\d{1,2}:\d{1,2}:|\d{4})60(?:\.\d+)?$/.test(t.trim());
+ var day=JD.JD(year2Ayear(y),+m,+d)-J2000;
+ return scr2TD(day+timeStr2hour(t)/24-(leap?1/86400:0),tb,leap);
 }
-function scr2TD(jd,tb){ //屏幕时间转力学时
- if(tb==2) return jd;
- var ut=jd;
- if(tb==0) ut=jd-zoneOfs(jd-zoneOfs(jd)/24)/24; //区时转世界时,迭代一次以处理夏令时边界
- return ut+dt_T(ut);
+function tbStr(jd,tb){return ' '+screenTime(jd,tb).label;}
+function dayZone(jd,h){
+ var day=jd-h/24;
+ return offsetStr(civilTime.utc(day+dt_T(day))?'UTC':'UT1',h);
 }
-function tbStr(jd,tb){ //时间基准名称(jd为力学时)
- if(tb==2) return ' TD';
- if(tb==1) return ' UTC';
- return ' '+zoneStr(jd-dt_T(jd));
+// 年历从上年冬至所在月开始，须在本张历谱的 SSQ.calcY 之后调用。
+function yearZone(){
+ var first=dayZone(SSQ.HS[0],8),last=dayZone(SSQ.ZQ[24]-1,8);
+ if(first==last) return '北京 '+first;
+ var edge=first=='UTC+8'?civilTime.limit:civilTime.table[0][0]-civilTime.table[0][1];
+ var date=JD.JD2str(J2000+edge/86400+8/24).slice(6,17);
+ return '北京 '+first+' → '+last+'（'+date+' 起）';
+}
+function screenTime(tt,tb){
+ if(tb==2) return {stamp:JD.JD2str(tt+J2000),label:'TT'};
+ var utc=civilTime.utc(tt), day=utc?utc.day:tt-dt_T(tt);
+ var h=tb==1?0:zoneOfs(day), scale=utc?'UTC':'UT1';
+ var stamp=utc?civilTime.formatUTC(utc,h):JD.JD2str(J2000+day+h/24);
+ return {stamp:stamp,label:h?offsetStr(scale,h):scale};
+}
+function localSunClock(ut,tb){
+ return screenTime(ut+dt_T(ut),tb).stamp.slice(-8);
 }
 
 function showHXK0(){ //显示恒星库名称例表
@@ -131,8 +138,8 @@ function showHXK(ind){ //显示恒星库
  Cf_db.value = bt + r.replace(/\#/g,'\r\n');
 }
 function aCalc(){ //恒星计算
- var jd = JD.JD( year2Ayear(Cf_y.value), Cf_m.value-0, (Cf_d.value-0)+timeStr2hour(Cf_t.value)/24 ) - J2000;  //取屏幕时间
- jd = scr2TD(jd, Cf_ut.value-0); //转为力学时
+ var jd=readTime(Cf_y.value,Cf_m.value,Cf_d.value,Cf_t.value,+Cf_ut.value);
+ if(!isFinite(jd)) return alert('请检查日期、时间和闰秒。');
 
  var dt = Cf_dt.value-0, n = Cf_n.value-0;
  var Q  = Cf_nsn.checked ? 35 : 0;                     //小于35天的称短周期项
@@ -150,8 +157,8 @@ function aCalc(){ //恒星计算
 function txFormatT(t){ //天象时间格式化输出
   var t1 = t*36525 + J2000;
   var t2 = t1 - dt_T(t1-J2000); //世界时
-  return JD.JD2str(t1) +' TD '
-       + JD.JD2str(t2).substr(9,11) +' UT ';
+  return JD.JD2str(t1) +' TT '
+       + JD.JD2str(t2).substr(9,11) +' UT1 ';
 }
 function tianXiang(xm,xm2){
  var jd = JD.JD( year2Ayear(Ce_y.value), Ce_m.value-0, (Ce_d.value-0) ) - J2000;  //取屏幕时间
@@ -195,7 +202,7 @@ function tianXiang(xm,xm2){
   }
  }
  if(xm==11){ //合月计算
-  s = '合月时间(TD UT) 星月赤纬差(小于1度可能月掩星,由视差决定)\r\n';
+  s = '合月时间(TT UT1) 星月赤纬差(小于1度可能月掩星,由视差决定)\r\n';
   for(i=0;i<n;i++,jd=re[0]+28/36525){
    re = xingHY(xm2,jd);
    s += txFormatT(re[0]) + (-re[1]/Math.PI*180).toFixed(5)+'度\r\n';
@@ -205,7 +212,7 @@ function tianXiang(xm,xm2){
  if(xm==12||xm==13){
   if(xm==12) s = xxName[xm2]+'合日(地内行星上合)\r\n';
   if(xm==13) s = xxName[xm2]+'冲日(地内行星下合)\r\n';
-  s +='黄经合/冲日时间(TD UT) 星日赤纬差\r\n';
+  s +='黄经合/冲日时间(TT UT1) 星日赤纬差\r\n';
   for(i=0;i<n;i++,jd=re[0]+cs_xxHH[xm2-1]/36525){
    if(xm==12) re = xingHR(xm2,jd,0);
    if(xm==13) re = xingHR(xm2,jd,1);
@@ -215,7 +222,7 @@ function tianXiang(xm,xm2){
  if(xm==14||xm==15){ //顺留
   if(xm==14) s = xxName[xm2]+'顺留\r\n';
   if(xm==15) s = xxName[xm2]+'逆留\r\n';
-  s +='留时间(TD UT)\r\n';
+  s +='留时间(TT UT1)\r\n';
   for(i=0;i<n;i++,jd=re+cs_xxHH[xm2-1]/36525){
    if(xm==14) re = xingLiu(xm2,jd,1);
    if(xm==15) re = xingLiu(xm2,jd,0);
@@ -226,8 +233,8 @@ function tianXiang(xm,xm2){
 }
 
 function pCalc(xm){ //行星星历计算
- var jd = JD.JD( year2Ayear(Cd_y.value), Cd_m.value-0, (Cd_d.value-0)+timeStr2hour(Cd_t.value)/24 ) - J2000;  //取屏幕时间
- jd = scr2TD(jd, Cd_ut.value-0); //转为力学时
+ var jd=readTime(Cd_y.value,Cd_m.value,Cd_d.value,Cd_t.value,+Cd_ut.value);
+ if(!isFinite(jd)) return alert('请检查日期、时间和闰秒。');
  var xt = Cd_xt.options[Cd_xt.selectedIndex].value;
  var dt = Cd_dt.value-0, n = Cd_n.value-0;
  var L  = Cd_J.value/180*Math.PI; //地标
@@ -237,7 +244,7 @@ function pCalc(xm){ //行星星历计算
  //求星历
  for(i=0;i<n;i++,jd+=dt){
    var jd2=jd+2451545;
-   s += JD.JD2str(jd2)+'TD, JED = '+jd2.toFixed(7)+' '+'\r\n';
+   s += JD.JD2str(jd2)+'TT, JED = '+jd2.toFixed(7)+' '+'\r\n';
    s += xingX(xt,jd,L,fa)+'\r\n';
  }
  Cd_tab.value=s;
@@ -247,9 +254,7 @@ function pCalc(xm){ //行星星历计算
 function zb_calc(){ //即时坐标计算
   if(Cal_pause.checked) return;
 
-  var now = new Date();
-  var jd = now/86400000-10957.5; //J2000起算的儒略日数
-  jd += dt_T(jd);
+  var jd=nowTD();
   msc.calc(jd, Cb_J.value/radd, Cb_W.value/radd,0); //传入力学时间(J2000.0起算)
   Cal_zb.innerHTML = msc.toHTML(0);
 }
@@ -261,12 +266,15 @@ function zxsCopy(J,W){ //复制某时刻中心食地标，并计算该处日食
 }
 //==================日食概略图=================
 function tu2_jxb(){ //显示界线表
- var jd = Cp10_jd.value-J2000; //取屏幕时间
+ var jd = calendarMobile ? Cp10_jd.value-J2000 : sgSeries[0].jdSuo;
  jd = XL.MS_aLon_t2( int2((jd+8)/29.5306)*Math.PI*2 )*36525; //归朔
  rsGS.init(jd,7);
- Cp10_tz.innerHTML=rsGS.jieX3(jd);
+ var html=rsGS.jieX3(jd);
+ if(calendarMobile) Cp10_tz.innerHTML=html;
+ else sgLines(html);
 }
 function tu2_xx(jd){ //转到详细日食图表页面
+ if(!calendarMobile && sgDialog.open) sgDialog.close();
  //置时间
  var ts=JD.JD2str(jd+J2000);
  Cb_y.value = ts.substr(0,5)-0;
@@ -278,7 +286,18 @@ function tu2_xx(jd){ //转到详细日食图表页面
 }
 function tuGL_search(fs){ //查找日食
   var i,k,r,s='',s2='', n=Cp10_an.value-0;
-  var jd = JD.JD( year2Ayear(Cp10_y.value), Cp10_m.value-0, 0) - J2000;  //取屏幕时间
+  var y=year2Ayear(Cp10_y.value), m=+Cp10_m.value;
+  var jd=JD.JD(y,m,0)-J2000;  //取屏幕时间
+  var list=[],start=jd+1,end;
+  if(!calendarMobile){
+   if(!Number.isInteger(m)||m<1||m>12||!Number.isInteger(n)||n<1||n>180000){
+    alert('请输入 1 至 12 月，搜索月数为 1 至 180000 的整数。'); return;
+   }
+   // 按公历月份限定范围，朔望月比公历月短。
+   var offset=m+n-1;
+   end=JD.JD(y+Math.floor(offset/12),offset%12+1,1)-J2000;
+   n=Math.ceil((end-start)/29.5306)+2;
+  }
   jd = XL.MS_aLon_t2( int2((jd+8)/29.5306)*Math.PI*2 )*36525; //定朔
   for(i=0,k=0;i<n;i++){
    r=ecFast(jd); //低精度高速搜索
@@ -288,16 +307,19 @@ function tuGL_search(fs){ //查找日食
      if(fs==1) rsGS.init(jd, 7); //高精度
      r = rsGS.feature(jd);
    }
-   if(r.lx!='N'){
+   if(!calendarMobile){
+    if(r.lx!='N' && r.jd>=start && r.jd<end) list.push(r);
+   }else if(r.lx!='N'){
     s += '<a href="javascript:tu2_calc(1,'+r.jd+');">'+JD.JD2str(r.jd+J2000).substr(0,11)+'</a>';
     s += r.lx;
     k++;
-    if(k%(calendarMobile?4:10)==0) s+='<br>';
-    if(k%(calendarMobile?80:100)==0) s2+=s, s='';
+    if(k%4==0) s+='<br>';
+    if(k%80==0) s2+=s, s='';
    }
    jd = r.jd+29.5306;
   }
-  Cp10_b1.innerHTML = s2+s;
+  if(calendarMobile) Cp10_b1.innerHTML = s2+s;
+  else sgResults(list,start);
 }
 
 var tu3_buff=0;
@@ -308,6 +330,11 @@ function tu2_calc(fs,jd0){
  var step = Cp10_step.value-0;
  var jd = Cp10_jd.value-J2000; //取屏幕时间
  if(fs==1) jd = jd0;
+ if(!calendarMobile){
+  if(fs!=1 && (!Cp10_jd.value.trim() || !Number.isFinite(jd))) return alert('请输入有效的 JDE。');
+  if(fs>=3 && (!Number.isFinite(step) || !step)) return alert('步长须为非零数值，可为负。');
+  if(fs==5 && (!Number.isInteger(+Cp10_bn.value) || +Cp10_bn.value<1 || +Cp10_bn.value>180000)) return alert('请输入有效的正整数步数。');
+ }
  if(fs==2) ; //保持时间不变
  if(fs==3) jd -= step;
  if(fs==4) jd += step;
@@ -322,9 +349,10 @@ function tu2_calc(fs,jd0){
   rsGS.init(jd,7);
   var r = rsGS.feature(jd); //特征计算
   var lxb={T:'全食',A:'环食',P:'偏食',T0:'无中心全食',T1:'部分本影有中心全食',A0:'无中心环食',A1:'部分伪本影有中心全食',H:'全环全',H2:'全全环',H3:'环全全'};
-  if(r.lx=='N') Cp10_tz.innerHTML='无日食';
+  if(!calendarMobile) sgSummary(r,jd);
+  else if(r.lx=='N') Cp10_tz.innerHTML='无日食';
   else Cp10_tz.innerHTML = '<table><tr>'
-   + '<td class=dRB><b>本次日食概述(力学时)</b><br>'
+   + '<td class=dRB><b>本次日食概述(地球时 TT)</b><br>'
 
    +                  '偏食始：'+JD.JD2str(r.gk3[2]+J2000)+' '+rad2str2(r.gk3[0])+','+rad2str2(r.gk3[1])+'<br>'
    + (r.gk1[2]!=0   ? '中心始：'+JD.JD2str(r.gk1[2]+J2000)+' '+rad2str2(r.gk1[0])+','+rad2str2(r.gk1[1])+'<br>' : '')
@@ -342,7 +370,7 @@ function tu2_calc(fs,jd0){
    + '</td>'
    + '</tr></table>';
 
-  if(Cp10_showJX.checked){
+  if(Cp10_showJX.checked && (calendarMobile || r.lx!='N')){
     Can2.style.display='none';
     Can3.style.display='block';
     Can3_pan.style.display = '';
@@ -370,7 +398,7 @@ function tu2_calc(fs,jd0){
   Can3_pan.style.display = 'none';
   var i,r,rr=[], bn = Cp10_bn.value-0; //并设置为多步
   var s = '<table border="0" width="100%" cellpadding="0" cellspacing="0">'
-        + '<tr align=center bgcolor="#EEFFEE"><td>力学时</td><td>γ</td><td>型</td><td>中心地标</td><td>方位角</td><td>食分</td><td>食带</td><td>食延</td><td>详表</td></tr>';
+        + '<tr align=center bgcolor="#EEFFEE"><td>地球时 TT</td><td>γ</td><td>型</td><td>中心地标</td><td>方位角</td><td>食分</td><td>食带</td><td>食延</td><td>详表</td></tr>';
   for(i=0;i<bn;i++,jd+=step){
    rsGS.init(jd,3);  //中精度计算
    r = rsGS.feature(jd);
@@ -386,7 +414,8 @@ function tu2_calc(fs,jd0){
   }
   tu2.line1(rr,Cp10_hc.checked);
   s += '</table>';
-  Cp10_tz.innerHTML = s;
+  if(calendarMobile) Cp10_tz.innerHTML = s;
+  else sgCompare(rr,s);
  }
 
 }
@@ -423,19 +452,19 @@ function shengjiang(){
   var jd = JD.JD( year2Ayear(Cp9_y.value), Cp9_m.value-0, (Cp9_d.value-0)+0.5 ) - J2000;  //取屏幕时间
   var sq = SZJ.L/pi2*24;
 
-  var s="<font color=red>北京时间(转为格林尼治时间请减8小时)：</font><br>", r, c=J2000+8/24;
+  var s="<font color=red>北京时间（"+dayZone(jd,8)+"）：</font><br>", r;
 
   r=SZJ.St(jd-sq/24);
-  s +="太阳升起 " + JD.JD2str(r.s+c) + " 太阳降落 " + JD.JD2str(r.j+c)+"<br>";
-  s +="日上中天 " + JD.JD2str(r.z+c) + " 日下中天 " + JD.JD2str(r.x+c)+"<br>";
-  s +="民用天亮 " + JD.JD2str(r.c+c) + " 民用天黑 " + JD.JD2str(r.h+c)+"<br>";
-  s +="航海天亮 " + JD.JD2str(r.c2+c)+ " 航海天黑 " + JD.JD2str(r.h2+c)+"<br>";
-  s +="天文天亮 " + JD.JD2str(r.c3+c)+ " 天文天黑 " + JD.JD2str(r.h3+c)+"<br>";
+  s +="太阳升起 " + civilTime.ut(r.s,8) + " 太阳降落 " + civilTime.ut(r.j,8)+"<br>";
+  s +="日上中天 " + civilTime.ut(r.z,8) + " 日下中天 " + civilTime.ut(r.x,8)+"<br>";
+  s +="民用天亮 " + civilTime.ut(r.c,8) + " 民用天黑 " + civilTime.ut(r.h,8)+"<br>";
+  s +="航海天亮 " + civilTime.ut(r.c2,8)+ " 航海天黑 " + civilTime.ut(r.h2,8)+"<br>";
+  s +="天文天亮 " + civilTime.ut(r.c3,8)+ " 天文天黑 " + civilTime.ut(r.h3,8)+"<br>";
   s +="日照长度 " + JD.timeStr(r.j-r.s-0.5) + " 日光长度 " + JD.timeStr(r.h-r.c-0.5) + "<br>";
   if(r.sm) s += '注：'+r.sm+'<br>';
   r=SZJ.Mt(jd-sq/24);
-  s +="月亮升起 " + JD.JD2str(r.s+c) + " 月亮降落 " + JD.JD2str(r.j+c)+"<br>";
-  s +="月上中天 " + JD.JD2str(r.z+c) + " 月下中天 " + JD.JD2str(r.x+c)+"<br>";
+  s +="月亮升起 " + civilTime.ut(r.s,8) + " 月亮降落 " + civilTime.ut(r.j,8)+"<br>";
+  s +="月上中天 " + civilTime.ut(r.z,8) + " 月下中天 " + civilTime.ut(r.x,8)+"<br>";
   Cp9_out.innerHTML=s;
 }
 function shengjiang2(){ //太阳升降快算
@@ -444,12 +473,12 @@ function shengjiang2(){ //太阳升降快算
   var jd = JD.JD( year2Ayear(Cp9_y.value), 1, 1.5 ) - J2000;  //取屏幕时间
   var i,t, s='',s2='';
   for(i=0;i<368;i++){
-    t=sunShengJ(jd+i,L,fa,-1)+J2000+8/24; s2+='<font color=red>'+JD.JD2str(t).substr(6,14)+'</font>，';
-    t=sunShengJ(jd+i,L,fa, 1)+J2000+8/24; s2+=JD.timeStr(t)+'<br>';
+    t=sunShengJ(jd+i,L,fa,-1); s2+='<font color=red>'+civilTime.ut(t,8).substr(6,14)+'</font>，';
+    t=sunShengJ(jd+i,L,fa, 1); s2+=civilTime.ut(t,8).slice(-8)+'<br>';
     if(i== 91||i==275) s+='<td>'+s2+'<td>', s2='';
     if(i==183||i==367) s+='<td>'+s2+'<td>', s2='';
   }
-  Cp9_out.innerHTML='<center><b>太阳年度升降表</b><table><tr>'+s+s2+'</tr></table></center>';
+  Cp9_out.innerHTML='<center><b>太阳年度升降表（东八区）</b><table><tr>'+s+s2+'</tr></table></center>';
 }
 function shengjiang3(){ //年度时差
   var jd = JD.JD( year2Ayear(Cp9_y.value), 1, 1.5 );  //取屏幕时间
@@ -460,7 +489,7 @@ function shengjiang3(){ //年度时差
     if(i== 91||i==275) s+='<td>'+s2+'<td>', s2='';
     if(i==183||i==367) s+='<td>'+s2+'<td>', s2='';
   }
-  Cp9_out.innerHTML='<center><b>太阳时差表(所用时间为北京时间每日12点)<br</b><table><tr>'+s+s2+'</tr></table></center>';
+  Cp9_out.innerHTML='<center><b>太阳时差表(每日 UT1+8 十二时)</b><br><table><tr>'+s+s2+'</tr></table></center>';
 }
 
 //====================气朔表===================
@@ -473,10 +502,10 @@ function suoCalc(jiao){ //定朔测试函数
  for(i=0;i<n;i++){
   T = XL.MS_aLon_t( (n0+i+jiao/360)*2*Math.PI );  //精确时间计算,入口参数是当年各朔望黄经
   r = XL1_calc(2,T,-1); //计算月亮
-  s2 += JD.JD2str( T*36525+J2000+8/24-dt_T(T*36525) )+' '+r.toFixed(2)+"千米<br>";   //日期转为字串
+  s2 += civilTime.tt(T*36525,8)+' '+r.toFixed(2)+"千米<br>";   //日期转为字串
   if(i%50==0) s+=s2,s2="";
  }
- Cp8_out.innerHTML=s+s2;
+ Cp8_out.innerHTML='北京时间（东八区）<br>'+s+s2;
 }
 function qiCalc(){ //定气测试函数
  var i,T,s="",s2="";
@@ -484,11 +513,11 @@ function qiCalc(){ //定气测试函数
  var n=Cp8_n.value-0;
  for(i=0;i<n;i++){
   T = XL.S_aLon_t( (y+i*15/360+1)*2*Math.PI );    //精确节气时间计算
-  s2+=JD.JD2str( T*36525+J2000+8/24-dt_T(T*36525) )+obb.jqmc[(i+6)%24];  //日期转为字串
+  s2+=civilTime.tt(T*36525,8)+obb.jqmc[(i+6)%24];  //日期转为字串
   if(i%2==1) s2+=' 视黄经'+(i*15)+'<br>'; else s2+='　';
   if(i%50==0) s+=s2,s2="";
  }
- Cp8_out.innerHTML=s+s2;
+ Cp8_out.innerHTML='北京时间（东八区）<br>'+s+s2;
 }
 
 function houCalc(){ //定候测试函数
@@ -498,10 +527,10 @@ function houCalc(){ //定候测试函数
  for(i=0;i<n*3;i++){
   T = XL.S_aLon_t( (y+i*5/360+1)*2*Math.PI );    //精确节气时间计算
   if(i%3==0) s2+='<br>'+obb.jqmc[(i/3+6)%24]; else s2+='　';
-  s2+=JD.JD2str( T*36525+J2000+8/24-dt_T(T*36525) );  //日期转为字串
+  s2+=civilTime.tt(T*36525,8);  //日期转为字串
   if(i%50==0) s+=s2,s2="";
  }
- Cp8_out.innerHTML=s+s2;
+ Cp8_out.innerHTML='北京时间（东八区）<br>'+s+s2;
 }
 
 /********************
@@ -579,13 +608,10 @@ function selZone(){ //页面启动时按浏览器所在时区,自动选定右上
 function show_clock(t){ //显示时钟,传入日期对象
   var ut = t/86400000-10957.5;      //J2000起算的儒略日数(世界时)
   var h  = zoneOfs(ut), rg='';      //所选时区时差(已含夏令时)
-  var jd = ut + h/24;               //J2000起算的儒略日数(所选时区的区时)
-
-  Clock1.innerHTML = t.toLocaleString2();
-
+  var local = new Date(t.getTime()+Math.round(h*3600000)); //按时区平移，避免儒略日换算在整秒处产生误差
+  Clock1.textContent = t.toLocaleString2();
   if(h != Sel_dq.v-0) rg='<font color=red>¤</font>'; //非标准时差(夏令时等)
-  JD.setFromJD(jd+J2000);
-  Clock2.innerHTML = JD.D+'日 '+JD.h+':'+JD.m+':'+int2(JD.s) + rg; //为了与clock1同步,秒数取整而不四舍五入
+  Clock2.innerHTML = twoDigits(local.getUTCDate())+'日 '+local.toISOString().slice(11,19)+rg;
 }
 
 /****************
@@ -718,7 +744,7 @@ function initControls(){
   nav.insertBefore(button,nav.lastElementChild);
  });
  [Cb_ut,Cc_ut,Cd_ut,Cf_ut].forEach(function(select){
-  ['所选时区','UTC','TD'].forEach(function(name,i){addOp(select,i,name);});
+  ['所选时区','UTC / UT1','TT'].forEach(function(name,i){addOp(select,i,name);});
   select.options[0].defaultSelected=true;
  });
  '斜轴正射方位投影 斜轴等距方位投影 斜轴等积方位投影 斜轴等角方位投影 摩尔威特等积投影 正轴等距圆柱投影 正轴等角圆柱投影 正轴多圆锥投影 中国灯笼投影'.split(' ').forEach(function(name,i){

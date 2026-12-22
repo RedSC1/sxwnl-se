@@ -391,6 +391,73 @@ var JD={ //日期元件
 };
 
 
+// 民用时刻显示。TT、UT1 和农历归日仍按原算法计算。
+// USNO tai-utc.dat：1972-01-01 起 TAI−UTC 为 10 秒。
+// 每项是闰秒生效年月，正号加一秒，负号减一秒。按 IERS Bulletin C 72 覆盖至 2027 年 6 月末。
+var civilTime={
+ changes:[197207,197301,197401,197501,197601,197701,197801,197901,198001,
+  198107,198207,198307,198507,198801,199001,199101,199207,199307,199407,
+  199601,199707,199901,200601,200901,201207,201507,201701],
+ until:202707,
+ // J2000 起算，按整秒显示。先在连续的原子时间上舍入，才能正确显示 23:59:60。
+ build:function(){
+  var offset=10;
+  function midnight(ym){return (JD.JD(Math.floor(ym/100),ym%100,1)-J2000)*86400;}
+  this.table=[[midnight(197201)+offset,offset]];
+  for(var i=0;i<this.changes.length;i++){
+   var ym=this.changes[i];
+   offset+=ym<0?-1:1;
+   this.table.push([midnight(Math.abs(ym))+offset,offset]);
+  }
+  this.limit=midnight(this.until);
+  this.end=this.limit+offset;
+ },
+ // 民用钟面反算 TT。day 为去掉区时差后的日数，:60 按前一秒传入，另置 leap。
+ fromClock:function(day,leap){
+  if(!this.table) this.build();
+  var sec=Math.round(day*864000000)/10000, a=this.table;
+  if(sec<a[0][0]-a[0][1] || sec>=this.limit) return leap?NaN:day+dt_T(day);
+  var i=a.length-1;
+  while(i>0 && sec<a[i][0]-a[i][1]) i--;
+  var next=a[i+1],last=next && sec>=next[0]-next[1]-1;
+  if(leap && !(last && next[1]>a[i][1])) return NaN;
+  if(last && next[1]<a[i][1]) return NaN;
+  return day+(32.184+a[i][1]+(leap?1:0))/86400;
+ },
+ utc:function(tt){
+  if(!this.table) this.build();
+  var tai=Math.round(tt*86400-32.184), a=this.table;
+  if(!(tai>=a[0][0] && tai<this.end)) return '';
+  var i=a.length-1;
+  while(tai<a[i][0]) i--;
+  var utc=tai-a[i][1],next=a[i+1];
+  var leap=next && tai==next[0]-1 && next[1]>a[i][1];
+  if(leap) utc--;
+  return {day:utc/86400,leap:leap};
+ },
+ stamp:function(tt,zone){
+  var utc=this.utc(tt);
+  if(!utc) return '';
+  return this.formatUTC(utc,zone);
+ },
+ formatUTC:function(utc,zone){
+  var s=JD.JD2str(J2000+utc.day+zone/24);
+  return utc.leap?s.slice(0,-2)+'60':s;
+ },
+ tt:function(tt,h){
+  return this.stamp(tt,h) || JD.JD2str(tt+J2000+h/24-dt_T(tt));
+ },
+ // 已有 UT1 的事件只在输出时还原 TT，表外保留原时刻。
+ ut:function(ut,h){
+  var tt=ut+dt_T(ut);
+  return this.stamp(ut+dt_T(tt),h) || JD.JD2str(ut+J2000+h/24);
+ },
+ beijing:function(day){
+  return this.ut(day-8/24,8);
+ }
+};
+
+
 //=================================岁差计算=========================================
 //==================================================================================
 var preceTab_IAU1976=new Array( //IAU1976岁差表

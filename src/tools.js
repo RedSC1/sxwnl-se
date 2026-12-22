@@ -1,8 +1,12 @@
 //一些工具函数
 function trim(s){ return s.replace(/(^\s*)|(\s*$)/g, "");  }
-Date.prototype.toLocaleString2 = function() { 
-  return this.getFullYear() + "-" + (this.getMonth() + 1) + "-" + this.getDate() + " " + this.getHours() + ":" + this.getMinutes() + ":" + this.getSeconds();
-}; 
+function twoDigits(n){ return n<10?'0'+n:String(n); }
+function clockHMS(t){
+  return [t.getHours(),t.getMinutes(),t.getSeconds()].map(twoDigits).join(':');
+}
+Date.prototype.toLocaleString2 = function() {
+  return this.getFullYear()+'-'+twoDigits(this.getMonth()+1)+'-'+twoDigits(this.getDate())+' '+clockHMS(this);
+};
 /****************
 天文纪年与普通纪年的转换
 ****************/

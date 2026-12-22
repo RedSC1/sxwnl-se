@@ -855,7 +855,7 @@ function Lunar(){
    ob = this.lun[D-Bd0];
    ob.yxmc = obb.yxmc[xn]; //取得月相名称
    ob.yxjd = d;
-   ob.yxsj = JD.timeStr(d);
+   ob.yxsj = civilTime.beijing(d).slice(-8);
   } while(D+5<Bd0+Bdn);
 
   //节气查找
@@ -871,7 +871,7 @@ function Lunar(){
    ob = this.lun[D-Bd0];
    ob.jqmc = obb.jqmc[xn]; //取得节气名称
    ob.jqjd = d;
-   ob.jqsj = JD.timeStr(d);
+   ob.jqsj = civilTime.beijing(d).slice(-8);
   } while(D+12<Bd0+Bdn);
  };
 
@@ -967,7 +967,7 @@ function nianLiHTML(y, fg){ //html年历生成
   s1 += ' '+JD.JD2str(SSQ.HS[i]+J2000).substr(6,5);
 
   v = obb.so_accurate2(SSQ.HS[i]);
-  s2 = '('+ JD.JD2str(v+J2000).substr(9,11)+')';
+  s2 = '('+ civilTime.beijing(v).substr(9,11)+')';
   if(int2(v+0.5)!=SSQ.HS[i]) s2 = '<font color=red>'+s2+'</font>';
   //v=(v+0.5+J2000)%1; if(v>0.5) v=1-v; if(v<8/1440) s2 = '<u>'+s2+'</u>'; //对靠近0点的加注
   s1 += s2 + fg;
@@ -981,7 +981,7 @@ function nianLiHTML(y, fg){ //html年历生成
     s1 += '&nbsp;&nbsp;&nbsp;&nbsp;' + obb.jqmc[(j + 24) % 24] + ' ' + JD.JD2str(qi + J2000).substr(6, 5);
 
     v = obb.qi_accurate2(qi);
-    s2 = '('+ JD.JD2str(v+J2000).substr(9,11)+')';
+    s2 = '('+ civilTime.beijing(v).substr(9,11)+')';
     if(int2(v+0.5)!=qi) s2 = '<font color=red>'+s2+'</font>';
     //v=(v+0.5+J2000)%1; if(v>0.5) v=1-v; if(v<8/1440) s2 = '<u>'+s2+'</u>'; //对靠近0点的加注
     s1 += s2 + fg;

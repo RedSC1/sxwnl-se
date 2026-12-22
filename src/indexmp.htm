@@ -721,11 +721,11 @@
   </td></tr>
   <tr><td>
    <div class="side-panel">
-    <div class="side-panel-hd">日月升降（当地时间）</div>
+    <div class="side-panel-hd">日月升降（<span id=riseZone></span>）</div>
     <div class="side-panel-bd" id=Cal5></div><!--日月出没-->
    </div>
    <div class="side-panel">
-    <div class="side-panel-hd">本月气朔月相（北京时间）</div>
+    <div class="side-panel-hd">本月节气与月相（<span id=eventZone></span>）</div>
     <div class="side-panel-bd" id=Cal4></div><!--月相节气-->
    </div>
    <div class="side-panel">
@@ -793,7 +793,7 @@
    <footer>
     <label id="ecZoomFollow"><input type="checkbox" id="ecZoomLock" onchange="tu1.follow(this.checked)">跟随食中心</label>
     <label id="ecMagOpt" style="color:#005899"><input type="checkbox" id="ecMag" checked onchange="tu1.refreshMap()">等食分线</label>
-    <label id="ecHourOpt" style="color:#14602e"><input type="checkbox" id="ecHour" checked onchange="tu1.refreshMap()">食甚等时线（UT）</label>
+    <label id="ecHourOpt" style="color:#14602e"><input type="checkbox" id="ecHour" checked onchange="tu1.refreshMap()">食甚等时线（UT1）</label>
    </footer>
    <footer><button id="ecZoomPlay" onclick="tu1.play();tu1.refreshMap()">播放</button><input id="ecZoomSlider" type="range" min="0" max="10000" aria-label="大图推演时刻" oninput="tu1.scrub(this.value)"><button id="ecZoomPeak" onclick="tu1.peak()">跳到食甚</button></footer>
   </dialog>
@@ -865,7 +865,7 @@
 <!--天象表-->
 <tr id=page6 style="display:none"><td class=dBot2>
 <div class="ctrl-bar">
-<input id=Ce_y type=text size=4 value=2008>年<input id=Ce_m type=text size=2 value=1 maxleng=2>月<input id=Ce_d type=text size=2 value=1>日 TD
+<input id=Ce_y type=text size=4 value=2008>年<input id=Ce_m type=text size=2 value=1 maxleng=2>月<input id=Ce_d type=text size=2 value=1>日 TT
 个数<input id=Ce_n type=text size=4 value=10>
 <a href="javascript:showHelp(5)">帮助</a>
 </div>
@@ -945,7 +945,7 @@
  <input type=button value="搜索" onclick="tuGL_search(0)">
  <input type=button value="精搜索" onclick="tuGL_search(1)">
  <div id=Cp10_b1></div>
- <font color=red><b>选定时间:</b></font><span id=Cp10_jdstr>2008-08-01 10:14:30</span>TD<br>
+ <font color=red><b>选定时间:</b></font><span id=Cp10_jdstr>2008-08-01 10:14:30</span>TT<br>
  <b>JDE</b>=<input id=Cp10_jd type=text size=14 value=2454679.926741><br>
 
  步长(可负)<input type=text id=Cp10_step size=7 value=6585.32>天
@@ -1141,13 +1141,13 @@ function dfRS(ly){ //地方日食表生成
  jd = XL.MS_aLon_t2( Math.floor((jd+8)/29.5306)*pi2 )*36525;
 
  //置时间
- var ts=JD.JD2str(TD2scr(jd,tb)+J2000);
+ var eventTime=screenTime(jd,tb),ts=eventTime.stamp;
  Cc_y.value = ts.substr(0,5)-0;
  Cc_m.value = ts.substr(6,2);
  Cc_d.value = ts.substr(9,2);
 
  rsPL.nasa_r=0; if(Cc_nasa.checked) rsPL.nasa_r=1; //视径选择
- var i,j,t,c, ou='时间基准:'+tbStr(jd,tb)+'\r\n'
+ var i,j,t,c, ou='时间基准:'+eventTime.label+'\r\n'
   + '地名     食分       初亏      食甚      复圆      食既      生光      日出      日落     P1,V1    P2,V2\r\n';
  var s = Cc_db.value;
  s = s.replace(/\n/g,'#').replace(/[ \r]/g,'');
@@ -1162,11 +1162,10 @@ function dfRS(ly){ //地方日食表生成
   ou += rsPL.sflx; //食分类型
   for(j=0;j<5;j++){ //初亏,食甚,复圆,食既,生光
    t  = rsPL.sT[j]; if(!t) {ou+='  --:--:--'; continue;}
-   t = TD2scr(t,tb) + J2000; //按所选时间基准换算
-   ou+='  '+JD.JD2str(t).substr(12,8);
+   ou+='  '+screenTime(t,tb).stamp.slice(-8);
   }
-  ou += '  '+JD.timeStr(UT2scr(rsPL.sun_s,tb)+J2000);
-  ou += '  '+JD.timeStr(UT2scr(rsPL.sun_j,tb)+J2000);
+  ou += '  '+localSunClock(rsPL.sun_s,tb);
+  ou += '  '+localSunClock(rsPL.sun_j,tb);
   ou += '  '+(rsPL.P1*radd).toFixed(0)+','+(rsPL.V1*radd).toFixed(0);
   ou += '  '+(rsPL.P2*radd).toFixed(0)+','+(rsPL.V2*radd).toFixed(0);
   ou += '\r\n';
@@ -1196,6 +1195,7 @@ function showPage(pg){
 *********************/
 
 function RTS1(jd,vJ,vW,tz){
+ riseZone.textContent="本机 "+dayZone(jd,-tz);
  SZJ.calcRTS(jd, 1, vJ, vW, tz); //升降计算,使用北时时间,tz=-8指东8区,jd+tz应在当地正午左右(误差数小时不要紧)
  var s, ob = SZJ.rts[0];
 // JD.setFromJD(jd+J2000);
@@ -1235,7 +1235,7 @@ function showMessD(n, ev, isClick){ //显时本月第n日的摘要信息。调�
 
  if(n==-1){ //鼠标移出日期上方
    Cal_pan.style.display = 'none';
-   if(!Cal_mp_info.getAttribute('data-locked')) Cal5.innerHTML = Cal5.bak;
+   if(!Cal_mp_info.getAttribute('data-locked')){ Cal5.innerHTML=Cal5.bak;riseZone.textContent='本机 '+dayZone(curJD,-curTZ); }
  }
  if(n==-2) Cal5.bak = Cal5.innerHTML = RTS1(curJD, vJ, vW, curTZ);
  if(n<0) return;
@@ -1293,6 +1293,7 @@ function getLunar(){ //月历页面生成
 
   if(!lun.dn || lun.y!=By || lun.m!=Bm){  //月历未计算
    lun.yueLiHTML(By,Bm,curJD);
+   eventZone.textContent="北京 "+dayZone(lun.lun[0].d0,8);
    Cal2.innerHTML = lun.pg1;
    Cal4.innerHTML = lun.pg2;
   }
@@ -1313,12 +1314,16 @@ getLunar(); //调用月历页面生成函数
 /**********************
 年历面页生成
 **********************/
+function mobileYear(y){
+ var clock=Cp2_tg.checked;
+ var body=clock?nianLiHTML(y,''):nianLi2HTML(y);
+ return Ayear2year(y)+'年'+(clock?' · '+yearZone():'')+'<br>'+body;
+}
 function getNianLi(dy){ //dy起始年份偏移数
  y=year2Ayear(Cp2_y.value);  if(y==-10000) return;         //检查输入值
  y+=dy;                      Cp2_y.value = Ayear2year(y); //加上偏移年数
  if(y<-10000) { alert('到底了'); return; } //检查输入值
- if(Cp2_tg.checked) Cal7.innerHTML = Ayear2year(y)+'年<br>'+nianLiHTML(y, '');
- else               Cal7.innerHTML = Ayear2year(y)+'年<br>'+nianLi2HTML(y, '');
+ Cal7.innerHTML=mobileYear(y);
 }
 function getNianLiN(){ //dy起始年份偏移数
  y=year2Ayear(Cp2_y.value);
@@ -1327,8 +1332,7 @@ function getNianLiN(){ //dy起始年份偏移数
  if(n<1||n>500) {alert("超出范围"); return;}
  var i,s='';
  for(i=0;i<n;i++){
-  if(Cp2_tg.checked) s += Ayear2year(y+i)+'年<br>'+nianLiHTML(y+i, '');
-  else               s += Ayear2year(y+i)+'年<br>'+nianLi2HTML(y+i);
+  s+=mobileYear(y+i);
  }
  Cal7.innerHTML = s;
 }

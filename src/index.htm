@@ -696,13 +696,13 @@
  #ecData #Cb_b2::before { content:"食相时刻与食分"; }
  #ecData #Cb_b1::before { content:"全球日食界线"; }
  #ec .ec-title { clear:both; }
- #ecData {
+ #ecData, #sgDialog {
   width:min(1020px,96vw); max-width:96vw; max-height:92vh; margin:auto;
   padding:6px; color:var(--ink); border:1px solid #4d8484; border-radius:7px;
   background:linear-gradient(#fafdfe,#d3ebe7); box-shadow:0 12px 44px #001d2570,inset 0 0 0 1px white;
  }
- #ecData::backdrop { background:#05242b88; }
- #ecData header { position:sticky; top:-6px; z-index:1; border-radius:4px 4px 0 0; }
+ #ecData::backdrop, #sgDialog::backdrop { background:#05242b88; }
+ #ecData header, #sgDialog header { position:sticky; top:-6px; z-index:1; border-radius:4px 4px 0 0; }
  #ecData .ec-data { grid-template-columns:1.15fr 1fr 1fr; background:white; }
  #ecData .ec-data:has(#Cb_b1:empty) { grid-template-columns:1fr 1fr; }
  #ecData .ec-data:has(#Cb_b1:empty):has(#Cb_b2:empty) { grid-template-columns:1fr; }
@@ -782,25 +782,6 @@
   vertical-align: top;
   font-family: ui-monospace, Consolas, Menlo, monospace;
  }
- #Cp10_b1 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 7px;
-  margin: 5px 0;
- }
- #Cp10_b1 a {
-  display: inline-block;
-  padding: 1px 6px;
-  background: #FFFFFF;
-  border: 1px solid #95B2B0;
-  border-radius: 2px;
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 12px;
- }
- #Cp10_b1 a:hover { background: var(--teal); color: #FFFFFF; text-decoration: none; }
- #Cp10_tz table { width: 100%; border-collapse: collapse; margin: 6px 0; }
- #Cp10_tz td { border: 1px solid var(--border-soft); padding: 6px 8px; font-size: 12px; }
- #Cp10_tz tr[bgcolor="#EEFFEE"] td { background: var(--teal-light) !important; font-weight: 700; color: var(--teal-dark); }
  #Cal6 {
   background: #F9FCFC;
   border: 1px solid var(--border-soft);
@@ -937,6 +918,60 @@
   .local-sheet { height:auto; }
   .local-scroll { overflow:visible; }
  }
+ /* 日食概略：沿用地方食的工具栏、标题栏和表格 */
+ #solar { font-variant-numeric:tabular-nums; min-height:460px; }
+ #solar input { text-align:center; }
+ #solar .local-actions label { margin:0; }
+ #Cp10_bn { margin-left:auto; }
+ #sgBody { flex:1; min-height:0; display:grid; grid-template-columns:158px minmax(0,1fr) 296px; gap:7px; }
+ #sgBody .year-heading { min-height:32px; padding:4px 8px; }
+ #Cp10_b1 button {
+  display:flex; align-items:center; justify-content:space-between; width:100%; height:30px;
+  border:none; border-bottom:1px solid #d3e5e3; border-radius:0; padding:0 7px; background:white; box-shadow:none;
+ }
+ #Cp10_b1 button:nth-child(even) { background:#f4f9f9; }
+ #Cp10_b1 button:hover { background:#def3f1; }
+ #Cp10_b1 button[aria-current] { background:linear-gradient(#fff3cb,#ffda7b); box-shadow:inset 0 0 0 1px #ce8b16; }
+ #Cp10_b1 b { color:var(--teal); font-size:12px; }
+ #sgPlot { flex:1; position:relative; background:#f8fcfb; }
+ #sgPlot canvas { position:absolute; width:100%; height:100%; border:0; object-fit:contain; }
+ #sgLegend { text-align:center; border:0; border-top:1px solid var(--border-soft); }
+ #sgLegend i { display:inline-block; width:16px; border-top:2px solid; vertical-align:middle; }
+ #sgOptions { border:0; border-top:1px solid var(--border-soft); }
+ #Can3_pan>div { display:flex; align-items:center; gap:3px; justify-content:space-between; margin:4px 0; }
+ #Can3_pan button { padding:0 6px; }
+ #Cp10_tz dl { display:grid; grid-template-columns:auto 1fr; margin:6px 10px; font-size:13px; line-height:1.72; }
+ #Cp10_tz dt { color:var(--muted); }
+ #Cp10_tz dd { margin:0; text-align:right; }
+ #sgDialog { width:fit-content; }
+ #sgDialog .local-note { max-width:580px; padding:14px; line-height:2; }
+ #sgSettings { max-width:520px; gap:10px; }
+ #sgSettings fieldset:last-child { margin-left:auto; }
+ #sgSettings input[type=number] { height:24px; }
+ #sgGrid { background:white; max-height:75vh; }
+ #sgGrid td,#sgGrid th { padding-inline:9px; }
+ #sgGrid thead td { position:sticky; top:0; background:var(--teal-light); color:var(--teal-dark); font-weight:bold; }
+ @container (max-width:820px) {
+  #sgBody { grid-template-columns:147px minmax(230px,1fr) 281px; gap:4px; }
+  #solar .local-actions { gap:3px; }
+ }
+ #Cp10_jd,#Cp10_jd2 { width:126px; font-variant-numeric:tabular-nums; }
+ #solar button:disabled { opacity:.55; cursor:default; }
+ #Cp10_tz>button { display:block; margin:6px auto; }
+ #sgBody .year-sheet { min-width:0; }
+ #sgPlot canvas { cursor:zoom-in; }
+ #sgLarge { display:block; width:min(75vh,calc(92vh - 118px),87vw); margin:auto; border:0; }
+ #sgAtlas { background:#f8fcfb; }
+ #sgLayers { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px 12px; padding:6px; font-size:12px; }
+ #sgLayers label { cursor:pointer; }
+ #sgTimes { text-align:center; color:#285357; font-size:12px; padding:3px 6px 6px; font-variant-numeric:tabular-nums; }
+ @container (max-height:585px) {
+  #Cp10_tz td,#Cp10_tz th { height:clamp(20px,calc(16cqh - 59px),28px); padding:1px 2px; }
+  #Cp10_tz dl { font-size:12px; margin:1px 9px; line-height:clamp(18px,calc(10cqh - 31px),22px); }
+  #sgOptions { padding-block:1px; }
+  #Can3_pan>div { margin:3px 0; }
+ }
+
 </style>
 <!--js1S-->
 <script language=javascript src=tools.js></script><!--工具函数-->
@@ -1002,11 +1037,11 @@
    <div class="side-panel-bd" id="dayInfo"></div>
   </section>
   <section class="side-panel">
-   <div class="side-panel-hd">日月升降 <small>本机时间</small></div>
+   <div class="side-panel-hd">日月升降 <small id=riseZone></small></div>
    <div class="side-panel-bd" id=Cal5></div>
   </section>
   <section class="side-panel month-events">
-   <div class="side-panel-hd">本月节气与月相 <small>北京时间</small></div>
+   <div class="side-panel-hd">本月节气与月相 <small id=eventZone></small></div>
    <div id=Cal4></div>
   </section>
   <details class="year-help"><summary>公元前年份怎么输入？</summary>
@@ -1105,7 +1140,7 @@
     <label id="ecLunarOpt" hidden><input type="checkbox" id="ecLunarLines" checked onchange="tu1.refreshMap()">各阶段月出月落线</label>
     <label id="ecZoomFollow"><input type="checkbox" id="ecZoomLock" onchange="tu1.follow(this.checked)"><span id="ecFollowLabel">跟随食中心</span></label>
     <label id="ecMagOpt" style="color:#005899"><input type="checkbox" id="ecMag" checked onchange="tu1.refreshMap()">等食分线</label>
-    <label id="ecHourOpt" style="color:#14602e"><input type="checkbox" id="ecHour" checked onchange="tu1.refreshMap()">食甚等时线（UT）</label>
+    <label id="ecHourOpt" style="color:#14602e"><input type="checkbox" id="ecHour" checked onchange="tu1.refreshMap()">食甚等时线（UT1）</label>
    </footer>
    <footer><button id="ecZoomPlay" onclick="tu1.play();tu1.refreshMap()">播放</button><input id="ecZoomSlider" type="range" min="0" max="10000" aria-label="大图推演时刻" oninput="tu1.scrub(this.value)"><button id="ecZoomPeak" onclick="tu1.peak()">跳到食甚</button></footer>
   </dialog>
@@ -1212,7 +1247,7 @@
 <!--天象表-->
 <tr id=page6 style="display:none"><td class=dBot2 colspan=2>
 <div class="ctrl-bar">
- <input id=Ce_y type=text size=4 value=2008>年<input id=Ce_m type=text size=2 value=1 maxleng=2>月<input id=Ce_d type=text size=2 value=1>日 TD
+ <input id=Ce_y type=text size=4 value=2008>年<input id=Ce_m type=text size=2 value=1 maxleng=2>月<input id=Ce_d type=text size=2 value=1>日 TT
  个数<input id=Ce_n type=text size=4 value=10>
  <a href="javascript:showHelp(5)">帮助</a>
 </div>
@@ -1276,71 +1311,84 @@
 </td></tr>
 
 <!--日食概略图-->
-<tr id=page10 style="display:none"><td class=dBot2 colspan=2>
-<table width="100%" cellspacing=0 cellpadding=0>
- <tr><td>
- <div class="ctrl-bar">
- 公元<input id=Cp10_y type=text size=4 value=2008>年<input id=Cp10_m type=text size=2 value=8 maxleng=2>月
- 月数<input type=text id=Cp10_an size=3 value=200>
- <input type=button value="搜索" onclick="tuGL_search(0)">
- <input type=button value="精搜索" onclick="tuGL_search(1)">
- <div id=Cp10_b1></div>
- <font color=red><b>选定时间:</b></font><span id=Cp10_jdstr>2008-08-01 10:14:30</span>TD
- <b>JDE</b>=<input id=Cp10_jd type=text size=14 value=2454679.926741>
-
- 步长(可负)<input type=text id=Cp10_step size=7 value=6585.32>天
- <select onchange='javascript:document.all.Cp10_step.value=this.options[this.selectedIndex].value'>
-  <option value=6585.32>默认</option>
-  <option value=29.5306>朔望</option>
-  <option value=6585.32>沙罗</option>
-  <option value=346.620>食年</option>
- </select>
- <label><input type=checkbox id=Cp10_showJX checked>界线</label>
- <input type=button value="&lt;-" onclick="tu2_calc(3)"><input type=button value="特征" onclick="tu2_calc(2)"><input type=button value="+&gt;" onclick="tu2_calc(4)">
- <input type=button value="界线表" onclick="tu2_jxb()">
-
- <hr>
-
- <label><input type=checkbox id=Cp10_hc>黄/赤</label>
- 步数<input type=text id=Cp10_bn size=3 value=10>
- <input type=button value="确定" onclick="tu2_calc(5)">
+<tr id=page10 style="display:none"><td colspan=2>
+<div class="local-sheet" id="solar">
+ <form class="year-tools" onsubmit="tuGL_search(0);return false">
+  <fieldset>从<input id=Cp10_y size=4 type=text aria-label="起始年">年<input id=Cp10_m size=2 type=text aria-label="起始月">月起
+   搜索<input id=Cp10_an type=text size=3 value=200 aria-label="搜索月数">个月
+   <button class="local-run">搜索</button><button type=button onclick="tuGL_search(1)">精搜索</button>
+  </fieldset>
+  <fieldset class="year-mode" aria-label="图形">
+   <button type=button id=sgMap onclick="sgView(true)">界线图</button><button type=button id=sgAxis onclick="sgView(false)">基面图</button>
+  </fieldset>
+  <fieldset>
+   <button type=button id=sgTable onclick="tu2_jxb()">界线表…</button>
+   <button type=button onclick="sgOpen('读图说明',sgGuide)">读图说明…</button>
+  </fieldset>
+ </form>
+ <div class="local-actions">
+  <label>JDE <input id=Cp10_jd type=text size=13></label>
+  步长 <input id=Cp10_step type=text size=7 value=6585.32 aria-label="步长（天，可负）"> 天
+  <select aria-label="步长预设" onchange="Cp10_step.value=this.value">
+   <option value=6585.32>沙罗</option><option value=29.5306>朔望月</option><option value=346.620>食年</option>
+  </select>
+  <button onclick="tu2_calc(3)">后退一步</button><button onclick="tu2_calc(2)">计算特征</button><button onclick="tu2_calc(4)">前进一步</button>
+  <input id=Cp10_bn type=text size=3 value=10 aria-label="步数">步<button onclick="tu2_calc(5)">多次对比</button>
  </div>
- </td></tr>
- <tr><td id=Cp10_tz></td></tr>
- <tr><td align=center style="padding:8px 0"><canvas id="Can2" width="480" height="420"></canvas></td></tr>
- <tr><td id=Can3_pan>
- <div class="ctrl-bar">
- 平面中心:经<input type=textbox id=Cp10_J0 value="0" size=5>纬<input type=textbox id=Cp10_W0 value="0" size=5>
- 球半径<input type=textbox id=Cp10_eR value="250" size=5>
- <select id=Cp10_tylx></select>
- <input type=button value="经＋" onclick="tu3_xz(0)">
- <input type=button value="经－" onclick="tu3_xz(1)">
- <input type=button value="纬＋" onclick="tu3_xz(2)">
- <input type=button value="纬－" onclick="tu3_xz(3)">
- <input type=button value="确定" onclick="tu3_xz(4)">
- <br>
-
- <b>JDE</b>=<input id=Cp10_jd2 type=text size=13 value=2454679.926741>
- <b>步长</b><input id=Cp10_step2 type=text size=4 value="180">秒
- <input type=button value="-"   onclick="tu3_yingzi(1)">
- <input type=button value="影子" onclick="tu3_yingzi(0)">
- <input type=button value="+"   onclick="tu3_yingzi(2)">
- <b>局部显示(0.1球半径为单位)</b>
- x0<input id=Cp10_x0 type=text size=3 value="0">
- y0<input id=Cp10_y0 type=text size=3 value="0">
- dx<input id=Cp10_dx type=text size=3 value="10">
- dy<input id=Cp10_dy type=text size=3 value="10">
+ <input id=Cp10_showJX type=checkbox checked hidden>
+ <div id=sgBody>
+  <section class=year-sheet>
+   <header class=year-heading><strong>日食列表</strong><span id=sgCount></span></header>
+   <div id=Cp10_b1 class=local-scroll></div>
+  </section>
+  <section class=year-sheet>
+   <header class=year-heading><strong id=sgName></strong><span id=Cp10_jdstr></span></header>
+   <div id=sgPlot role=button tabindex=0 title="点击放大图形" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();sgZoom()}" onclick="sgZoom()"><canvas id=Can3></canvas><canvas id=Can2 width=480 height=420></canvas></div>
+   <div class=local-note id=sgLegend></div>
+  </section>
+  <section class=year-sheet>
+   <header class=year-heading><strong id=sgTitle>日食特征</strong><span>地球时 TT</span></header>
+   <div id=Cp10_tz class=local-scroll></div>
+   <div class=local-note id=sgOptions>
+    <div id=Can3_pan>
+     <div><select id=Cp10_tylx aria-label="地图投影" onchange="tu3_xz(4)"></select>
+      <button onclick="sgSettingsOpen()">地图设置…</button></div>
+     <div><button onclick="tu3_xz(1)">经－</button><button onclick="tu3_xz(0)">经＋</button>
+     <button onclick="tu3_xz(3)">纬－</button><button onclick="tu3_xz(2)">纬＋</button><button onclick="tu3_xz(4)">重绘</button></div>
+     <div>JDE <input id=Cp10_jd2 type=text size=13 aria-label="月影时刻"> 步长<input id=Cp10_step2 type=text size=4 value=180 aria-label="月影步长">秒</div>
+     <div><button onclick="tu3_yingzi(1)">上一刻</button><button onclick="tu3_yingzi(0)">叠加月影</button><button onclick="tu3_yingzi(2)">下一刻</button></div>
+    </div>
+    <label id=sgPlane hidden><input id=Cp10_hc type=checkbox onchange="tu2.line1(sgSeries,this.checked)">以黄道为横轴（默认赤道）</label>
+   </div>
+  </section>
  </div>
- </td></tr>
- <tr><td align=center style="padding:8px 0"><canvas id="Can3" width="700" height="520"></canvas></td></tr>
- <tr><td>
-  <div class="note-box">
-   小圆点为北极，北极向阳高亮，背阳变黑，只显示最后一条线的北极。站在日心观测，斜线为白道，水平线为赤道(用户可选黄道)，竖直线过地心自转轴(或黄轴)，大圆是贝塞尔基面上的地球圆面。方位角给出太阳的地平坐标。全的食分为月日视径比，食带宽的单位是千米。<br>
+ <dialog id=sgDialog onclose="sgRestore()" aria-labelledby=sgCaption>
+  <header class=year-heading><strong id=sgCaption></strong><button onclick="sgDialog.close()">关闭</button></header>
+  <form id=sgSettings class="year-tools" onsubmit="sgApply();return false">
+   <fieldset>中心经度 <input type=text required id=Cp10_J0 value=0 size=5>°　纬度 <input type=text required id=Cp10_W0 value=0 size=5>°　球半径 <input required type=number min=1 max=4096 id=Cp10_eR style="width:66px" value=250 size=5> px</fieldset>
+   <fieldset>局部显示（0.1 球半径） x0<input type=text id=Cp10_x0 size=3 value=0> y0<input type=text id=Cp10_y0 size=3 value=0> dx<input required type=number step=any min=0.001 id=Cp10_dx style="width:58px" size=3 value=10> dy<input required type=number step=any min=0.001 id=Cp10_dy style="width:58px" size=3 value=10></fieldset>
+   <fieldset><button type=reset>默认值</button><button class=local-run>应用</button></fieldset>
+  </form>
+  <div id=sgGuide class=local-note>
+   <b>界线图</b>　红线为食带与中心线，橙线为半影界，紫线为日出日落初亏、复圆线，绿虚线为日出日落食甚线。十字标记全球食甚地点。可逐次叠加月影，点击“重绘”清除。点击图形可放大查看。<br>
+   <b>基面图</b>　小圆点为北极，北极向阳高亮，背阳变黑，只显示最后一条线的北极。站在日心观测，斜线为白道，水平线为赤道(用户可选黄道)，竖直线过地心自转轴(或黄轴)，大圆是贝塞尔基面上的地球圆面。方位角给出太阳的地平坐标。全的食分为月日视径比，食带宽的单位是千米。<br>
    类型：T全食，T0无中心全食，T1有中心全食但本影没有完全进入，A环食，A0无中心环食，A1有中心环食但伪本影没有全部进入地球，P偏食，H环全环，H2全全环，H3环全全。因为只采用二点线性插值，所以P类型(γ值较大时)的精度稍差一些。
+   <br><b>多次对比</b>　从选定的朔起按步长取样，跳过无日食的朔。步长可为负值。列表和特征表使用地球时 TT，界线放大图使用世界时 UT1。
   </div>
- </td></tr>
-</table>
+  <div id=sgAtlas>
+   <canvas id=sgLarge aria-label="日食放大图"></canvas>
+   <div id=sgLayers onchange="sgDrawAtlas()">
+    <label style="color:#006ca8"><input type=checkbox id=sgMag checked>等食分线</label>
+    <label style="color:#137044"><input type=checkbox id=sgHour checked>食甚等时线（UT1）</label>
+    <label style="color:#aa2234"><input type=checkbox id=sgShadows checked>每 10 分钟本影或伪本影</label>
+   </div>
+   <div id=sgTimes></div>
+  </div>
+  <div id=sgGrid class=local-scroll></div>
+ </dialog>
+</div>
 </td></tr>
+
 
 <!--命理八字-->
 <tr id=page11 style="display:none"><td class=dBot2 colspan=2>
@@ -1496,7 +1544,8 @@ function dfRS(ly){
   for(var i=0;i<248;i++,k+=dir){
    var candidate=tu1.globalSolar(k);
    if(!candidate) continue;
-   var delta=Math.floor(TD2scr(candidate.peak,tb)+0.5)-Math.floor(base+0.5);
+   var stamp=screenTime(candidate.peak,tb).stamp;
+   var delta=JD.JD(+stamp.slice(0,5),+stamp.slice(6,8),+stamp.slice(9,11))-date;
    if(delta*dir<0 || (!delta && ly!=4)) continue;
    eclipse=candidate;
    break;
@@ -1506,12 +1555,12 @@ function dfRS(ly){
  jd=XL.MS_aLon_t2(k*pi2)*36525;
  // 朔与全球食甚可能跨日，翻页和日期栏统一按食甚所在日。
  var ref=eclipse?eclipse.peak:jd;
- var ts=JD.JD2str(TD2scr(ref,tb)+J2000);
+ var eventTime=screenTime(ref,tb),ts=eventTime.stamp;
  Cc_rows.dataset.eclipse=eclipse?'1':'0';
  Cc_y.value=ts.substr(0,5)-0;
  Cc_m.value=ts.substr(6,2);
  Cc_d.value=ts.substr(9,2);
- var zone=tbStr(ref,tb), count=0;
+ var zone=eventTime.label, count=0;
  localLines=['时间基准:'+zone+'\r\n地名     食分       初亏      食甚      复圆      食既      生光      日出      日落     P1,V1    P2,V2\r\n'];
  Cc_rows.textContent='';
  sites.forEach(function(site){
@@ -1531,12 +1580,12 @@ function dfRS(ly){
   cell(visible?mag:'');
   var line=site[0]+'['+rsPL.LX+'] '+mag;
   for(var j=0;j<5;j++){
-   var t=rsPL.sT[j], time=t?JD.JD2str(TD2scr(t,tb)+J2000).substr(12,8):'';
+   var t=rsPL.sT[j], time=t?screenTime(t,tb).stamp.slice(-8):'';
    line+='  '+(time||'--:--:--');
    cell(time,j==1?'local-max':'');
   }
   [rsPL.sun_s,rsPL.sun_j].forEach(function(ut){
-   var clock=JD.timeStr(UT2scr(ut,tb)+J2000);
+   var clock=localSunClock(ut,tb);
    line+='  '+clock; cell(clock);
   });
   [1,2].forEach(function(n){
@@ -1558,6 +1607,156 @@ function dfRS(ly){
 //==========================
 //页面生成有关的函数
 //==========================
+// 日食概略：列表和特征图共用原有的定朔、食界和投影计算。
+var sgSeries=[];
+function sgOpen(title,part){
+ sgCaption.textContent=title;
+ [sgGuide,sgSettings,sgGrid,sgAtlas].forEach(function(el){ el.hidden=el!=part; });
+ sgDialog.showModal();
+ sgDialog.scrollTop=sgGrid.scrollTop=0;
+}
+function sgType(code){
+ return {T:'日全食',A:'日环食',P:'日偏食',H:'全环食',N:'无日食'}[code.charAt(0)];
+}
+function sgResults(list,start){
+ sgCount.textContent=list.length+' 场';
+ Cp10_b1.innerHTML=list.map(function(r){
+  return '<button data-jd="'+r.jd+'">'+JD.JD2str(r.jd+J2000).slice(0,11)+'<b>'+sgType(r.lx)+'</b></button>';
+ }).join('') || '<div class="local-note">这段时间无日食，请扩大搜索范围。</div>';
+ Cp10_b1.scrollTop=0;
+ if(list.length) tu2_calc(1,list[0].jd);
+ else {
+  sgSeries=[];
+  sgAxis.setAttribute('aria-pressed',false);
+  sgMap.setAttribute('aria-pressed',false);
+  Cp10_jd.value=(J2000+start).toFixed(6);
+  sgName.textContent='无搜索结果';
+  Cp10_jdstr.textContent=Cp10_tz.textContent=sgLegend.textContent='';
+  Can2.style.display=Can3.style.display='none';
+  sgOptions.hidden=sgTable.disabled=sgAxis.disabled=sgMap.disabled=true;
+  sgTitle.textContent='日食特征';
+ }
+}
+Cp10_b1.onclick=function(e){
+ var b=e.target.closest('button');
+ if(b) tu2_calc(1,+b.dataset.jd);
+};
+function sgView(map){
+ Cp10_showJX.checked=map;
+ tu2_calc(2);
+}
+function sgSummary(r,jd){
+ var map=Cp10_showJX.checked && r.lx!='N';
+ sgSeries=[r];
+ Cp10_tz.scrollTop=0;
+ sgOptions.hidden=sgAxis.disabled=false;
+ sgMap.disabled=sgTable.disabled=r.lx=='N';
+ sgPlane.hidden=map;
+ sgMap.setAttribute('aria-pressed',map);
+ sgAxis.setAttribute('aria-pressed',!map);
+ sgLegend.innerHTML=map?(r.lx=='P'?'':'<i style="color:#d93636"></i> 食带　')+'<i style="color:#c98236"></i> 半影界　<i style="color:#b34287"></i> 初亏复圆　<i style="color:#1f9d68"></i> 0.5 食分线': '贝塞尔基面图 · 斜线为白道，圆点为北极';
+ sgName.textContent=sgType(r.lx)+(r.lx=='N'?'':' · '+r.lx);
+ Cp10_jdstr.textContent='朔 '+JD.JD2str(jd+J2000)+' TT';
+ sgTitle.textContent='日食特征';
+ var old=Cp10_b1.querySelector('[aria-current]');
+ if(old) old.removeAttribute('aria-current');
+ var b=Array.from(Cp10_b1.children).find(function(el){return Math.abs(el.dataset.jd-jd)<1;});
+ if(b){
+  b.setAttribute('aria-current','true');
+  b.scrollIntoView({block:'nearest'});
+ }
+ if(r.lx=='N'){
+  Cp10_tz.innerHTML='<div class="local-note">本次朔没有日食。请选择列表中的日期，或按步长查看相邻的朔。</div>';
+  return;
+ }
+ var date=JD.JD2str(r.jd+J2000);
+ function row(name,p){
+  var time=JD.JD2str(p[2]+J2000);
+  return '<tr><th>'+name+'</th><td>'+(time.slice(0,11)==date.slice(0,11)?'':time.slice(6,11)+'<br>')+time.slice(12)+'</td><td>'+rad2str2(p[0]).replace(/ /g,'')+'</td><td>'+rad2str2(p[1]).replace(/ /g,'')+'</td></tr>';
+ }
+ function pair(name,v){return '<dt>'+name+'</dt><dd>'+v+'</dd>';}
+ Cp10_tz.innerHTML='<table><thead><tr><th>阶段</th><th>时刻</th><th>经度</th><th>纬度</th></tr></thead><tbody>'+
+  row('偏食始',r.gk3)+(r.gk1[2]?row('中心始',r.gk1):'')+(r.gk5[1]!=100?row('视午食',r.gk5):'')+
+  (r.gk2[2]?row('中心终',r.gk2):'')+row('偏食终',r.gk4)+'</tbody></table><dl>'+
+  pair('全球食甚','<b>'+date+'</b>')+pair('食甚经纬度',(r.zxJ*radd).toFixed(2)+'°，'+(r.zxW*radd).toFixed(2)+'°')+
+  pair('太阳方位角 / 高度角',(r.Sdp[0]*radd).toFixed(0)+'° / '+(r.Sdp[1]*radd).toFixed(0)+'°')+
+  pair('影轴地心距 γ',r.D.toFixed(4))+pair('食分','<b>'+r.sf.toFixed(4)+'</b>')+
+  pair('食延 / 带宽',r.dw?m2fm(r.tt*86400,0,1)+' / '+r.dw.toFixed(0)+' km':'—')+'</dl>';
+}
+function sgCompare(rows,html){
+ sgSeries=rows;
+ Cp10_tz.scrollTop=0;
+ var old=Cp10_b1.querySelector('[aria-current]');
+ if(old) old.removeAttribute('aria-current');
+ sgOptions.hidden=sgPlane.hidden=sgMap.disabled=sgAxis.disabled=false;
+ sgMap.setAttribute('aria-pressed',false);
+ sgAxis.setAttribute('aria-pressed',true);
+ sgTable.disabled=true;
+ sgTitle.textContent='多次对比';
+ sgName.textContent='基面图 · '+rows.length+' 场';
+ sgLegend.textContent='每条斜线对应一次日食，圆点为最后一场的北极';
+ sgGrid.innerHTML=html;
+ var table=sgGrid.firstChild;
+ var head=table.createTHead();
+ head.appendChild(table.rows[0]);
+ Array.from(table.rows).forEach(function(row){if(row.cells.length>9) row.deleteCell(-1);});
+ Cp10_tz.innerHTML=rows.length?'<button onclick="sgOpen(\'多次日食对比 · 地球时 TT\',sgGrid)">完整对比表…</button><table><thead><tr><th>日期</th><th>类型</th><th>食分</th><th>γ</th></tr></thead><tbody>'+
+  rows.map(function(r){ return '<tr><td><a href="javascript:tu2_calc(1,'+r.jd+')">'+JD.JD2str(r.jd+J2000).slice(0,11)+'</a></td><td>'+r.lx+'</td><td>'+r.sf.toFixed(4)+'</td><td>'+r.D.toFixed(4)+'</td></tr>'; }).join('')+'</tbody></table>':'所选步长和步数内没有日食。';
+}
+
+
+function sgZoom(){
+ var source=Can3.style.display=='block'?Can3:Can2;
+ if(!source.offsetWidth) return;
+ var map=source==Can3;
+ sgLayers.hidden=sgTimes.hidden=!map;
+ sgOpen(sgName.textContent+'　'+(map?JD.JD2str(tu3.view[0].jd-dt_T(tu3.view[0].jd)+J2000).slice(0,11)+'　全球食甚图（UT1）':Cp10_jdstr.textContent),sgAtlas);
+ if(!map){
+  sgLarge.width=source.width;
+  sgLarge.height=source.height;
+  sgLarge.getContext('2d').drawImage(source,0,0);
+  return;
+ }
+ var f=tu3.view[0];
+ function stamp(t){return JD.JD2str(t-dt_T(t)+J2000).slice(-14);}
+ sgTimes.textContent='UT1　P1 偏食始 '+stamp(f.gk3[2])+'　食甚 '+stamp(f.jd)+'　P4 偏食终 '+stamp(f.gk4[2]);
+ sgShadows.parentNode.hidden=!f.L0.length;
+ sgDrawAtlas();
+}
+function sgDrawAtlas(){
+ var view=tu3.view.slice(),plot=Object.create(tu3);
+ plot.can=sgLarge;
+ plot.ctx=sgLarge.getContext('2d');
+ view[3]=720;
+ view.push({font:12*1584/Math.max(360,sgLarge.clientWidth),mag:sgMag.checked,hour:sgHour.checked,shadows:sgShadows.checked});
+ plot.draw.apply(plot,view);
+}
+
+function sgLines(html){
+ // 复用界线表每分钟的五组经纬度，空列用短横线表示。
+ var lines=html.split('<br>').slice(1,-1);
+ sgGrid.innerHTML='<table><thead><tr><th>地球时 TT</th><th>半影北界</th><th>本影北界</th><th>中心线</th><th>本影南界</th><th>半影南界</th></tr></thead><tbody>'+
+  lines.map(function(line){
+   return '<tr><th>'+line.slice(0,20)+'</th><td>'+line.slice(21).replace(/-{3,}/g,'—').replace(/\|/g,'</td><td>')+'</td></tr>';
+  }).join('')+'</tbody></table><div class="local-note">伪本影南北界应互换。经度在前，纬度在后。</div>';
+ sgOpen('日食界线表 · 地球时 TT',sgGrid);
+}
+var sgSaved;
+function sgSettingsOpen(){
+ sgSaved=Array.from(sgSettings.querySelectorAll('input')).map(function(el){return el.value;});
+ sgOpen('地图与局部显示',sgSettings);
+}
+function sgRestore(){
+ if(sgSaved) sgSettings.querySelectorAll('input').forEach(function(el,i){ el.value=sgSaved[i]; });
+ sgSaved=null;
+}
+function sgApply(){
+ if(Array.from(sgSettings.querySelectorAll('input')).some(function(el){return !Number.isFinite(+el.value);})) return alert('地图参数须为数字。');
+ sgSaved=null;
+ tu3_xz(4);
+ sgDialog.close();
+}
+
 function showPage(pg){
   var work=document.getElementById("appWork");
   work.scrollTop=work.scrollLeft=0;
@@ -1573,6 +1772,7 @@ function showPage(pg){
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
   if(pg==4 && !Cc_rows.firstChild) dfRS(4); //首次打开定位当天或之后首场全球日食
+  if(pg==10 && !sgCount.textContent) tuGL_search(0);
   if(pg==3) tu_calc(2); //图表
 }
 /********************
@@ -1580,6 +1780,7 @@ function showPage(pg){
 *********************/
 
 function RTS1(jd,vJ,vW,tz){
+ riseZone.textContent="本机 "+dayZone(jd,-tz);
  SZJ.calcRTS(jd, 1, vJ, vW, tz); //升降计算,使用北时时间,tz=-8指东8区,jd+tz应在当地正午左右(误差数小时不要紧)
  var ob=SZJ.rts[0];
  return [['日出',ob.s],['日落',ob.j],['月出',ob.Ms],['月落',ob.Mj],
@@ -1660,6 +1861,7 @@ function getLunar(){
  var following=new Lunar();
  following.yueLiCalc(m==12?y+1:y,m==12?1:m+1);
  lun.yueLiHTML(y,m,curJD);
+ eventZone.textContent="北京 "+dayZone(lun.lun[0].d0,8);
  upcomingDays=lun.lun.slice(0,lun.dn).concat(following.lun.slice(0,following.dn));
  Cal2.innerHTML=lun.pg1;
  Cal4.textContent='';
@@ -1754,7 +1956,7 @@ function yearSheet(y,clock){
   var jd=day+J2000, date=dateText(JD.JD2str(jd)),detail;
   if(clock){
    var exact=name?obb.qi_accurate2(day):obb.so_accurate2(day);
-   var stamp=JD.JD2str(exact+J2000);
+   var stamp=civilTime.beijing(exact);
    detail='<time>'+stamp.slice(-8)+'</time>';
    if(int2(exact+0.5)!=day){
     different=true;
@@ -1778,7 +1980,7 @@ function yearSheet(y,clock){
  }
  var heading=y>0?y+' 年历谱':'公元前 '+(1-y)+' 年历谱';
  return '<section class="year-sheet"><div class="year-heading"><strong>'+heading+'</strong><span>'+
-  rows.length+' 个农历月　·　'+(clock?'北京时间':'日干支')+'</span></div>'+
+  rows.length+' 个农历月　·　'+(clock?yearZone():'日干支')+'</span></div>'+
   '<table class="year-table"><colgroup><col style="width:10%"><col style="width:7%"><col style="width:23%"><col></colgroup>'+
   '<thead><tr><th>农历月</th><th>大小</th><th>初一 · '+(clock?'合朔时刻':'日干支')+'</th><th>节气 · '+(clock?'交节时刻':'农历日期与日干支')+'</th></tr></thead>'+
   '<tbody>'+rows.join('')+'</tbody></table><div class="year-note">从上年冬至所在月起，至本年冬至所在月之前。'+
