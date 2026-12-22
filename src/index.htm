@@ -284,12 +284,12 @@
  .dRB { border-right: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); padding: 8px; }
  .dBot2 { border-bottom: 1px solid var(--border-soft); }
 
- #help {
-  background: #F4FAF9;
-  border-bottom: 2px solid var(--teal);
-  padding: 10px 14px;
-  line-height: 1.7;
- }
+ #help[open] { width:min(760px,95vw); text-align:left; }
+ #helpText { background:white; padding:14px 18px; line-height:1.85; font-size:14px; overflow-wrap:anywhere; }
+ #helpText b { color:#07585c; }
+ #help header a { margin-left:auto; margin-right:10px; color:white; }
+ #helpText p { margin:0 0 8px; }
+ #helpText p:last-child { margin-bottom:0; }
  #help a { font-weight: 700; }
 
  /* Page 1 split & compact sidebar */
@@ -696,13 +696,13 @@
  #ecData #Cb_b2::before { content:"食相时刻与食分"; }
  #ecData #Cb_b1::before { content:"全球日食界线"; }
  #ec .ec-title { clear:both; }
- #ecData, #sgDialog, #Cf_dialog {
+ #help, #ecData, #sgDialog, #Cf_dialog {
   width:min(1020px,96vw); max-width:96vw; max-height:92vh; margin:auto;
   padding:6px; color:var(--ink); border:1px solid #4d8484; border-radius:7px;
   background:linear-gradient(#fafdfe,#d3ebe7); box-shadow:0 12px 44px #001d2570,inset 0 0 0 1px white;
  }
- #ecData::backdrop, #sgDialog::backdrop, #Cf_dialog::backdrop { background:#05242b88; }
- #ecData header, #sgDialog header, #Cf_dialog header { position:sticky; top:-6px; z-index:1; border-radius:4px 4px 0 0; }
+ #help::backdrop, #ecData::backdrop, #sgDialog::backdrop, #Cf_dialog::backdrop { background:#05242b88; }
+ #help header, #ecData header, #sgDialog header, #Cf_dialog header { position:sticky; top:-6px; z-index:1; border-radius:4px 4px 0 0; }
  #ecData .ec-data { grid-template-columns:1.15fr 1fr 1fr; background:white; }
  #ecData .ec-data:has(#Cb_b1:empty) { grid-template-columns:1fr 1fr; }
  #ecData .ec-data:has(#Cb_b1:empty):has(#Cb_b2:empty) { grid-template-columns:1fr; }
@@ -844,18 +844,33 @@
  }
  #GJ2_out tr:first-child td { background: var(--teal-light); font-weight: 700; text-align: center; }
 
- .const-page { text-align: left; line-height: 1.7; font-size: 13px; }
- .const-sec {
-  background: linear-gradient(180deg, #E8F5F3 0%, #D5EBE7 100%);
-  color: var(--teal-dark);
-  border-left: 3px solid var(--teal);
-  padding: 3px 10px;
-  margin: 10px 0 5px;
-  font-weight: 700;
-  font-size: 13px;
- }
- .const-sec:first-child { margin-top: 0; }
-
+ /* 工具和常数 */
+ #gjPanel .year-tools { justify-content:flex-start; gap:12px; }
+ #gjPanel .year-tools>span { margin-left:auto; color:#365f5f; }
+ #gjDiff td,#gjDiff th { height:clamp(30px,7cqh,46px); }
+ #gjDates:not([hidden]) { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:7px 16px; padding:10px 16px; background:#f4faf9; border-bottom:1px solid #bad4d1; }
+ #gjDates input { text-align:center; font-variant-numeric:tabular-nums; }
+ #gjDates b,#gjDates output { color:#07585c; }
+ #gjDates output { text-align:right; font:600 14px monospace; }
+ #gjDates label { white-space:nowrap; }
+ #gjPanel .local-scroll { text-align:left; }
+ #gjPanel .local-scroll table { font-size:13px; }
+ #gjPanel .local-scroll td { font-variant-numeric:tabular-nums; }
+ #gjPanel .local-scroll td:last-child { color:#07585c; font-weight:600; }
+ #gjPanel .local-scroll tr[align] { text-align:center; }
+ #gjPanel .local-note { text-align:left; }
+ #gjPi { padding:14px; }
+ #gjDigits { display:block; font:15px/1.9 Consolas,monospace; color:#054e51; overflow-wrap:anywhere; user-select:all; }
+ #gjNote { max-height:100px; overflow:auto; }
+ #refPanel { display:grid; grid-template-columns:144px minmax(0,1fr); }
+ #refNav { display:flex; flex-direction:column; gap:4px; padding:6px; border:1px solid #94b5b2; background:linear-gradient(to right,#f6fcfb,#e5f2f0); }
+ #refNav.year-mode button { border-radius:3px; text-align:left; height:32px; }
+ #refNav b { padding:7px 4px; color:#416867; font-size:12px; }
+ #refPanel .local-scroll table { white-space:normal; line-height:1.5; }
+ #refPanel .local-scroll td,#refPanel .local-scroll th { padding:6px; }
+ #refPanel td:nth-child(3) { font-weight:600; color:#06494c; font-variant-numeric:tabular-nums; }
+ #refPanel td:last-child { text-align:left; color:#426160; }
+ #refPanel .local-note { text-align:left; }
  /* Footer */
  .app-footer {
   background: var(--teal-pale);
@@ -865,6 +880,14 @@
  .foot-tools { border-bottom: 1px solid var(--border-soft); text-align: center; }
  .foot-copy { background: #F5FAF9; text-align: center; line-height: 1.5; }
  .foot-orig { color: var(--red); }
+ .foot-mail { position:relative; white-space:nowrap; cursor:help; text-decoration:underline dotted; text-underline-offset:2px; }
+ #mailTip {
+  display:none; position:absolute; bottom:calc(100% + 4px); left:0; z-index:10;
+  padding:4px 9px; border:1px solid #769b9b; border-radius:4px;
+  background:linear-gradient(white,#e3f3f1); box-shadow:0 2px 6px #1234;
+  color:#143f42; font-size:12px; line-height:1.5; pointer-events:none; user-select:none;
+ }
+ .foot-mail:hover #mailTip, .foot-mail:focus #mailTip { display:block; }
 
  /* 外框随窗口调整，切换功能时只滚动内容区。 */
  .app-shell {
@@ -1098,7 +1121,7 @@
 
   <tr><td class="app-navbar">
    <div class="nav-list">
-    <a class="nav-btn nav-help" href="readme.htm">帮助</a>
+    <a class="nav-btn nav-help" href='readme.htm'>帮助</a>
    </div>
   </td></tr>
 </table>
@@ -1106,7 +1129,10 @@
 
 <div class="app-body">
 <div id="appWork" class="app-work" role="main" aria-label="历算内容" tabindex="0">
-<div id=help style="display:none"></div>
+<dialog id=help aria-labelledby=helpTitle>
+ <header class=year-heading><strong id=helpTitle></strong><a id=helpLink href="readme.htm">使用手册</a><button onclick="help.close()">关闭</button></header>
+ <div id=helpText></div>
+</dialog>
 <table class="app-main">
 
 <!--月历表-->
@@ -1608,85 +1634,59 @@
 
 <!--工具-->
 <tr id=page12 style="display:none"><td class=dBot2 colspan=2>
- <div class="ctrl-bar">
- 儒略日计算1： JD <input id=GJ1_jd type=text size=10 value="2451545"> <input type=button value="确定" onclick='GJ1_calc1()'>
- <span id=GJ1_out style="font-size:15px;font-weight:700;color:#C81E1E"></span><br>
- 儒略日计算2：公元<input id=GJ1_y  type=text size=4 value=2008>年<input id=GJ1_m  type=text size=2 value=1 maxleng=2>月<input id=GJ1_d  type=text size=2 value=1>日<input id=GJ1_t  type=text size=8 value="12:00:00">  <input type=button value="转儒略日" onclick='GJ1_calc2(0)'> <input type=button value="减去上行" onclick='GJ1_calc2(1)'> <input type=button value="年内积日" onclick='GJ1_calc2(2)'><br>
- 儒略日计算3：公元<input id=GJ1_y2 type=text size=4 value=2000>年<input id=GJ1_m2 type=text size=2 value=1 maxleng=2>月<input id=GJ1_d2 type=text size=2 value=1>日<input id=GJ1_t2 type=text size=8 value="12:00:00">  <input type=button value="两行相减" onclick='GJ1_calc2(3)'>
- <hr>
- <input type=button value="6边C" onclick='GJ2_pi1(0)'>
- <input type=button value="4边C" onclick='GJ2_pi1(1)'>
- <input type=button value="6边S" onclick='GJ2_pi1(2)'>
- <input type=button value="4边S" onclick='GJ2_pi1(3)'>
- <input type=button value="6边快速" onclick='GJ2_pi1(4)'>
- <input type=button value="4边快速" onclick='GJ2_pi1(5)'> &nbsp;
- 半径R<input type=text id=GJ2_r size=10 value='100000000'>毫<input type=button value="祖冲之"  onclick='GJ2_pi2()'><br>
- <input type=text id=GJ2_N size=4 maxlength=5 value='100'>位
- <input type=button value="现代" onclick='GJ2_pi()'>
- <input type=button value="现代2" onclick='GJ2_machin.pi()'>
- <input type=button value="清除" onclick='GJ2_cls()'>
+<div class="local-sheet cycle" id=gjPanel>
+ <div class=year-tools>
+  <fieldset class=year-mode id=gjTabs aria-label="工具">
+   <button onclick="gjOpen(0)">儒略日</button><button onclick="gjOpen(1)">古法割圆</button><button onclick="gjOpen(2)">高精度圆周率</button>
+  </fieldset>
+  <span id=gjHint></span>
  </div>
- <div id=GJ2_out class="mono-out"></div>
-
+ <div class=year-tools id=gjCircle hidden>
+  <label>算法 <select id=gjMethod onchange="gjDraw()"><option>刘徽 · 余弦迭代</option><option>刘徽 · 正弦迭代</option><option>刘徽 · 快速补弧</option><option>祖冲之 · 模拟计算</option></select></label>
+  <fieldset class=year-mode id=gjSides aria-label="起始多边形"><button onclick="gjDraw(0)">正六边形</button><button onclick="gjDraw(1)">正四边形</button></fieldset>
+  <label id=gjRadius onchange="gjDraw()" hidden>半径 <input id=GJ2_r size=11 value=100000000> 毫</label>
+  <button class=local-run onclick="gjDraw()">计算</button>
+ </div>
+ <form class=year-tools id=gjPrecision hidden onsubmit="gjCompute();return false">
+  <label>算法 <select id=gjAlgo onchange="gjCompute()"><option>Machin 公式</option><option>级数法</option></select></label>
+  <label>小数位数 <input id=GJ2_N oninput="gjDigits.textContent=gjStatus.textContent='';gjCopy.disabled=true" size=6 maxlength=5 value=100></label>
+  <button class=local-run>计算</button><button type=button id=gjCopy onclick="gjCopyPi()">复制结果</button>
+  <button type=button onclick="gjDigits.textContent='';gjCopy.disabled=true;gjStatus.textContent=''">清空</button>
+  <span role=status id=gjStatus></span>
+ </form>
+ <section class=year-sheet>
+  <div class=year-heading><strong id=gjTitle></strong><span id=gjInfo></span></div>
+  <div id=gjDates oninput="gjConvert()">
+   <b>儒略日 JD</b><label>JD <input type=text id=GJ1_jd size=18 value="2451545"></label><output id=gjCivil></output>
+   <b>日期 A</b><label><input type=text id=GJ1_y size=6 value=2008> 年 <input type=text id=GJ1_m size=2 value=01> 月 <input type=text id=GJ1_d size=2 value=01> 日　<input type=text id=GJ1_t size=9 value="12:00:00"></label><output id=gjA></output>
+   <b>日期 B</b><label><input type=text id=GJ1_y2 size=6 value=2000> 年 <input type=text id=GJ1_m2 size=2 value=01> 月 <input type=text id=GJ1_d2 size=2 value=01> 日　<input type=text id=GJ1_t2 size=9 value="12:00:00"></label><output id=gjB></output>
+  </div>
+  <div class=local-scroll id=gjDiff><table><thead id=gjHead></thead><tbody id=gjRows></tbody></table></div>
+  <div class=local-scroll id=GJ2_out hidden></div>
+  <div class=local-scroll id=gjPi hidden><code id=gjDigits></code></div>
+  <div class=local-note id=gjNote></div>
+ </section>
+</div>
 </td></tr>
 
-
-<!--常数表等-->
-<tr id=page13 style="display:none"><td class="dBot2 const-page" colspan=2>
-<div class="const-sec">定义常数</div>
-儒略日：d = 86400秒<br>
-儒略年：y = 365.25d<br>
-儒略世纪：cy = 36525d<br>
-儒略千年：ty = 365250d<br>
-高斯引力常数：k = 0.017202098950000 (AU<sup>3</sup>/儒略日<sup>2</sup>)<sup>1/2</sup><br>
-光速：c = 299792458米/秒<br>
-<font color=red>注意：</font>J2000.0 = 2451545.0, J2001.0 = J2000.0 + 365.25, 其它类推。<br>
-
-<div class="const-sec">初始常数</div>
-一AU的光行时间：499.004783806(±0.00000001)秒<br>
-地球赤道半径：6378136.6米<br>
-地球形状引力因子：J<sub>2</sub> = 0.0010826359<br>
-地心引力常数：GE = 3.986004418*10<sup>14</sup>米<sup>3</sup>/秒<sup>2</sup><br>
-引力常数：G = 6.67259(±0.00030)*10<sup>-11</sup>米<sup>3</sup>/(千克·秒<sup>2</sup>)<br>
-黄经总岁差(标准历元2000年 IAU)：<I>p</I> = 5028".7969288/儒略世纪<br>
-黄经总岁差积累：p = <I>p</I>*t + 1".11113*t*t，t为儒略世纪数，近五十年内足够精确。<br>
-黄赤交角(标准历元2000年)：ε<sub>0</sub> = 84381".448 IAU1976或IAU2000<br>
-黄赤交角(标准历元2000年)：ε<sub>0</sub> = 84381".406 J2000赤道&J2000惯性黄道,常用<br>
-黄赤交角(其它历元归算)：ε = ε<sub>0</sub> - 46".836769*t，t为儒略世纪数，近百年内足够精确。<br>
-黄赤交角：ε<sub>0</sub> = 84381".409 DE405赤道&J2000惯性黄道<br>
-月地质量比：μ = 0.0123000383 = 1/81.300560<br>
-
-<div class="const-sec">推导常数</div>
-一AU长度：1.49597870691*10<sup>11</sup>米(±3米)<br>
-章动常数(标准历元2000年)：N = 9".2052331<br>
-太阳视差：π = 8".794144<br>
-光行差常数(标准历元2000年)：κ = 20".49552<br>
-地球扁率： f = 0.00335281 = 1/298.25642<br>
-日心引力常数：GS = 1.32712442076*10<sup>20</sup>米<sup>3</sup>/秒<sup>2</sup><br>
-太阳质量：S = GS/G = 1.9888*10<sup>30</sup>千克<br>
-日地质量比：S/E = 332946.050895<br>
-
-<div class="const-sec">行星质量系统(太阳与行星质量比)</div>
-太阳：1　　　　　　　　　水星：6023600(±250)<br>
-金星：408523.71(±0.06)　地月：328900.561400<br>
-火星：3098708 (±9)　　　木星：1047.3486(±0.0008)<br>
-土星：3497.898(±0.018)　海王：22902.98 (±0.03)<br>
-天王：19412.24(±0.04) 　冥王：1.352*10<sup>8</sup><br>
-根据IAU，2006年第26届大会有关决议，冥王星被定义为矮行星。<br>
-
-<div class="const-sec">年长度</div>
-回归年：365.24218968 - 0.0000000616(t-2000) = 365天05时48分45.1秒 at 2008.0<br>
-恒星年：365.25636306 + 0.0000000010(t-2000) = 365天06时09分09.8秒 at 2008.0<br>
-近点年：365.25963586 + 0.0000000317(t-2000) = 365天06时13分52.6秒 at 2008.0<br>
-食　年：346.62007598 + 0.0000003240(t-2000) = 346天14时52分54.8秒 at 2008.0<br>
-<div class="const-sec">月长度</div>
-朔望月：29.53058885 + 0.0000000022(t-2000) = 29天12时44分02.9秒 at 2008.0<br>
-回归月：27.32158224 + 0.0000000015(t-2000) = 27天07时43分04.7秒 at 2008.0<br>
-恒星月：27.32166155 + 0.0000000019(t-2000) = 27天07时43分11.6秒 at 2008.0<br>
-近点月：27.55454988 - 0.0000000104(t-2000) = 27天13时18分33.1秒 at 2008.0<br>
-交点月：27.21222082 + 0.0000000038(t-2000) = 27天05时05分35.9秒 at 2008.0<br>
-<div class="const-sec">说明</div>
-　　年月长度的解析表达取自《2008年中国天文年历》，这些数据通常与早期IAU推荐值有关，常做为教科书标准参考值，本软件实际星历计算采用更理想的解析表达，以便与实际星历计算相符。行星质量系统取自JPL数值积分的初始值。黄经总岁差的IAU2000采用值与其它理论采用值几乎相同，每世纪一般只相差几个毫角秒。
+<!--常数-->
+<tr id=page13 style="display:none"><td class=dBot2 colspan=2>
+<div class="local-sheet cycle" id=refPanel>
+ <nav id=refNav class=year-mode aria-label="常数分类">
+  <button onclick="refShow(0)">SE 采用值</button>
+  <b>原版参考值</b>
+  <button onclick="refShow(1)">定义常数</button>
+  <button onclick="refShow(2)">天文与物理常数</button>
+  <button onclick="refShow(3)">岁差与黄赤交角</button>
+  <button onclick="refShow(4)">行星质量比</button>
+  <button onclick="refShow(5)">年与月的长度</button>
+ </nav>
+ <section class=year-sheet>
+  <div class=year-heading><strong id=refTitle></strong><span id=refOrigin></span></div>
+  <div class=local-scroll tabindex=0><table><thead id=refHead></thead><tbody id=refRows></tbody></table></div>
+  <div class=local-note id=refNote></div>
+ </section>
+</div>
 </td></tr>
 
 </table>
@@ -1695,6 +1695,155 @@
 <script language=javascript>
 
 initCalendar(false);
+
+function gjOpen(mode){
+ cycleButtons(gjTabs,mode);
+ gjDates.hidden=gjDiff.hidden=mode!=0;
+ gjCircle.hidden=GJ2_out.hidden=mode!=1;
+ gjPrecision.hidden=gjPi.hidden=mode!=2;
+ gjHint.textContent=['输入后自动换算，不作时区转换','逐次加倍边数，观察圆周率的变化','每 10 位分组，复制时去除空格'][mode];
+ if(mode==1) gjDraw();
+ else if(mode==2) gjCompute();
+ else {
+  gjTitle.textContent='日期与儒略日换算';
+  gjInfo.textContent='J2000.0 = JD 2451545.0';
+  gjNote.textContent='JD 从正午起算。1582 年 10 月 4 日之后接 10 月 15 日，由儒略历转为格里历。公元前 212 年可输入 B212，换算结果采用天文纪年。';
+  gjConvert();
+ }
+}
+function gjDate(year,month,day,time){
+ var y=cycleYear(year),m=+month.value,d=+day.value,j=JD.JD(y,m,d),r=JD.DD(j);
+ var t=time.value.trim().match(/^(\d{1,2}):(\d\d)(?::(\d\d))?$/)||time.value.trim().match(/^(\d\d)(\d\d)(\d\d)?$/);
+ if(r.Y!=y||r.M!=m||r.D!=d||!t||+t[1]>23||+t[2]>59||+t[3]>59) return NaN;
+ return j+(+t[1]*3600+ +t[2]*60+(+t[3]||0))/86400;
+}
+function gjConvert(){
+ var j=+GJ1_jd.value,a=gjDate(GJ1_y,GJ1_m,GJ1_d,GJ1_t),b=gjDate(GJ1_y2,GJ1_m2,GJ1_d2,GJ1_t2);
+ function days(x){return isFinite(x)?+x.toFixed(9)+' 天':'—';}
+ if(!GJ1_jd.value.trim()||!(j>=0&&j<JD.JD(10000,1,1))) j=NaN;
+ gjCivil.textContent=isFinite(j)?JD.JD2str(j):'请检查 JD';
+ gjA.textContent=isFinite(a)?'JD '+ +a.toFixed(9):'请检查日期 A 和时间';
+ gjB.textContent=isFinite(b)?'JD '+ +b.toFixed(9):'请检查日期 B 和时间';
+ var diff=a-j;
+ cycleTable(gjHead,gjRows,['计算项目','计算方式','结果'],[
+  ['日期间隔','日期 A − 日期 B',days(a-b)],
+  ['与指定 JD 的间隔','日期 A − 输入的 JD',days(diff)],
+  ['偏移后的日期','将日期 A 向前推指定的 JD 天数',diff>=0?JD.JD2str(diff):'—'],
+  ['年内积日','沿用原版，1 月 1 日正午为 1',days(a-JD.JD(JD.DD(a).Y,1,1.5)+1)]
+ ]);
+}
+var gjSide=0;
+function gjDraw(side){
+ if(side!=null) gjSide=side;
+ var method=gjMethod.selectedIndex,zu=method==3,r=+GJ2_r.value;
+ cycleButtons(gjSides,gjSide);
+ gjSides.hidden=zu;gjRadius.hidden=!zu;
+ gjTitle.textContent=gjMethod.value;
+ gjInfo.textContent=zu?'正六边形起算':gjSides.children[gjSide].textContent+'起算';
+ GJ2_out.scrollTop=0;
+ gjNote.textContent='';
+ if(zu){
+  if(!(r>0&&isFinite(r*r*r)&&r*r>0)){
+   GJ2_out.textContent='请输入有效的正半径。';return;
+  }
+  GJ2_pi2(gjNote);
+ }else GJ2_pi1(method*2+gjSide,gjNote);
+}
+function gjCompute(){
+ var n=+GJ2_N.value,series=gjAlgo.selectedIndex==1;
+ gjTitle.textContent=gjAlgo.value;
+ gjInfo.textContent=series?'π / 2 = 1 + 1/3 + 2/15 + …':'π = 16 arctan(1/5) − 4 arctan(1/239)';
+ gjNote.textContent='沿用原版多精度算法，额外计算保护位后截取结果。级数法位数过大时耗时较长。';
+ gjCopy.disabled=true;gjStatus.textContent=gjDigits.textContent='';
+ if(!Number.isInteger(n)||n<1||n>99999){gjStatus.textContent='请输入 1 至 99999 的整数';return;}
+ if(series&&n>3000&&!confirm('级数法可能长时间占用页面，建议改用 Machin 公式。继续计算吗？'))return;
+ var digits=series?GJ2_pi(n+10):GJ2_machin.pi(n+10);
+ gjDigits.textContent='3.'+digits.slice(0,n).replace(/(\d{10})(?=\d)/g,'$1 ');
+ gjPi.scrollTop=0;gjCopy.disabled=false;gjStatus.textContent='小数点后 '+n+' 位';
+}
+async function gjCopyPi(){
+ try{
+  await navigator.clipboard.writeText(gjDigits.textContent.replace(/ /g,''));
+  gjStatus.textContent='已复制';
+ }catch(e){
+  var selection=window.getSelection();
+  selection.selectAllChildren(gjDigits);
+  gjStatus.textContent='已选中，请手动复制';
+ }
+}
+
+function refShow(i){
+ var items=refNav.querySelectorAll('button');
+ items.forEach(function(b,k){b.setAttribute('aria-pressed',k==i);});
+ refTitle.textContent=items[i].textContent;
+ refOrigin.textContent=i?'原版参考值':'SE · eph0.js';
+ var head=['名称','符号','数值','单位','说明'], rows;
+ refNote.textContent=i?'保留原版手册的数值和历元，供对照。当前计算采用的参数见「SE 采用值」。':'数值取自当前程序。岁差与平黄赤交角采用 Vondrák 2011（含 2012 年勘误），多项式验证范围为 J2000.0 前后各 80 儒略世纪。';
+ if(i==0) rows=[
+  ['标准历元','J2000.0',J2000+'.0','JD','地球时 TT'],
+  ['地球赤道半径','a',cs_rEar,'千米','cs_rEar'],
+  ['地球极赤半径比','b / a',cs_ba,'—','cs_ba'],
+  ['天文单位','AU',cs_AU,'千米','cs_AU'],
+  ['光速','c',cs_GS,'千米/秒','cs_GS'],
+  ['光行时间','AU / c',(cs_Agx*36525*86400).toFixed(9),'秒','光走过 1 AU'],
+  ['太阳视差','π',(cs_PI*rad).toFixed(6),'角秒','距离为 1 AU 时'],
+  ['平黄赤交角','ε₀',(hcjj(0)*rad).toFixed(6),'角秒','J2000.0，12 次多项式'],
+  ['岁差模型','V2011','Vondrák 2011','—','最高 14 次多项式']
+ ];
+ if(i==1) rows=[
+  ['儒略日','d',86400,'秒',''],['儒略年','y',365.25,'日',''],['儒略世纪','cy',36525,'日',''],['儒略千年','ty',365250,'日',''],
+  ['高斯引力常数','k','0.017202098950000','√(AU³/日²)','原版定义'],
+  ['光速','c',299792458,'米/秒',''],['标准历元','J2000.0','2451545.0','JD','J2001.0 = J2000.0 + 365.25 日']
+ ];
+ if(i==2) rows=[
+  ['天文单位','AU','149597870691 ± 3','米','原版推导值'],
+  ['光行时间','AU / c','499.004783806 ± 0.00000001','秒','光走过 1 AU'],
+  ['地球赤道半径','a','6378136.6','米',''],
+  ['地球形状引力因子','J₂','0.0010826359','—',''],
+  ['地心引力常数','GE','3.986004418 × 10¹⁴','米³/秒²',''],
+  ['引力常数','G','(6.67259 ± 0.00030) × 10⁻¹¹','米³/(千克·秒²)',''],
+  ['月地质量比','μ','0.0123000383','—','1 / 81.300560'],
+  ['太阳视差','π','8.794144','角秒',''],
+  ['光行差常数','κ','20.49552','角秒','J2000.0'],
+  ['地球扁率','f','0.00335281','—','1 / 298.25642'],
+  ['日心引力常数','GS','1.32712442076 × 10²⁰','米³/秒²',''],
+  ['太阳质量','S','1.9888 × 10³⁰','千克','GS / G'],
+  ['日地质量比','S / E','332946.050895','—','']
+ ];
+ if(i==3){
+  rows=[
+   ['黄经总岁差率','p₁','5028.7969288','角秒/儒略世纪','IAU，J2000.0'],
+   ['黄经总岁差积累','p','5028.7969288 t + 1.11113 t²','角秒','原版近似式'],
+   ['章动常数','N','9.2052331','角秒','J2000.0'],
+   ['黄赤交角','ε₀','84381.448','角秒','IAU 1976 / 2000'],
+   ['黄赤交角','ε₀','84381.406','角秒','J2000 赤道与惯性黄道'],
+   ['黄赤交角','ε₀','84381.409','角秒','DE405 赤道与 J2000 惯性黄道'],
+   ['其它历元黄赤交角','ε','ε₀ − 46.836769 t','角秒','原版近似式']
+  ];
+  refNote.textContent='t 为自 J2000.0 起算的儒略世纪数。原版给出的岁差、黄赤交角近似式分别用于近五十年、近百年。SE 采用值见左侧首项。';
+ }
+ if(i==4){
+  head=['天体','太阳质量 / 天体质量','原版不确定度'];
+  rows=[['太阳','1','—'],['水星','6023600','±250'],['金星','408523.71','±0.06'],['地月系统','328900.561400','—'],['火星','3098708','±9'],['木星','1047.3486','±0.0008'],['土星','3497.898','±0.018'],['天王星','22902.98','±0.03'],['海王星','19412.24','±0.04'],['冥王星','1.352 × 10⁸','—']];
+  refNote.textContent='原版注明数据取自 JPL 数值积分初始值。横线表示原表未列不确定度。按 2006 年国际天文学联合会决议，冥王星归为矮行星。';
+ }
+ if(i==5){
+  head=['周期','原版公式（日）','2008.0 参考长度'];
+  rows=[
+   ['回归年', '365.24218968 − 0.0000000616(t − 2000)', '365天05时48分45.1秒'],
+   ['恒星年', '365.25636306 + 0.0000000010(t − 2000)', '365天06时09分09.8秒'],
+   ['近点年', '365.25963586 + 0.0000000317(t − 2000)', '365天06时13分52.6秒'],
+   ['食年', '346.62007598 + 0.0000003240(t − 2000)', '346天14时52分54.8秒'],
+   ['朔望月', '29.53058885 + 0.0000000022(t − 2000)', '29天12时44分02.9秒'],
+   ['回归月', '27.32158224 + 0.0000000015(t − 2000)', '27天07时43分04.7秒'],
+   ['恒星月', '27.32166155 + 0.0000000019(t − 2000)', '27天07时43分11.6秒'],
+   ['近点月', '27.55454988 − 0.0000000104(t − 2000)', '27天13时18分33.1秒'],
+   ['交点月', '27.21222082 + 0.0000000038(t − 2000)', '27天05时05分35.9秒']
+  ];
+  refNote.textContent='原版引自《2008 年中国天文年历》。t 表示年份，右列为原表所列的 2008.0 数值。SE 星历计算另用解析级数。';
+ }
+ cycleTable(refHead,refRows,head,rows);
+}
 
 var bzReady=false,bzFoldKey='',bzBasisIndex=0;
 function bzMode(index){
@@ -2586,6 +2735,8 @@ function showPage(pg){
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
+  if(pg==12&&!gjTitle.textContent) gjOpen(0);
+  if(pg==13&&!refTitle.textContent) refShow(0);
   if(pg==11){if(!bzReady) bzNow();else bzRun();}
   if(pg==8) seasonRun();
   if(pg==9) riseRun();
@@ -2825,8 +2976,8 @@ tick();
 <div id=out></div>
 </td></tr>
 <tr><td class="foot-copy">
- <span class="foot-orig">邮箱 <span title="发送邮件时请将 # 替换为 @">xunmeng04#163.com</span> 许剑伟(福建莆田第十中学)保留版权 &copy; 2008-2009</span><br>
- 寿星天文历 SE 0.1.0 开发版　由 <a href="https://github.com/RedSC1" target="_blank" rel="noopener">RedSC1</a> 维护<br>
+ <span class="foot-orig"><span class="foot-mail" tabindex="0" aria-describedby="mailTip" onclick="this.focus()">邮箱 xunmeng04#163.com<span id="mailTip" role="tooltip">发送邮件时请将 # 替换为 @</span></span> 许剑伟(福建莆田第十中学)保留版权 &copy; 2008-2009</span><br>
+ 寿星天文历 SE　由 <a href="https://github.com/RedSC1" target="_blank" rel="noopener">RedSC1</a> 维护<br>
  SE 修订了日月星历、行星修正系数、岁差、章动及气朔快算公式。古历修正表沿用原版。
 </td></tr>
 </table>

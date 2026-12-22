@@ -2,17 +2,11 @@
 <html lang="zh-CN">
 <head><title>寿星天文历 SE 使用说明</title><meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="manual.css">
+<link rel="stylesheet" href="manual.css?v=3">
+<script defer src="manual.js?v=3"></script>
 </head>
 <body>
-<center>
-<table width=780 border=0 cellpadding=3 cellspacing=0>
-<tr><td style='line-height:150%;font-size:16px;text-indent: 20px'>
-<p><a href="#" onclick="window.history.back()">返回</a></p>
-<p align=center><b>寿星天文历 SE 使用说明</b></p>
-<p><b><a href="sm1.htm#se-changes">SE 修改说明</a></b>　本版以 JPL DE441 校准地球、月球星历及七颗行星的修正系数，采用 Vondrák 2011 岁差模型，修订了简化章动、光行差和气朔快算公式。古历数据及算法沿用原版。</p>
-<hr>
-<p id="manual"><b>使用手册</b>　<a href="https://github.com/RedSC1/sxwnl/blob/07dbb49132304a9f84ff4eaff8a60e3be2a7dad4/src/readme.htm" target="_blank" rel="noopener">原版说明（GitHub 源码）</a></p>
+<div class="fallback"><a href="index.htm">返回天文历</a>
 <p><a href="sm1.htm">第一章　关于寿星天文历 SE</a></p>
 <p><a href="sm2.htm">第二章　公历与儒略日</a></p>
 <p><a href="sm3.htm">第三章　回历计算</a></p>
@@ -22,15 +16,49 @@
 <p><a href="sm7.htm">第七章　ΔT 的计算</a></p>
 <p><a href="sm8.htm">第八章　月食原理与计算</a></p>
 <p><a href="sm9.htm">第九章　日食原理与计算</a></p>
-<p><b>使用方法</b></p>
-<p>查看某日摘要时，按住 Ctrl 键将鼠标移出日历区，可保留该日的摘要。</p>
-<p>输入公元前的年份时，可在年数前加 B、b 或 *，也可直接输入天文年数。天文纪年有 0 年，对应公元前 1 年。例如，公元前 212 年可输入 B212、*212 或 -211。</p>
-<p>月历中的节气和月相按北京时间显示。日月升降用当地时间，查询前请核对观测地点和时区。</p>
+</div>
+<main id="manual">
+<h1>寿星天文历 SE 使用说明</h1>
+<p>先在窗口顶部选定时区和观测站。时区决定钟表时间，经纬度决定当地能看到的天空。查询外地的日出或日食时，请同时核对这两项。</p>
+<p>输入公元前 212 年可用 <b>B212</b>、<b>*212</b> 或 <b>-211</b>。天文纪年有 0 年，对应公元前 1 年。</p>
+<p><b>时标</b>　TT 为地球时，UT1 为世界时，UTC 为协调世界时。自动换算使用闰秒表覆盖期内的 UTC，超出范围用 UT1。请以各表标出的时标和时差为准。</p>
+<section id="calendar">
+<h2>月历、年历与气朔</h2>
+<p><b>月历</b>　点击日期查看节日全称和日月升降。按住 Ctrl 键移动鼠标，可保留当前日期的摘要。选中日期后，左右键移动一天，上下键移动一周。月历侧栏的日月升降按本机时区显示，节气与月相按北京东八区显示。</p>
+<p><b>年历</b>　用「时刻」或「干支」切换显示方式。输入起始年和连续年数，点「查看多年」可对照相邻年份。</p>
+<p><b>气朔</b>　按年查询月相、二十四节气或七十二候。要与月历核对，请把显示时间选为「北京（东八区）」。</p>
+</section>
+<section id="eclipse">
+<h2>日月食、地方食与日食概略</h2>
+<p><b>日月食</b>　想看观测地能见的日食，选「本地日食」。要查其他地区的日食，选「全球日食」。切换当地过程和全球过程时，时刻保持不变，时间轴随视角更新。点击阶段时刻可直接跳转。</p>
+<p>没有食象时，点「推演日月」可从输入时刻向后查看 24 小时。点击地图放大，球形图可勾选「跟随」。地图上的全球食甚地点是固定标记，食中心随时间移动。</p>
+<p><b>地方食</b>　「上次日食」「下次日食」按全球日食顺序翻页。「只看可见地点」只筛选当前表格，筛选后可能没有可见地点。</p>
+<p><b>日食概略</b>　按起始年月与月数搜索，选中一场日食查看界线和特征。「居中」回到全球食甚地点，「重绘」保留当前视角并清除叠加的月影。</p>
+<p>参阅 <a href="sm8.htm">第八章　月食原理与计算</a>、<a href="sm9.htm">第九章　日食原理与计算</a>。</p>
+</section>
+<section id="sky">
+<h2>星历、天象与恒星</h2>
+<p><b>星历</b>　选择天体、起始时刻和步长。比较观测值时，请分清地心视位置和观测站的站心位置，坐标含义见<a href="sm4.htm">第四章</a>。</p>
+<p><b>天象</b>　先选天象类别，再选事件。结果中的「距上次」是与上一次同类事件相隔的天数。</p>
+<p><b>恒星</b>　勾选星体后可切换视位置、地平坐标和平位置。要输入自己的数据，点「自定义星表」，并核对赤经、赤纬和自行的单位。</p>
+</section>
+<section id="times">
+<h2>升降与八字</h2>
+<p><b>升降</b>　查看当日升降时，请核对表头的时区。在全年日照或均时差图中，点曲线或表格定位日期，方向键可逐日查看。均时差等于真太阳时减平太阳时。</p>
+<p><b>八字</b>　输入钟表时间，核对时区和经度。遇到夏令时结束时重复出现的时刻，按时差选择对应的一次。默认以真太阳时排盘，也可切换到平太阳时、钟表时间或北京时间。子初（23:00）换日。</p>
+</section>
+<section id="tools">
+<h2>工具与常数</h2>
+<p><b>工具</b>　输入 JD 或日期即可换算。日期间隔按 A 减 B 计算，不作时区转换。古法割圆可逐次观察边数加倍后的结果，高精度圆周率可选 Machin 公式或级数法。</p>
+<p><b>常数</b>　核对程序参数时选「SE 采用值」。其余分类保留原版参考值，年与月的长度列出 2008.0 的计算示例。</p>
+</section>
+<section>
+<h2>关于寿星天文历 SE</h2>
 <p>为纪念 2009 年 7 月 22 日长江流域日全食，原作者扩充了日月食等天象的计算功能，并于当年 7 月后将《寿星万年历》改名为《寿星天文历》。</p>
-<hr>
-<p><b>SE 致谢</b>　感谢许剑伟先生公开《寿星天文历》的源代码和历算资料，感谢 QAIU 及历年来参与维护、调试的各位同好。</p>
+<p><b><a href="sm1.htm#se-changes">SE 修改说明</a></b>　本版以 JPL DE441 校准地球、月球星历及七颗行星的修正系数，采用 Vondrák 2011 岁差模型，修订了简化章动、光行差和气朔快算公式。古历数据及算法沿用原版。</p>
+<p><a href="https://github.com/RedSC1/sxwnl/blob/07dbb49132304a9f84ff4eaff8a60e3be2a7dad4/src/readme.htm" target="_blank" rel="noopener">原版说明（GitHub 源码）</a></p>
+<p>感谢许剑伟先生公开《寿星天文历》的源代码和历算资料，感谢 QAIU 及历年来参与维护、调试的各位同好。</p>
 <p align=right>RedSC1</p>
-</td></tr>
-</table>
-</center>
+</section>
+</main>
 </body></html>

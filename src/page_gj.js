@@ -16,19 +16,20 @@ function GJ1_calc2(fs){
 
 //================工具2===================
 //刘徽割圆术
-function GJ2_pi1(fs){
+function GJ2_pi1(fs,note){
  var st='正弦迭代T=2-√(4-T)', ct='余弦迭代T=2+√T';
  var i,a,T,p,s='刘徽割圆,';
  if(fs==0) a=6, T=1, s += '6边 T=1 p=3　 '+ct;
  if(fs==1) a=4, T=0, s += '4边 T=0 p=2√2'+ct;
 
  if(fs==2) a=6, T=1, s += '6边 T=1 p=3　 '+st;
- if(fs==3) a=4, T=2, s += '4边 T=2 p=2√2'+st;
+ if(fs==3) a=4, T=2, s += '4边 T=2 p=2√2　 '+st;
 
  if(fs==4) a=6, T=1, s += '6边 T=1 补弧田p=(1+T/24)*3　 '+st;
- if(fs==5) a=4, T=2, s += '6边 T=1 补弧田p=(1+T/24)*2√2'+st;
+ if(fs==5) a=4, T=2, s += '4边 T=2 补弧田p=(1+T/24)*2√2　 '+st;
 
- s += '<table><tr><td>割圆次数</td><td>边数</td><td>T</td><td>PI</td></tr>';
+ if(note){note.textContent=s;s='';}
+ s += '<table><thead><tr><th>割圆次数</th><th>边数</th><th>T</th><th>PI</th></tr></thead>';
  for(i=0;i<30;i++){
   a*=2;
   if(fs==0||fs==1) T  = 2+sqrt(T),   p=a*sqrt(2-sqrt(T))/2;
@@ -47,11 +48,12 @@ function GJ2_jie(x,B){ //截断处理,保留与B相同的有效数字(模拟人�
  if(m<1) m=1;
  return floor(x/m+0.5)*m;
 }
-function GJ2_pi2(){
- var i, R=GJ2_r.value-0, a=6, T=1*R*R;
+function GJ2_pi2(note){
+ var i,p, R=GJ2_r.value-0, a=6, T=1*R*R;
  var s = '　从6边开始 T=R*R，正弦迭代T=2-√(4-T),弦长、差幂计算保留3位有效字就已足够用，计算PI=a*√(T/4)则采用全精度。<br>'
-       + '　如果祖冲之算出下表中的差幂ΔS=aR(H/4R)<sup>3</sup>，那么实际每行只需计算T，不必算PI就可得到差幂。如果祖冲之算出更精确的差幂是4ΔS/3，那么他只需割圆5次(192边)就得到3.1415926。<br>'
-       + '<table><tr align=center><td>割圆次数<br>i</td><td>边数<br>a</td><td>迭代变量<br>T</td><td>弦长<br>H=sqrt(T)</td><td>差幂<br>ΔS</td><td>精差幂<br>ΔJ</td><td>圆周率<br>PI(毫)</td></tr>';
+       + '　如果祖冲之算出下表中的差幂ΔS=aR(H/4R)<sup>3</sup>，那么实际每行只需计算T，不必算PI就可得到差幂。如果祖冲之算出更精确的差幂是4ΔS/3，那么他只需割圆5次(192边)就得到3.1415926。<br>';
+ if(note){note.innerHTML=s;s='';}
+ s += '<table><thead><tr align=center><th>割圆次数<br>i</th><th>边数<br>a</th><th>迭代变量<br>T</th><th>弦长<br>H=sqrt(T)</th><th>差幂<br>ΔS</th><th>精差幂<br>ΔJ</th><th>圆周率<br>PI(毫)</th></tr></thead>';
  for(i=0;i<25;i++){
   a*=2;
   T/=2+sqrt(4*R*R-T)/R, T=GJ2_jie(T,R); //计算T并截断
@@ -71,8 +73,8 @@ function GJ2_pi2(){
 
 //最简单PI计算javascript程序,2006.12 许剑伟 莆田十中
 
-function GJ2_pi(){//,本程序所得最后5位可能有错
- var N=GJ2_N.value-0+1, a=new Array(); //N为计算的位数
+function GJ2_pi(places){//,本程序所得最后5位可能有错
+ var N=(places||GJ2_N.value-0)+1, a=new Array(); //N为计算的位数
  var i=Math.round(3.4*N),b=2*i+1, j,f;
  for(j=0;j<N;j++) a[j]=0;    //PI结果数组初始化
  for(;i>0; i--,b-=2,a[0]+=2) //每计算3.4次得到1位十进制精度
@@ -82,6 +84,7 @@ function GJ2_pi(){//,本程序所得最后5位可能有错
     f %= b;
   }
  for(i=N-1;i>0;i--) a[i-1] += Math.floor(a[i]/10), a[i] %= 10; //进位处理
+ if(places) return a.slice(1).join('');
  a[0]='<br>'; for(i=1;i<N;i++) {if(i%10==0) a[i]+=' '; if(i%100==0) a[i]+='<br>';} //换行处理
  GJ2_out.innerHTML=
    '本算法为低速算法，计算位数不宜过大，否则计算时间太长。<br>'
@@ -138,11 +141,12 @@ GJ2_machin={
   if(zf>0) this.add(a,b,N);
   else     this.sub0(a,b,a,N);
  },
- pi:function(){ //本程序所得最后5位可能有错
-   var N=GJ2_N.value-0; N=floor(N/10+1.5); //N为计算的位数
+ pi:function(places){ //本程序所得最后5位可能有错
+   var N=places||GJ2_N.value-0; N=floor(N/10+1.5); //N为计算的位数
    var a=this.a, b=this.b; this.set(a,0,N); this.set(b,0,N); //PI结果数组及arctg数组,初值置0
    this.arctg(5,16,1,N);
    this.arctg(239,4,-1,N);
+   if(places) return a.slice(1,N).map(function(v){return String(10000000000+v).substr(1,10);}).join('');
    a[0]='<br>';
    for(var i=1;i<N;i++){
     a[i]=String(10000000000+a[i]).substr(1,10); //补足10位

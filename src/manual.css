@@ -43,3 +43,75 @@ td table, [align="center"] { text-indent: 0; }
   #dt-at tr:last-child th { grid-row: 1; }
 }
 
+
+/* 桌面手册与独立章节共用同一目录。 */
+html { --manual-layout: 2; scroll-padding-top: 66px; background: #d8ecea; }
+body.book {
+  --edge: max(0px, (100vw - 1090px) / 2);
+  margin: 0 var(--edge);
+  padding: 54px 0 0 246px;
+  color: #192e30;
+  font: 15px/1.8 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.book a { color: #075e85; text-underline-offset: 3px; }
+.book > center, .book > main {
+  box-sizing: border-box;
+  background: white;
+  padding: 10px 24px 42px;
+  min-height: calc(100vh - 54px);
+  border: 1px solid #89b5b4;
+  border-top: 0;
+}
+.book > center > table > tbody > tr > td { line-height: 1.8 !important; }
+.book > center > table > tbody > tr > td > p:first-child, .book .fallback { display:none; }
+.book > center > table > tbody > tr > td > p:nth-child(2), .book h1 {
+  font-size: 21px; text-align: left; text-indent: 0; color: #064e51;
+  border-bottom: 1px solid #b7d6d4; margin: 9px 0 16px; padding-bottom: 8px;
+}
+.book h2 { font-size: 16px; color: #064f53; margin: 22px 0 8px; }
+.book main p { margin: 8px 0; }
+.book main section { border-top:1px solid #d3e8e6; margin-top:18px; }
+.book main section:target h2 { margin-top:6px; color:#95530c; }
+#bookBar, #bookNav { position: fixed; left: var(--edge); z-index: 2; box-sizing: border-box; }
+#bookBar {
+  right: var(--edge); top: 0; height: 54px; display: flex; align-items: center;
+  gap: 12px; padding: 0 15px; border: 1px solid #245a5e;
+  background: linear-gradient(#50898b,#336a6d 49%,#22575a 50%,#386f71);
+  box-shadow: inset 0 1px #ffffff70,0 1px 4px #1234;
+}
+#bookBar a { color:white; font-weight:600; text-decoration:none; text-shadow:0 1px 2px #133; }
+#bookBar b { color:#ffda72; font-size:18px; }
+#bookBar i { background:linear-gradient(#fff4b0,#f5bd3e); color:#143f42; padding:1px 4px; font-size:12px; text-shadow:none; }
+#bookBar button, #bookBar a:last-child {
+  margin-left:auto; border:1px solid #517e7c; padding:2px 10px;
+  box-shadow:inset 0 1px white; border-radius:4px; font-family: inherit; line-height:1.7;
+  font-size:13px; color:#073e40; text-shadow:none; background:linear-gradient(white,#ecf6f5 49%,#c6e2df 50%,#e7f4f2);
+}
+#bookBar button { display:none; margin-left:0; }
+#bookNav {
+  top:54px; bottom:0; width:246px; overflow:auto; scrollbar-width:thin;
+  background:linear-gradient(90deg,#f9fdfd,#e6f3f2); border:1px solid #89b5b4; border-right:0;
+  font-size:14px; line-height:1.55;
+}
+#bookNav strong {
+  display:block; padding:6px 12px; color:#064f53; border-block:1px solid #b3d0ce;
+  background:linear-gradient(#eff9f8,#c8e3df); box-shadow:inset 0 1px white;
+}
+#bookNav a { display:flex; gap:9px; margin:2px 5px; padding:5px 8px; border:1px solid transparent; border-radius:3px; color:#174749; text-decoration:none; }
+#bookNav span { flex:none; }
+#bookNav a:hover { background:#d4eeed; border-color:#99c7c4; }
+#bookNav a[aria-current] { background:linear-gradient(#188387,#096468 49%,#034f52 50%,#09676b); border-color:#045256; color:white; box-shadow:inset 0 1px #ffffff70; }
+@media(max-width:800px) {
+  body.book { padding-left:0; }
+  #bookNav { display:none; box-shadow:5px 8px 16px #14363744; }
+  #bookNav.open { display:block; }
+  #bookBar { padding:0 6px; gap:6px; font-size:13px; }
+  #bookBar button { display:block; }
+  #bookBar button, #bookBar a:last-child { padding:3px 5px; }
+  .book > center, .book > main { padding:8px 12px 28px; }
+}
+@media print {
+  #bookBar, #bookNav { display:none; }
+  body.book { padding:0; margin:0; }
+  .book > center, .book > main { border:none; padding:0; min-height:0 !important; }
+}
