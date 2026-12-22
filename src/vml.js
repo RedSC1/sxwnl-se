@@ -967,7 +967,7 @@ function tu_calc(ly,instant){
   var td=' TD',mc=new Array('初亏','食甚','复圆','食既','生光');
   rsPL.secMax(jd, vJ,vW, Cb_high.value-0);
   if(rsPL.LX=='环') mc[3]='环食始',mc[4]='环食终'; //环食没有食既和生光
-  var s='观测地时间表 (日'+rsPL.LX+'食)<br>'
+  var s='观测地时间表 (日'+rsPL.LX+'食)<br>';
   for(i=0;i<5;i++){
    jd=rsPL.sT[i]; if(!jd) continue;
    td = tbStr(jd, tb), jd = TD2scr(jd, tb); //按所选时间基准换算

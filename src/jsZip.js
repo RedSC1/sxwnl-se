@@ -42,6 +42,7 @@ function deleSpace(s){//去除空白符
  if(deleSpaceN<=0) return s;
  deleSpaceN--;
  //某些关键字后面的空格应保留一个
+ s=s.replace(/[ \t]+instanceof[ \t]+/g,'__KG__instanceof__KG__');
  s=s.replace(/function[ \t]+/g,'function__KG__');
  s=s.replace(/new[ \t]+/g,     'new__KG__'     );
  s=s.replace(/var[ \t]+/g,     'var__KG__'     );
