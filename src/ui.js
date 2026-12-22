@@ -33,7 +33,7 @@ var curJD; //现在日期
 var curTZ; //当前时区
 
 /*********************
-时间基准换算 (0=所选时区, 1=UTC / UT1, 2=TT地球时)
+时间基准换算 (0=所选时区, 1=UTC / UT1, 2=TT地球时, 3=北京东八区显示)
 "所选时区"指页面右上角的时区选择框(洲 + 国家或地区)。时差不再自带夏令时规则表,
 而是向浏览器内置的IANA时区库(Intl)查询,故夏令时、历史时制变更等均按该库为准,
 且随浏览器更新,无须本程序维护。
@@ -106,7 +106,7 @@ function yearZone(){
 function screenTime(tt,tb){
  if(tb==2) return {stamp:JD.JD2str(tt+J2000),label:'TT'};
  var utc=civilTime.utc(tt), day=utc?utc.day:tt-dt_T(tt);
- var h=tb==1?0:zoneOfs(day), scale=utc?'UTC':'UT1';
+ var h=tb==3?8:tb==1?0:zoneOfs(day), scale=utc?'UTC':'UT1';
  var stamp=utc?civilTime.formatUTC(utc,h):JD.JD2str(J2000+day+h/24);
  return {stamp:stamp,label:h?offsetStr(scale,h):scale};
 }
@@ -477,29 +477,45 @@ function shengjiang(){
   s +="月上中天 " + civilTime.ut(r.z,8) + " 月下中天 " + civilTime.ut(r.x,8)+"<br>";
   Cp9_out.innerHTML=s;
 }
-function shengjiang2(){ //太阳升降快算
-  var L  = Cp9_J.value/radd; //设置站点参数
-  var fa = Cp9_W.value/radd;
-  var jd = JD.JD( year2Ayear(Cp9_y.value), 1, 1.5 ) - J2000;  //取屏幕时间
-  var i,t, s='',s2='';
-  for(i=0;i<368;i++){
-    t=sunShengJ(jd+i,L,fa,-1); s2+='<font color=red>'+civilTime.ut(t,8).substr(6,14)+'</font>，';
-    t=sunShengJ(jd+i,L,fa, 1); s2+=civilTime.ut(t,8).slice(-8)+'<br>';
-    if(i== 91||i==275) s+='<td>'+s2+'<td>', s2='';
-    if(i==183||i==367) s+='<td>'+s2+'<td>', s2='';
-  }
-  Cp9_out.innerHTML='<center><b>太阳年度升降表（东八区）</b><table><tr>'+s+s2+'</tr></table></center>';
+// 未发生升落时，以当地正午太阳中心相对升落高度（−50′）判断极昼或极夜。
+function daylight(r,L,fa){
+ if(r.rise!=null && r.set!=null) return Math.max(0,Math.min(24,(r.set-r.rise)*24));
+ if(r.rise!=null || r.set!=null) return null;
+ var t=(r.jd-L/pi2+dt_T(r.jd))/36525;
+ var dec=Math.asin(Math.sin(hcjj(t))*Math.sin(XL.E_Lon(t,5)+Math.PI-20.5/rad));
+ return Math.PI/2-Math.abs(fa-dec)>-50*60/rad?24:0;
 }
-function shengjiang3(){ //年度时差
-  var jd = JD.JD( year2Ayear(Cp9_y.value), 1, 1.5 );  //取屏幕时间
-  var i,t,D, s='',s2='';
-  for(i=0;i<368;i++){
-    D=jd+i-8/24-J2000, D+=dt_T(D);
-    t=pty_zty(D/36525); s2+=JD.JD2str(jd+i).substr(0,11)+' <font color=red>'+m2fm(t*86400,2,2)+'</font><br>';
-    if(i== 91||i==275) s+='<td>'+s2+'<td>', s2='';
-    if(i==183||i==367) s+='<td>'+s2+'<td>', s2='';
+// 按相邻元旦的实际日数遍历，兼容闰年和 1582 年改历。
+function solarYear(y,L,fa,equation){
+ var start=JD.JD(y,1,1.5),end=JD.JD(y+1,1,1.5),rows=[];
+ for(var d=start;d<end;d++){
+  var jd=d-J2000,r={jd:jd,date:JD.JD2str(d).slice(0,11).trim()};
+  if(equation){
+   var ut=jd-8/24;
+   r.seconds=pty_zty((ut+dt_T(ut))/36525)*86400;
+  }else{
+   // 快算以 0 表示没有对应的升落事件，切勿把它当成 J2000。
+   r.rise=sunShengJ(jd,L,fa,-1)||null;
+   r.set=sunShengJ(jd,L,fa,1)||null;
+   r.value=daylight(r,L,fa);
   }
-  Cp9_out.innerHTML='<center><b>太阳时差表(每日 UT1+8 十二时)</b><br><table><tr>'+s+s2+'</tr></table></center>';
+  rows.push(r);
+ }
+ return rows;
+}
+function shengjiang2(){solarColumns(false);}
+function shengjiang3(){solarColumns(true);}
+function solarColumns(equation){
+ var rows=solarYear(year2Ayear(Cp9_y.value),Cp9_J.value/radd,Cp9_W.value/radd,equation);
+ var title=equation?'太阳时差表(每日 UT1+8 十二时)':'太阳年度升降表（东八区）';
+ var s='<center><b>'+title+'</b><table><tr>';
+ rows.forEach(function(r,i){
+  if(i%Math.ceil(rows.length/4)==0) s+=(i?'</td>':'')+'<td>';
+  if(equation) s+=r.date+' <font color=red>'+m2fm(r.seconds,2,2)+'</font>';
+  else s+=r.date.slice(-5)+' <font color=red>'+(r.rise==null?'—':civilTime.ut(r.rise,8).slice(-8))+'</font>，'+(r.set==null?'—':civilTime.ut(r.set,8).slice(-8));
+  s+='<br>';
+ });
+ Cp9_out.innerHTML=s+'</td></tr></table></center>';
 }
 
 //====================气朔表===================
@@ -576,6 +592,7 @@ function change_dq(){ //国家或地区改变
   Sel_dq.tz= v[1]; //IANA时区名,如 America/Los_Angeles
   Sel_sqsm.innerHTML=v[2];
   tu1.retime();  //时区说明
+  if(!calendarMobile && Cp8_y.clientWidth && Cp8_zone.value==0) seasonRun();
 }
 
 function change_zhou(){ //洲别改变
@@ -634,6 +651,7 @@ function change2(){
   Cf_J.value = Cd_J.value = Cp9_J.value = Cb_J.value;
   Cf_W.value = Cd_W.value = Cp9_W.value = Cb_W.value;
   Cp11_J.value = Cb_J.value;
+  if(!calendarMobile && Cp9_y.clientWidth && riseMode!=2) riseRun();
   if(!calendarMobile && Cf_form.clientWidth && Cf_list.firstChild && Cf_lx.value==1) starRun();
   tu1.redraw();
   Cal_zdzb.innerHTML = '经 '+rad2str2(v.J) + ' 纬 '+rad2str2(v.W);

@@ -747,13 +747,35 @@
  #Ce_rows td:nth-child(2) { color:#94450a; }
  #Ce_modes button:not(:first-child):not(:last-child) { border-radius:0; }
 
- /* Page 9, 10, 11, 12, 13 */
- #Cp9_out table { border-collapse: collapse; margin-top: 6px; }
- #Cp9_out td {
-  border: 1px solid var(--border-soft);
-  padding: 5px 9px;
-  vertical-align: top;
-  font-family: ui-monospace, Consolas, Menlo, monospace;
+ /* 气朔与升降 */
+ .cycle .year-mode button:not(:first-child):not(:last-child) { border-radius:0; }
+ .cycle .year-mode button { padding-inline:9px; }
+ .cycle .local-actions { min-height:25px; }
+ .cycle .local-actions label { margin:0; }
+ .cycle .local-actions span { margin-left:auto; color:#365f5f; }
+ .cycle .local-note { border:0; border-top:1px solid var(--border-soft); }
+ .cycle .local-scroll td,.cycle .local-scroll th { height:30px; font-size:13px; }
+ .cycle .local-scroll tbody th { background:#deefec66; }
+ .cycle input[type=text] { text-align:center; }
+ #Cp8_y,#Cp9_y,#Cp8_angle { width:60px; }
+ #Cp9_m,#Cp9_d { width:32px; }
+ /* 年表收起月日时，保留日期栏宽度，避免切换按钮左右移动。 */
+ #Cp9_form > fieldset:first-child { flex:0 0 330px; }
+ #Cp8_n { width:46px; }
+ #Cp8_rows td:first-of-type,#Cp9_rows td:first-of-type { color:#955011; font-weight:600; }
+ #Cp9_chart { flex:none; border-bottom:1px solid #a5c4c0; background:linear-gradient(#f2faf9,#fff); }
+ #Cp9_graph { display:block; width:100%; height:clamp(125px,28cqh,197px); cursor:crosshair; touch-action:pan-y; }
+ #Cp9_graph:focus-visible { outline:2px solid #07777b; outline-offset:-2px; }
+ #Cp9_rows tr[aria-selected=true] { background:#ffedba; }
+ #Cp9_rows tr[data-day] { cursor:pointer; }
+ #Cp9_read { text-align:center; color:#064f50; font-size:12px; font-weight:600; padding-bottom:4px; font-variant-numeric:tabular-nums; }
+ #Cp9_body.daily table { height:100%; }
+ #Cp9_body.daily td { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
+ #Cp9_body.daily th { font-size:14px; }
+ #Cp9_body.daily td:last-child { font-size:12px; color:#456462; font-weight:400; }
+ @container (max-width:880px) {
+  .cycle .year-mode button { padding-inline:5px; }
+  .cycle .year-tools { padding-inline:5px; }
  }
  #Cal6 {
   background: #F9FCFC;
@@ -818,8 +840,6 @@
  .ctrl-bar input[type=button] { margin:2px 2px; }
  .app-main textarea { display:block; margin:8px 0; }
  .app-main textarea::placeholder { color:#506d6c; }
- #Cp8_out:empty::before { content:"输入起始年份和个数，选择上方的月相、定气或定候。"; }
- #Cp9_out:empty::before { content:"点击「确定」查看当日升降时刻，或选择上方的年度表格。"; }
  #Cal6:empty::before { content:"输入出生时间和经度后点击「确定」，或点击「此刻」使用当前时间。"; }
  #GJ2_out:empty::before { content:"选择上方的圆周率算法查看计算过程。"; }
  .mono-out:empty, #Cal6:empty {
@@ -1360,26 +1380,61 @@
 
 <!--气朔表-->
 <tr id=page8 style="display:none"><td class=dBot2 colspan=2>
-<div class="ctrl-bar">
-<input id=Cp8_y type=text size=4 value=2008>年
-<input id=Cp8_n type=text size=4 value=24>个
-<input type=button value="定朔" onclick="suoCalc(0)" ><input type=button value="定望" onclick="suoCalc(180)">
-<input type=button value="上弦" onclick="suoCalc(90)"><input type=button value="下弦" onclick="suoCalc(270)">
-<input type=button value="任意" onclick="suoCalc(-1)">
-<input type=button value="定气" onclick="qiCalc()"><input type=button value="定候" onclick="houCalc()">
+<div class="local-sheet cycle">
+ <form class=year-tools id=Cp8_form onsubmit="seasonRun();return false">
+  <fieldset><input id=Cp8_y type=text aria-label="年份" required>年
+   <button type=button onclick="cycleYear(Cp8_y,-1)">上一年</button><button type=button onclick="cycleYear(Cp8_y,1)">下一年</button>
+  </fieldset>
+  <fieldset class=year-mode id=Cp8_modes aria-label="气朔项目">
+   <button type=button onclick="seasonRun(0)">月相</button><button type=button onclick="seasonRun(1)">二十四节气</button><button type=button onclick="seasonRun(2)">七十二候</button>
+  </fieldset>
+  <fieldset><label>显示时间 <select id=Cp8_zone onchange="seasonRun()"><option value=3>北京（东八区）</option><option value=0>所选时区</option><option value=1>UTC / UT1</option><option value=2>TT</option></select></label>
+   <button class=local-run>计算</button></fieldset>
+ </form>
+ <div class=local-actions>
+  <select aria-label="计算范围" id=Cp8_range onchange="seasonRun()"><option value=0>公历全年</option><option value=1>连续计算</option></select>
+  <label id=Cp8_limit>数量 <input type=text id=Cp8_n value=24 form=Cp8_form><b id=Cp8_unit></b></label>
+  <select id=Cp8_phase aria-label="月相" onchange="seasonRun()"><option value=all>全部月相</option><option value=0>朔（新月）</option><option value=90>上弦</option><option value=180>望（满月）</option><option value=270>下弦</option><option value=custom>自定义黄经差</option></select>
+  <label id=Cp8_custom>月日黄经差 <input type=text id=Cp8_angle form=Cp8_form value=45>°</label>
+  <span id=Cp8_info></span>
+ </div>
+ <section class=year-sheet>
+  <div class=year-heading role=status><strong id=Cp8_title></strong><span id=Cp8_stats></span></div>
+  <div class=local-scroll id=Cp8_grid><table><thead id=Cp8_head></thead><tbody id=Cp8_rows></tbody></table></div>
+  <div class=local-note id=Cp8_note></div>
+ </section>
 </div>
-<div id=Cp8_out class="mono-out"></div>
 </td></tr>
 
 <!--升降表-->
 <tr id=page9 style="display:none"><td class=dBot2 colspan=2>
-<div class="ctrl-bar">
-经度<input id=Cp9_J type=text size=10 value="0">
-纬度<input id=Cp9_W type=text size=8  value="0">
-<input id=Cp9_y type=text size=4 value=2008>年<input id=Cp9_m type=text size=2 value=1 maxleng=2>月<input id=Cp9_d type=text size=2 value=1>日
-<input type=button value="确定" onclick="shengjiang()"> <input type=button value="太阳升降" onclick="shengjiang2()"> <input type=button value="时差表" onclick="shengjiang3()">
+<div class="local-sheet cycle">
+ <form class=year-tools id=Cp9_form onsubmit="riseRun();return false">
+  <fieldset><input id=Cp9_y type=text aria-label="年" required>年
+   <label id=Cp9_md><input id=Cp9_m type=text aria-label="月" maxlength=2>月<input id=Cp9_d type=text aria-label="日" maxlength=2>日</label>
+   <button type=button id=Cp9_prev onclick="riseStep(-1)">前一天</button><button type=button id=Cp9_next onclick="riseStep(1)">后一天</button>
+  </fieldset>
+  <fieldset class=year-mode id=Cp9_modes aria-label="升降项目">
+   <button type=button onclick="riseRun(0)">当日升降</button><button type=button onclick="riseRun(1)">全年日照</button><button type=button onclick="riseRun(2)">均时差</button>
+  </fieldset>
+  <button class=local-run>计算</button>
+ </form>
+ <div class=local-actions>
+  <label>经度 <input id=Cp9_J form=Cp9_form type=text></label>
+  <label>纬度 <input id=Cp9_W form=Cp9_form type=text></label>
+  <label id=Cp9_jump>定位 <select id=Cp9_month onchange="riseMonth()"></select></label>
+  <span id=Cp9_zone></span>
+ </div>
+ <section class=year-sheet>
+  <div class=year-heading role=status><strong id=Cp9_title></strong><span id=Cp9_stats></span></div>
+  <div id=Cp9_chart hidden>
+   <canvas id=Cp9_graph role=slider tabindex=0 aria-label="按日期查看曲线" aria-valuemin=1></canvas>
+   <div id=Cp9_read></div>
+  </div>
+  <div class=local-scroll id=Cp9_body><table><thead id=Cp9_head></thead><tbody id=Cp9_rows></tbody></table></div>
+  <div class=local-note id=Cp9_note></div>
+ </section>
 </div>
-<div id=Cp9_out class="mono-out"></div>
 </td></tr>
 
 <!--日食概略图-->
@@ -1566,6 +1621,256 @@
 <script language=javascript>
 
 initCalendar(false);
+
+var seasonMode=0,riseMode=0,riseDays=[],riseIndex=0;
+function cycleYear(field,step){
+ if(!/^(?:-?|[Bb*])[0-9]+$/.test(field.value.trim())) return NaN;
+ var y=year2Ayear(field.value)+(step||0);
+ if(y< -4712 || y>9999) return NaN;
+ if(step){field.value=y;field.form.requestSubmit();}
+ return y;
+}
+function cycleButtons(group,mode){
+ Array.from(group.children).forEach(function(b,i){b.setAttribute('aria-pressed',i==mode);});
+}
+function cycleTable(head,body,labels,rows){
+ head.innerHTML='<tr><th>'+labels.join('</th><th>')+'</th></tr>';
+ body.innerHTML=rows.map(function(r){
+  return '<tr><th scope=row>'+r[0]+'</th><td>'+r.slice(1).join('</td><td>')+'</td></tr>';
+ }).join('');
+ body.closest('.local-scroll').scrollTop=0;
+}
+function seasonRun(mode){
+ if(mode!=null) seasonMode=mode;
+ cycleButtons(Cp8_modes,seasonMode);
+ var y=cycleYear(Cp8_y),annual=Cp8_range.value==0,n=+Cp8_n.value,tb=+Cp8_zone.value;
+ var moon=!seasonMode,hou=seasonMode==2,phase=Cp8_phase.value,all=phase=='all',custom=phase=='custom';
+ var angle=custom?+Cp8_angle.value:all?0:+phase;
+ Cp8_limit.hidden=annual;
+ Cp8_unit.textContent=hou?'个节气':'条';
+ Cp8_phase.hidden=!moon;
+ Cp8_custom.hidden=!moon || !custom;
+ Cp8_info.textContent=annual?'按显示时标筛选当年事件':moon?'沿用原版朔望月起点':'从当年春分开始';
+ Cp8_title.textContent=Cp8_modes.children[seasonMode].textContent;
+ Cp8_stats.textContent=Cp8_note.textContent='';
+ Cp8_rows.replaceChildren();Cp8_head.replaceChildren();
+ if(!Number.isFinite(y)){Cp8_note.textContent='请检查年份，支持公元前 4713 年至公元 9999 年。';return;}
+ if(!annual && (!Number.isInteger(n)||n<1||n>1000)){Cp8_note.textContent='数量请输入 1 至 1000 的整数。';return;}
+ if(moon && custom && (!Cp8_angle.value.trim()||!(angle>=0 && angle<360))){Cp8_note.textContent='月日黄经差须大于等于 0° 且小于 360°。';return;}
+ var rows=[],base=y-2000,step=hou?3:1;
+ // 全年向两端多取一段，按换算后的日历年截取。连续模式沿用原版角度起点。
+ var k=int2(base*(365.2422/29.53058886)),first=annual?(moon?-2*(all?4:1):-8*step):0;
+ var last=annual?(moon?16*(all?4:1):22*step):n*step;
+ var labels=moon?['月相','时刻','时标','月日黄经差','地月距离（km）']:hou?['节气','初候','二候','三候']:['节气','时刻','时标','太阳视黄经'];
+ var count=0;
+ for(var i=first;i<last;i++){
+  var turns=moon?k+i/(all?4:1)+angle/360:base+1+i/(24*step);
+  var t=moon?XL.MS_aLon_t(turns*pi2):XL.S_aLon_t(turns*pi2);
+  var time=screenTime(t*36525,tb);
+  if(annual && +time.stamp.slice(0,5)!=y) continue;
+  count++;
+  if(moon){
+   var a=all?((i%4+4)%4)*90:angle;
+   rows.push([obb.yxmc[a/90]||'自定义',time.stamp,time.label,a+'°',XL1_calc(2,t,-1).toFixed(2)]);
+  }else{
+   var q=Math.floor(i/step),name=obb.jqmc[(q+30)%24];
+   if(!hou) rows.push([name,time.stamp,time.label,((q+24)%24)*15+'°']);
+   else{
+    if(!rows.length || i%3==0) rows.push([name,'跨年','跨年','跨年']);
+    rows[rows.length-1][1+i-q*3]=time.stamp+' '+time.label;
+   }
+  }
+ }
+ cycleTable(Cp8_head,Cp8_rows,labels,rows);
+ Cp8_stats.textContent=y+' 年　·　'+Cp8_zone.selectedOptions[0].text+'　·　共 '+count+(hou?' 候':' 条');
+ Cp8_note.textContent=moon?'月日视黄经差为 0°、90°、180°、270° 时依次为朔、上弦、望、下弦。':
+  hou?'太阳视黄经每增加 5° 进入下一候。每个节气分为三候，“跨年”表示交候时刻在所选年份之外。':'太阳视黄经每增加 15° 进入下一个节气，春分为 0°。';
+}
+
+function riseDuration(hours){
+ if(hours==null) return '—';
+ var seconds=Math.round(hours*3600);
+ return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(twoDigits).join(':');
+}
+function riseScale(ut){
+ return civilTime.utc(ut+dt_T(ut+dt_T(ut)))?'UTC+8':'UT1+8';
+}
+function riseClock(ut,jd,scale){
+ if(ut==null) return '—';
+ var stamp=civilTime.ut(ut,8),date=stamp.slice(0,11),zone=riseScale(ut);
+ return (date==JD.JD2str(jd+J2000).slice(0,11)?'':date.slice(-5)+' ')+stamp.slice(-8)+(scale && zone!=scale?' '+zone:'');
+}
+function riseDaily(jd,L,fa){
+ var site=Object.create(SZJ);
+ site.L=L;site.fa=fa;
+ var sun=site.St(jd-L/pi2),moon=site.Mt(jd-L/pi2);
+ function clock(t){return riseClock(t,jd,dayZone(jd,8));}
+ function solar(key,label){return sun.sm.indexOf('无'+label+'.')<0?sun[key]:null;}
+ function lunar(key){
+  var p={};site.Mcoord(moon[key],1,p);
+  return p.H0==Math.PI?null:moon[key];
+ }
+ var r={jd:jd,rise:solar('s','升起'),set:solar('j','降落')},hours=daylight(r,L,fa);
+ var c=solar('c','民用晨'),h=solar('h','民用昏');
+ var rows=[
+  ['太阳升落',clock(r.rise),clock(r.set),hours==24?'极昼':hours==0?'极夜':'日出 / 日落'],
+  ['月球升落',clock(lunar('s')),clock(lunar('j')),'月出 / 月落'],
+  ['太阳中天',clock(sun.z),clock(sun.x),'上中天 / 下中天'],
+  ['月球中天',clock(moon.z),clock(moon.x),'上中天 / 下中天'],
+  ['民用晨昏',clock(c),clock(h),'太阳高度 −6°'],
+  ['航海晨昏',clock(solar('c2','航海晨')),clock(solar('h2','航海昏')),'太阳高度 −12°'],
+  ['天文晨昏',clock(solar('c3','天文晨')),clock(solar('h3','天文昏')),'太阳高度 −18°'],
+  ['时长',riseDuration(hours),riseDuration(c==null||h==null?null:(h-c)*24),'日出至日落 / 民用晨至昏']
+ ];
+ cycleTable(Cp9_head,Cp9_rows,['项目','升起 / 上中天','降落 / 下中天','说明'],rows);
+ Cp9_stats.textContent=JD.JD2str(jd+J2000).slice(0,11)+'　·　北京 '+dayZone(jd,8);
+ Cp9_note.textContent='以观测地平太阳时正午为参考，跨日时附月日。— 表示缺少对应事件。日照为理论时长，未考虑地形和天气。';
+}
+function riseStep(step){
+ if(riseMode){cycleYear(Cp9_y,step);return;}
+ var y=cycleYear(Cp9_y);
+ if(!Number.isFinite(y) || !Number.isInteger(+Cp9_d.value) || !Number.isInteger(+Cp9_m.value)) return riseRun();
+ var date=JD.DD(JD.JD(y,+Cp9_m.value,+Cp9_d.value)+step);
+ if(date.Y< -4712 || date.Y>9999) return;
+ Cp9_y.value=date.Y;Cp9_m.value=twoDigits(date.M);Cp9_d.value=twoDigits(date.D);
+ riseRun();
+}
+function riseRun(mode){
+ if(mode!=null) riseMode=mode;
+ cycleButtons(Cp9_modes,riseMode);
+ var y=cycleYear(Cp9_y),m=+Cp9_m.value,d=+Cp9_d.value,equation=riseMode==2;
+ var L=+Cp9_J.value/radd,fa=+Cp9_W.value/radd;
+ Cp9_J.disabled=Cp9_W.disabled=equation;
+ Cp9_prev.textContent=riseMode?'上一年':'前一天';
+ Cp9_next.textContent=riseMode?'下一年':'后一天';
+ Cp9_md.hidden=!!riseMode;
+ Cp9_body.classList.toggle('daily',!riseMode);
+ Cp9_chart.hidden=Cp9_jump.hidden=true;
+ Cp9_zone.textContent=equation?'每日 UT1+8 正午 · 与观测地无关':'北京（东八区）';
+ Cp9_title.textContent=Cp9_modes.children[riseMode].textContent;
+ Cp9_stats.textContent=Cp9_note.textContent='';
+ Cp9_head.replaceChildren();Cp9_rows.replaceChildren();
+ riseDays=[];
+ if(!Number.isFinite(y)){Cp9_note.textContent='请检查年份，支持公元前 4713 年至公元 9999 年。';return;}
+ if(!equation && (!Cp9_J.value.trim()||!Cp9_W.value.trim()||!(Math.abs(L)<=Math.PI && Math.abs(fa)<=Math.PI/2))){
+  Cp9_note.textContent='请检查观测地经纬度，经度范围为 ±180°，纬度范围为 ±90°。';return;
+ }
+ if(!riseMode){
+  var date=JD.JD(y,m,d),check=JD.DD(date);
+  if(check.Y!=y||check.M!=m||check.D!=d||!Number.isInteger(d)||!Number.isInteger(m)){Cp9_note.textContent='请检查日期。';return;}
+  riseDaily(date+.5-J2000,L,fa);return;
+ }
+ riseDays=solarYear(y,L,fa,equation);
+ Cp9_chart.hidden=Cp9_jump.hidden=false;
+ Cp9_month.length=0;
+ var values=riseDays.map(function(r,i){
+  var month=+r.date.slice(-5,-3);
+  if(r.date.endsWith('-01')) addOp(Cp9_month,i,month+' 月');
+  r.month=month;
+  if(equation){
+   r.value=r.seconds/60;
+   var sec=Math.round(Math.abs(r.seconds)*100);
+   r.text=(r.seconds<0?'−':'+')+Math.floor(sec/6000)+' 分 '+(sec%6000/100).toFixed(2)+' 秒';
+   return [r.date,r.text,r.seconds<0?'真太阳时较慢':'真太阳时较快'];
+  }
+  r.text=riseDuration(r.value);
+  var state=r.value==24?'极昼':r.value==0?'极夜':r.rise==null?'无日出':r.set==null?'无日落':'';
+  if(state) r.text=state+' '+r.text;
+  var zones=[];
+  [r.rise,r.set].forEach(function(ut){
+   if(ut!=null && !zones.includes(riseScale(ut))) zones.push(riseScale(ut));
+  });
+  return [r.date,riseClock(r.rise,r.jd),riseClock(r.set,r.jd),r.text,zones.join(' → ')||dayZone(r.jd,8)];
+ });
+ cycleTable(Cp9_head,Cp9_rows,equation?['日期','均时差','真太阳时与平太阳时']:['日期','日出','日落','日照时长','时标'],values);
+ Array.from(Cp9_rows.rows).forEach(function(row,i){row.dataset.day=i;});
+ Cp9_stats.textContent=y+' 年　·　'+riseDays.length+' 天　·　'+(equation?'均时差（分钟）':'日照时长（小时）');
+ Cp9_note.textContent=(equation?'均时差 = 真太阳时 − 平太阳时。':'年度表采用快算，— 表示无对应事件或时长不完整。')+'　点击曲线或表格定位日期，方向键可逐日查看。';
+ var index=riseDays.findIndex(function(r){return r.month>m || r.month==m && +r.date.slice(-2)>=d;});
+ if(index>0 && riseDays[index].month>m && riseDays[index-1].month==m) index--;
+ riseSelect(Math.max(0,index),true);
+}
+function riseMonth(){riseSelect(+Cp9_month.value,true);}
+function riseSelect(index,scroll){
+ if(!riseDays.length) return;
+ var old=Cp9_rows.rows[riseIndex];
+ if(old) old.removeAttribute('aria-selected');
+ riseIndex=Math.max(0,Math.min(index,riseDays.length-1));
+ var r=riseDays[riseIndex],tr=Cp9_rows.rows[riseIndex];
+ tr.setAttribute('aria-selected','true');
+ if(scroll) Cp9_body.scrollTop=tr.getBoundingClientRect().top-Cp9_body.getBoundingClientRect().top+Cp9_body.scrollTop-Cp9_head.offsetHeight;
+ Cp9_month.selectedIndex=r.month-1;
+ Cp9_m.value=twoDigits(r.month);
+ Cp9_d.value=r.date.slice(-2);
+ Cp9_read.textContent=r.date+'　'+(riseMode==2?'均时差 ':'日照 ')+r.text;
+ Cp9_graph.setAttribute('aria-valuemax',riseDays.length);
+ Cp9_graph.setAttribute('aria-valuenow',riseIndex+1);
+ Cp9_graph.setAttribute('aria-valuetext',Cp9_read.textContent);
+ risePlot();
+}
+function risePlot(){
+ var canvas=Cp9_graph,w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w || !h || !riseDays.length) return;
+ var g=canvas.getContext('2d'),scale=window.devicePixelRatio||1;
+ canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+ g.scale(scale,scale);
+ var left=42,right=w-13,top=14,bottom=h-23,eq=riseMode==2;
+ var vals=riseDays.map(function(r){return r.value;}).filter(Number.isFinite);
+ var lo=Math.max(0,Math.floor(Math.min.apply(null,vals)/2)*2);
+ var hi=Math.min(24,Math.ceil(Math.max.apply(null,vals)/2)*2);
+ if(!vals.length || hi<=lo){lo=0;hi=24;}
+ if(eq){hi=Math.max(20,Math.ceil(Math.max.apply(null,vals.map(Math.abs))/2)*2);lo=-hi;}
+ function x(i){return left+i*(right-left)/(riseDays.length-1);}
+ function y(v){return bottom-(v-lo)*(bottom-top)/(hi-lo);}
+ function line(a,b,c,d,color){
+  g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.strokeStyle=color;g.stroke();
+ }
+ g.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
+ g.fillStyle='#426564';g.textAlign='right';g.textBaseline='middle';
+ for(var k=0;k<=4;k++){
+  var v=lo+(hi-lo)*k/4;
+  line(left,y(v),right,y(v),v==0?'#7caaa8':'#cddfdd');
+  g.fillText(v,left-7,y(v));
+ }
+ g.textAlign='center';
+ Array.from(Cp9_month.options).forEach(function(op,i){
+  var a=x(+op.value),b=i==11?right:x(+Cp9_month.options[i+1].value);
+  line(a,top,a,bottom,'#deecea');
+  g.fillText(i+1+'月',(a+b)/2,bottom+13);
+ });
+ var color=eq?'#99611a':'#087376',fill=g.createLinearGradient(0,top,0,bottom);
+ fill.addColorStop(0,eq?'#ffc04a70':'#0a999766');fill.addColorStop(1,eq?'#ffc04a18':'#0a999708');
+ var start=-1;
+ for(var i=0;i<=riseDays.length;i++){
+  var row=riseDays[i];
+  if(row && row.value!=null){
+   if(start<0){start=i;g.beginPath();g.moveTo(x(i),y(row.value));}
+   else g.lineTo(x(i),y(row.value));
+  }else if(start>=0){
+   g.strokeStyle=color;g.lineWidth=2;g.stroke();
+   g.lineTo(x(i-1),eq?y(0):bottom);g.lineTo(x(start),eq?y(0):bottom);
+   g.fillStyle=fill;g.fill();start=-1;
+  }
+ }
+ var px=x(riseIndex),val=riseDays[riseIndex].value;
+ g.lineWidth=1;line(px,top,px,bottom,'#bb770d');
+ if(val!=null){
+  g.beginPath();g.arc(px,y(val),4,0,pi2);g.fillStyle='#ffbc33';g.fill();g.strokeStyle='#895300';g.stroke();
+ }
+}
+Cp9_rows.onclick=function(e){
+ var row=e.target.closest('tr[data-day]');
+ if(row) riseSelect(+row.dataset.day,false);
+};
+Cp9_graph.onclick=function(e){
+ riseSelect(Math.round((e.offsetX-42)/(this.clientWidth-55)*(riseDays.length-1)),true);
+};
+Cp9_graph.onkeydown=function(e){
+ var step={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,Home:-riseDays.length,End:riseDays.length}[e.key];
+ if(step){e.preventDefault();riseSelect(riseIndex+step,true);}
+};
+if(window.ResizeObserver) new ResizeObserver(risePlot).observe(Cp9_graph);
+else window.addEventListener('resize',risePlot);
 
 var eventMode=0,eventList=[],eventColumn='';
 function eventGroup(mode){
@@ -2106,6 +2411,8 @@ function showPage(pg){
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
+  if(pg==8) seasonRun();
+  if(pg==9) riseRun();
   if(pg==7){if(!Cf_list.firstChild) starInit();else starRun();}
   if(pg==6){if(!Ce_body.length) eventGroup(0);else eventRender();}
   if(pg==5 && !Cd_rows.firstChild) pCalc();
