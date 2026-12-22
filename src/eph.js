@@ -264,7 +264,7 @@ function xingHR(xt,t,f){ //xt星体号,t儒略世纪TD,f=1求冲(或下合)否�
 
 //星历计算
 
-function xingX(xt,jd,L,fa){ //行星计算,jd力学时
+function xingX(xt,jd,L,fa,row){ //行星计算,jd力学时
  //基本参数计算
 
  var T=jd/36525;
@@ -277,6 +277,11 @@ function xingX(xt,jd,L,fa){ //行星计算,jd力学时
  var z,a,z2,a2,s='';
  var ra,rb,rc,rfn=8;
 
+ // 表格与原版纯文本共用同一组格式化值。
+ function line(k,a,l,b,m,c){
+  if(row){row[k]=a;row[l]=b;if(m) row[m]=c;}
+  s+=k+' '+a+' '+l+' '+b+(m?' '+m+' '+c:'')+'\r\n';
+ }
  if(xt==10){ //月亮
   rfn = 2;
   //求光行时并精确求出地月距
@@ -295,16 +300,16 @@ function xingX(xt,jd,L,fa){ //行星计算,jd力学时
 
   //地心黄道及地心赤道
   z[0] = rad2mrad(z[0]+dL); 
-  s += '视黄经 ' +rad2str(z[0],0) +' 视黄纬 ' +rad2str(z[1],0) +' 地心距 ' +ra.toFixed(rfn)+'\r\n';
+  line('视黄经',rad2str(z[0],0),'视黄纬',rad2str(z[1],0),'地心距',ra.toFixed(rfn));
   z = llrConv(z,E); //转到赤道坐标
-  s += '视赤经 ' +rad2str(z[0],1) +' 视赤纬 ' +rad2str(z[1],0) +' 光行距 ' +rb.toFixed(rfn)+'\r\n';
+  line('视赤经',rad2str(z[0],1),'视赤纬',rad2str(z[1],0),'光行距',rb.toFixed(rfn));
 
  }
  if(xt<10){ //行星和太阳
   a = p_coord(0, T,-1,-1,-1); //地球
   z = p_coord(xt,T,-1,-1,-1); //行星
   z[0] = rad2mrad(z[0]);
-  s += '黄经一 ' +rad2str(z[0],0) +' 黄纬一 ' +rad2str(z[1],0) +' 向径一 ' +z[2].toFixed(rfn)+'\r\n';
+  line('黄经一',rad2str(z[0],0),'黄纬一',rad2str(z[1],0),'向径一',z[2].toFixed(rfn));
 
   //地心黄道
   z = h2g(z,a); ra = z[2];  //ra地心距
@@ -317,22 +322,24 @@ function xingX(xt,jd,L,fa){ //行星计算,jd力学时
   z = h2g(z2,a2); rc = z[2]; //rc视距
   z[0] = rad2mrad(z[0]+dL); //补章动
 
-  s += '视黄经 ' +rad2str(z[0],0) +' 视黄纬 ' +rad2str(z[1],0) +' 地心距 ' +ra.toFixed(rfn)+'\r\n';
+  line('视黄经',rad2str(z[0],0),'视黄纬',rad2str(z[1],0),'地心距',ra.toFixed(rfn));
   z = llrConv(z,E); //转到赤道坐标
-  s += '视赤经 ' +rad2str(z[0],1) +' 视赤纬 ' +rad2str(z[1],0) +' 光行距 ' +rb.toFixed(rfn)+'\r\n';
+  line('视赤经',rad2str(z[0],1),'视赤纬',rad2str(z[1],0),'光行距',rb.toFixed(rfn));
  }
 
  var sj = rad2rrad(gst + L - z[0]); //得到天体时角
  parallax(z, sj,fa, 0); //视差修正
- s += '站赤经 ' +rad2str(z[0],1) +' 站赤纬 ' +rad2str(z[1],0) +' 视距离 ' +rc.toFixed(rfn)+'\r\n';
+ line('站赤经',rad2str(z[0],1),'站赤纬',rad2str(z[1],0),'视距离',rc.toFixed(rfn));
 
  z[0] += Math.PI/2-gst-L;  //修正了视差的赤道坐标
  z = llrConv( z, Math.PI/2-fa ); //转到时角坐标转到地平坐标
  z[0] = rad2mrad( -Math.PI/2-z[0] );
 
  if(z[1]>0) z[1] += MQC(z[1]); //大气折射修正
- s += '方位角 ' +rad2str(z[0],0) +' 高度角 ' +rad2str(z[1],0)+'\r\n';
- s += '恒星时 ' +rad2str(rad2mrad(gstPing),1) +'(平) ' +rad2str(rad2mrad(gst),1)+'(真)\r\n';
+ line('方位角',rad2str(z[0],0),'高度角',rad2str(z[1],0));
+ var mean=rad2str(rad2mrad(gstPing),1), apparent=rad2str(rad2mrad(gst),1);
+ if(row){row['平恒星时']=mean;row['真恒星时']=apparent;}
+ s += '恒星时 '+mean+'(平) '+apparent+'(真)\r\n';
 
  return s;
 }

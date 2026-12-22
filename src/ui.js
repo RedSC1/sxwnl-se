@@ -239,15 +239,20 @@ function pCalc(xm){ //行星星历计算
  var dt = Cd_dt.value-0, n = Cd_n.value-0;
  var L  = Cd_J.value/180*Math.PI; //地标
  var fa = Cd_W.value/180*Math.PI;
- if(n>1000) {alert("个数太多了"); return;}
- var s='',i;
- //求星历
- for(i=0;i<n;i++,jd+=dt){
-   var jd2=jd+2451545;
-   s += JD.JD2str(jd2)+'TT, JED = '+jd2.toFixed(7)+' '+'\r\n';
-   s += xingX(xt,jd,L,fa)+'\r\n';
+ if(!Number.isInteger(n)||n<1||n>1000) return alert('请输入 1 至 1000 之间的整数。');
+ if(!calendarMobile && (!isFinite(dt)||!dt)) return alert('请输入非零的间隔天数。');
+ if(!calendarMobile && (!Cd_J.value.trim()||!Cd_W.value.trim()||!(Math.abs(+Cd_J.value)<=180 && Math.abs(+Cd_W.value)<=90)))
+  return alert('请检查经纬度，经度范围为 ±180°，纬度范围为 ±90°。');
+ var s='',rows=[],tb=+Cd_ut.value;
+ for(var i=0;i<n;i++,jd+=dt){
+   var jd2=jd+2451545,tt=JD.JD2str(jd2),jed=jd2.toFixed(7);
+   var row=calendarMobile?null:{time:screenTime(jd,tb),JED:jed};
+   s += tt+'TT, JED = '+jed+' \r\n';
+   s += xingX(xt,jd,L,fa,row)+'\r\n';
+   if(row) rows.push(row);
  }
  Cd_tab.value=s;
+ if(!calendarMobile) planetResults(rows,xt);
 }
 
 //=============日月食图表===========
@@ -699,6 +704,11 @@ function changeMonth(ud){ //跳到上(或下)下月
 function tick(){
  var now=new Date();
  show_clock(now);
+ // 跨屏时 CSS 尺寸可能不变，复用时钟检测像素密度变化。
+ if(!calendarMobile && tu3.dpr!=window.devicePixelRatio){
+  tu3.dpr=window.devicePixelRatio;
+  sgResizeMap();
+ }
  zb_calc();
  window.setTimeout(tick,1000-now.getMilliseconds());
 }

@@ -24,6 +24,15 @@ function ht_oval2(ctx,x,y,r,col){ //画实心圆
  ctx.closePath();
  ctx.fill();
 }
+function ht_star(g,x,y,r,color,arms){
+ g.beginPath();
+ g.strokeStyle=color;
+ for(var i=0;i<arms;i++){
+  var a=i*Math.PI/arms,dx=r*Math.cos(a),dy=r*Math.sin(a);
+  g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy);
+ }
+ g.stroke();
+}
 function ht_line(ctx,x1,y1,x2,y2,col){ //画线
   ctx.beginPath();
   ctx.strokeStyle=col;
@@ -704,18 +713,15 @@ var tu1 = {
     }
    }
    g.strokeStyle=color;g.lineWidth=font*.14;
+   if(kind!=1) return ht_star(g,x,y,r,color,kind==2?2:4);
    g.beginPath();
-   if(kind==1) g.arc(x,y,r*.5,0,pi2);
-   else for(i=0;i<(kind==2?4:2);i++){
-    var a=i*Math.PI/(kind==2?4:2),dx=r*Math.cos(a),dy=r*Math.sin(a);
-    g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy);
-   }
+   g.arc(x,y,r*.5,0,pi2);
    g.stroke();
   }
   function ut(t){return JD.JD2str(t-dt_T(t)+J2000).slice(-8);}
   var peak=project(f.zxJ,f.zxW);
   if(detail){
-   mark(peak,'食甚 '+ut(f.jd),red,0);
+   mark(peak,'全球食甚 '+ut(f.jd),red,0);
    var sun=rsGS.sun(f.jd);
    mark(project(rad2rrad(sun[0]-f.I[2]),sun[1]),'日下点','#ad5506',2);
    mark(project(f.gk3[0],f.gk3[1]),'P1 '+ut(f.gk3[2]),'#8b347e',1);
@@ -958,8 +964,7 @@ var tu1 = {
   if(cross){
     var fx=cross[0],fy=cross[1],arm=large?3:8;
     g.lineWidth=large ? .4 : 1;
-    ht_line(g,fx-arm,fy,fx+arm,fy,'#71345a');
-    ht_line(g,fx,fy-arm,fx,fy+arm,'#71345a');
+    ht_star(g,fx,fy,arm,'#71345a',lunar?2:4);
   }
   // 日食影轴未交地球时没有食中心，不能用月下点代替。
   var keys=[];
@@ -978,7 +983,7 @@ var tu1 = {
   }
   if(cross){
    var crossLabel=lunar?focus.desc+'时月下点':'全球食甚地点';
-   keys.push('<b style="color:#71345a">＋ '+crossLabel+'</b>');
+   keys.push('<b style="color:#71345a">'+(lunar?'＋':'✳︎')+' '+crossLabel+'</b>');
   }
   var local=point(Cb_J.value/radd,Cb_W.value/radd,'#006079',3.5);
   keys.unshift('<b style="color:#006079">'+(local?'● 观测地':'观测地在背面')+'</b>');
@@ -1180,28 +1185,35 @@ var tu3={
   }
  },
 
+ // 概略图按显示短边采样，设置中的球半径保留为最低分辨率。
+ plotSize:function(radius){
+  var box=this.can.getBoundingClientRect(),side=Math.min(box.width,box.height);
+  var pixels=Math.max(Math.round(radius*2.2),Math.round(side*Math.max(2,window.devicePixelRatio||1)));
+  return {side:side,pixels:pixels};
+ },
  draw:function(F,J0,W0,eR,jb,tylx,detail){
   if(!detail){
    this.view=[F,J0,W0,eR,jb,tylx];
    this.shadows=[];
   }
   touY.setlx(tylx,J0,W0, jb);
-  this.x0 = eR * 2.2 / 2;
-  this.y0 = eR * 2.2 / 2;
-  this.can.width = eR * 2.2;
-  this.can.height = eR * 2.2;
-  eR /= jb[2];
-  this.eR = eR;
+  var size=!detail && !calendarMobile?this.plotSize(eR):null;
+  var pixels=size?size.pixels:eR*2.2;
+  this.can.width=this.can.height=pixels;
+  this.x0=this.y0=pixels/2;
+  this.eR=(size?pixels/2.2:eR)/jb[2];
+  var unit=detail?pixels/660:size && size.side?pixels/size.side:1;
+  if(size) this.plotSide=size.side;
 
   this.ctx.fillStyle = '#F8FCFB';
   this.ctx.fillRect(0, 0, this.can.width, this.can.height);
 
-  if(detail) this.ctx.lineWidth=this.can.width/820;
+  this.ctx.lineWidth=detail?pixels/820:unit;
   this.lineArr(ditu1,'#427479'); //地图shape
   this.lineArr(ditu2,'#BDD4D2'); //地图shape(国界)
   this.drawJWQ(24,11); //经纬圈
 
-  var self=this,g=this.ctx,unit=detail?this.can.width/660:1;
+  var self=this,g=this.ctx;
   function stroke(data,color,weight){
    g.lineWidth=unit*(weight||.77);
    self.lineArr(data,color);
@@ -1217,9 +1229,8 @@ var tu3={
    stroke(F.L5,'#1F9D68',1);stroke(F.L6,'#1F9D68',1);
    var p=project(F.zxJ,F.zxW);
    if(p && !calendarMobile){
-    g.lineWidth=1.6;
-    ht_line(g,p[0]-7,p[1],p[0]+7,p[1],'#8d1631');
-    ht_line(g,p[0],p[1]-7,p[0],p[1]+7,'#8d1631');
+    g.lineWidth=1.4*unit;
+    ht_star(g,p[0],p[1],7*unit,'#8d1631',4);
    }
   }else{
    rsGS.init(F.jdSuo,7);

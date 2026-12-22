@@ -873,6 +873,18 @@
   .app-shell { min-height:500px; }
  }
  @media print { .app-shell,.app-body,.app-work { display:block; height:auto; overflow:visible; } }
+ /* 星历 */
+ #Cd_y { width:57px; }
+ #Cd_m,#Cd_d { width:32px; }
+ #Cd_t { width:76px; }
+ #Cd_dt,#Cd_n { width:48px; }
+ #Cd_modes { display:flex; margin-right:auto; }
+ #Cd_modes button:not(:first-child):not(:last-child) { border-radius:0; }
+ #page5 .local-actions label { margin:0; }
+ #Cd_grid td,#Cd_grid th { font-size:13px; height:clamp(25px,calc((100cqh - 190px) / 11),33px); }
+ #Cd_grid tbody th { background:#deefec66; }
+ #page5 #Cd_tab { flex:1; min-height:0; border:0; white-space:pre; padding:10px; }
+ #page5 #Cd_note { border:0; border-top:1px solid #c3dad7; }
  /* 地方日食 */
  .local-sheet { display:flex; flex-direction:column; gap:7px; height:calc(100cqh - 17px); min-height:370px; }
  .local-sheet .year-tools { position:static; }
@@ -887,7 +899,7 @@
  .local-run:hover { filter:brightness(1.15); }
  .local-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px; }
  .local-actions label { margin-right:auto; }
- .local-actions button[aria-expanded=true],.local-actions button[aria-pressed=true] { background:#cce6e4; box-shadow:inset 0 1px 3px #55797766; }
+ .local-actions button[aria-expanded=true],.local-actions > button[aria-pressed=true] { background:#cce6e4; box-shadow:inset 0 1px 3px #55797766; }
  .local-sheet .year-sheet { margin:0; min-height:0; flex:1; display:flex; flex-direction:column; }
  .local-sheet .year-heading { flex-wrap:wrap; gap:4px; }
  .local-scroll { flex:1; overflow:auto; scrollbar-width:thin; scrollbar-color:#8cbab7 #e8f3f2; }
@@ -1225,23 +1237,41 @@
 
 <!--行星星历表-->
 <tr id=page5 style="display:none"><td class=dBot2 colspan=2>
- <div class="ctrl-bar">
- <select id=Cd_xt>
+ <div class="local-sheet">
+  <form class="year-tools" id=Cd_form onsubmit="pCalc();return false">
+   <fieldset><label>天体 <select id=Cd_xt onchange="this.form.requestSubmit()">
   <option value=1 selected>水星</option><option value=2>金星</option>
   <option value=3>火星</option><option value=4>木星</option>
-  <option value=5>土星</option><option value=6>天王</option>
-  <option value=7>海王</option><option value=8>冥王</option>
+  <option value=5>土星</option><option value=6>天王星</option>
+  <option value=7>海王星</option><option value=8>冥王星</option>
   <option value=9>太阳</option><option value=10>月亮</option>
- </select>
- <input id=Cd_y type=text size=4 value=2008>年<input id=Cd_m type=text size=2 value=1 maxleng=2>月<input id=Cd_d type=text size=2 value=1>日 <input id=Cd_t type=text size=8 value="00:00:00">
- 时间<select id=Cd_ut></select> <a href="javascript:showHelp(4)">帮助</a><br>
- 经度<input id=Cd_J type=text size=10 value=0>
- 纬度<input id=Cd_W type=text size=8 value=0>
- 间隔<input id=Cd_dt type=text size=4 value=1>(天)
- 个数<input id=Cd_n type=text size=4 value=10>
- <input type=button value="确定" onclick="pCalc()">
+   </select></label></fieldset>
+   <fieldset>起始
+    <input id=Cd_y type=text aria-label="年" required>年<input id=Cd_m type=text aria-label="月" maxlength=2 required>月<input id=Cd_d type=text aria-label="日" maxlength=2 required>日
+    <input id=Cd_t type=text aria-label="时刻" required>
+    <select id=Cd_ut aria-label="起始时标"></select>
+   </fieldset>
+   <fieldset>
+    <label>间隔 <input id=Cd_dt type=text value=1 required> 天</label>
+    <label>条数 <input id=Cd_n type=text value=10 required></label>
+    <button class=local-run type=submit>计算</button>
+   </fieldset>
+  </form>
+  <div class=local-actions>
+   <div class=year-mode id=Cd_modes role=group aria-label="星历项目">
+    <button onclick="planetView(0)">地心视位置</button><button onclick="planetView(1)">站心与地平</button><button onclick="planetView(2)">日心位置</button><button onclick="planetView(3)">距离与时间</button><button onclick="planetView(4)">纯文本</button>
+   </div>
+   <label>经度 <input id=Cd_J form=Cd_form type=text required></label>
+   <label>纬度 <input id=Cd_W form=Cd_form type=text required></label>
+   <button onclick="showHelp(4)">帮助</button>
+  </div>
+  <section class=year-sheet>
+   <div class=year-heading role=status><strong id=Cd_title>星历</strong><span id=Cd_stats></span></div>
+   <div class=local-scroll id=Cd_grid><table><thead id=Cd_head></thead><tbody id=Cd_rows></tbody></table></div>
+   <textarea id=Cd_tab aria-label="星历纯文本" readonly wrap=off hidden></textarea>
+   <div class=local-note id=Cd_note></div>
+  </section>
  </div>
- <textarea cols=64 rows=20 id=Cd_tab placeholder="选择天体，设置起始时间、间隔和个数后点击「确定」。"></textarea>
 </td></tr>
 
 <!--天象表-->
@@ -1365,12 +1395,12 @@
  <dialog id=sgDialog onclose="sgRestore()" aria-labelledby=sgCaption>
   <header class=year-heading><strong id=sgCaption></strong><button onclick="sgDialog.close()">关闭</button></header>
   <form id=sgSettings class="year-tools" onsubmit="sgApply();return false">
-   <fieldset>中心经度 <input type=text required id=Cp10_J0 value=0 size=5>°　纬度 <input type=text required id=Cp10_W0 value=0 size=5>°　球半径 <input required type=number min=1 max=4096 id=Cp10_eR style="width:66px" value=250 size=5> px</fieldset>
+   <fieldset>中心经度 <input type=text required id=Cp10_J0 value=0 size=5>°　纬度 <input type=text required id=Cp10_W0 value=0 size=5>°　最小绘图半径 <input required type=number min=1 max=4096 id=Cp10_eR style="width:66px" value=250 size=5> px</fieldset>
    <fieldset>局部显示（0.1 球半径） x0<input type=text id=Cp10_x0 size=3 value=0> y0<input type=text id=Cp10_y0 size=3 value=0> dx<input required type=number step=any min=0.001 id=Cp10_dx style="width:58px" size=3 value=10> dy<input required type=number step=any min=0.001 id=Cp10_dy style="width:58px" size=3 value=10></fieldset>
    <fieldset><button type=reset>默认值</button><button class=local-run>应用</button></fieldset>
   </form>
   <div id=sgGuide class=local-note>
-   <b>界线图</b>　红线为食带与中心线，橙线为半影界，紫线为日出日落初亏、复圆线，绿虚线为日出日落食甚线。十字标记全球食甚地点。可逐次叠加月影，点击“重绘”清除。点击图形可放大查看。<br>
+   <b>界线图</b>　红线为食带与中心线，橙线为半影界，紫线为日出日落初亏、复圆线，绿虚线为日出日落食甚线。米字标记全球食甚地点。可逐次叠加月影，点击“重绘”清除。点击图形可放大查看。<br>
    <b>基面图</b>　小圆点为北极，北极向阳高亮，背阳变黑，只显示最后一条线的北极。站在日心观测，斜线为白道，水平线为赤道(用户可选黄道)，竖直线过地心自转轴(或黄轴)，大圆是贝塞尔基面上的地球圆面。方位角给出太阳的地平坐标。全的食分为月日视径比，食带宽的单位是千米。<br>
    类型：T全食，T0无中心全食，T1有中心全食但本影没有完全进入，A环食，A0无中心环食，A1有中心环食但伪本影没有全部进入地球，P偏食，H环全环，H2全全环，H3环全全。因为只采用二点线性插值，所以P类型(γ值较大时)的精度稍差一些。
    <br><b>多次对比</b>　从选定的朔起按步长取样，跳过无日食的朔。步长可为负值。列表和特征表使用地球时 TT，界线放大图使用世界时 UT1。
@@ -1378,6 +1408,7 @@
   <div id=sgAtlas>
    <canvas id=sgLarge aria-label="日食放大图"></canvas>
    <div id=sgLayers onchange="sgDrawAtlas()">
+    <span style="color:#aa2234">✳︎ 全球食甚地点</span>
     <label style="color:#006ca8"><input type=checkbox id=sgMag checked>等食分线</label>
     <label style="color:#137044"><input type=checkbox id=sgHour checked>食甚等时线（UT1）</label>
     <label style="color:#aa2234"><input type=checkbox id=sgShadows checked>每 10 分钟本影或伪本影</label>
@@ -1493,6 +1524,38 @@
 <script language=javascript>
 
 initCalendar(false);
+
+var planetRows=[],planetMode=0,planetUnit;
+function planetResults(rows,xt){
+ planetRows=rows;
+ planetUnit=xt==10?'千米（km）':'天文单位（AU）';
+ Cd_modes.children[2].hidden=xt>=9;
+ Cd_title.textContent=Cd_xt.options[Cd_xt.selectedIndex].text+'星历';
+ Cd_stats.textContent='经度 '+(+Cd_J.value)+'°　纬度 '+(+Cd_W.value)+'°　·　间隔 '+(+Cd_dt.value)+' 天　·　共 '+rows.length+' 条';
+ planetView(planetMode==2 && xt>=9?0:planetMode);
+}
+function planetView(mode){
+ planetMode=mode;
+ Array.from(Cd_modes.children).forEach(function(b,i){b.setAttribute('aria-pressed',i==mode);});
+ Cd_grid.hidden=mode==4;
+ Cd_tab.hidden=mode!=4;
+ Cd_note.textContent=[
+  '视黄经、视黄纬取当日黄道坐标，视赤经、视赤纬取当日赤道坐标。',
+  '方位角从正北向东量起。高度角为正时计入大气折射，经度东正、纬度北正。',
+  '日心黄道坐标以当日平春分点为起点，向径为行星到太阳的距离。',
+  'JED 为地球时儒略日。平恒星时、真恒星时均以格林尼治为准。',
+  '纯文本沿用原版地球时（TT）输出。'
+ ][mode]+(mode==1?'':'　距离单位为'+planetUnit+'。');
+ if(mode==4) return;
+ var cols=['视赤经 视赤纬 视黄经 视黄纬 地心距','站赤经 站赤纬 方位角 高度角','黄经一 黄纬一 向径一','JED 平恒星时 真恒星时 光行距 视距离'][mode].split(' ');
+ var zone=planetRows[0].time.label,mixed=planetRows.some(function(r){return r.time.label!=zone;});
+ var head=cols.map(function(k){return k.replace('一','');});
+ Cd_head.innerHTML='<tr><th>时刻'+(mixed?'':'（'+zone+'）')+'</th><th>'+head.join('</th><th>')+'</th></tr>';
+ Cd_rows.innerHTML=planetRows.map(function(r){
+  return '<tr><th scope=row>'+r.time.stamp+(mixed?' '+r.time.label:'')+'</th><td>'+cols.map(function(k){return r[k];}).join('</td><td>')+'</td></tr>';
+ }).join('');
+ Cd_grid.scrollTop=0;
+}
 
 var localLines=[];
 function localText(text){
@@ -1654,7 +1717,7 @@ function sgSummary(r,jd){
  sgPlane.hidden=map;
  sgMap.setAttribute('aria-pressed',map);
  sgAxis.setAttribute('aria-pressed',!map);
- sgLegend.innerHTML=map?(r.lx=='P'?'':'<i style="color:#d93636"></i> 食带　')+'<i style="color:#c98236"></i> 半影界　<i style="color:#b34287"></i> 初亏复圆　<i style="color:#1f9d68"></i> 0.5 食分线': '贝塞尔基面图 · 斜线为白道，圆点为北极';
+ sgLegend.innerHTML=map?(r.lx=='P'?'':'<i style="color:#d93636"></i> 食带　')+'<i style="color:#c98236"></i> 半影界　<i style="color:#b34287"></i> 初亏复圆　<i style="color:#1f9d68"></i> 0.5 食分线　<span style="color:#8d1631">✳︎ 全球食甚地点</span>': '贝塞尔基面图 · 斜线为白道，圆点为北极';
  sgName.textContent=sgType(r.lx)+(r.lx=='N'?'':' · '+r.lx);
  Cp10_jdstr.textContent='朔 '+JD.JD2str(jd+J2000)+' TT';
  sgTitle.textContent='日食特征';
@@ -1723,6 +1786,18 @@ function sgZoom(){
  sgShadows.parentNode.hidden=!f.L0.length;
  sgDrawAtlas();
 }
+// 布局变化或跨屏时按原投影重画，保留已叠加的月影。
+function sgResizeMap(){
+ if(!tu3.view || !Can3.clientWidth) return;
+ var size=tu3.plotSize(tu3.view[3]);
+ if(size.pixels==Can3.width && size.side==tu3.plotSide) return;
+ var shadows=tu3.shadows;
+ tu3.draw.apply(tu3,tu3.view);
+ shadows.forEach(function(shadow){tu3.draw2(shadow);});
+}
+if(window.ResizeObserver) new ResizeObserver(sgResizeMap).observe(Can3);
+else window.addEventListener('resize',sgResizeMap);
+
 function sgDrawAtlas(){
  var view=tu3.view.slice(),plot=Object.create(tu3);
  plot.can=sgLarge;
@@ -1771,6 +1846,7 @@ function showPage(pg){
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
+  if(pg==5 && !Cd_rows.firstChild) pCalc();
   if(pg==4 && !Cc_rows.firstChild) dfRS(4); //首次打开定位当天或之后首场全球日食
   if(pg==10 && !sgCount.textContent) tuGL_search(0);
   if(pg==3) tu_calc(2); //图表
