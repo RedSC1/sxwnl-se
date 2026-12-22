@@ -655,6 +655,7 @@
  .ec-views section div { padding:6px; font-size:12px; text-align:center; line-height:1.5; }
  #ecMap { cursor:zoom-in; }
  #ec #ecFollow { font-size:12px; margin-left:4px; }
+ #ec [hidden] { display:none; }
  #ecZoom { width:min(820px,96vw); max-width:96vw; max-height:94vh; padding:6px; box-sizing:border-box; color:#17494b; border:1px solid #4d8484; border-radius:7px; background:linear-gradient(#fafdfe,#d3ebe7); box-shadow:0 12px 44px #001d2570,inset 0 0 0 1px white; }
  #ecZoom::backdrop { background:#05242b88; }
  #ecZoom header, #ecZoom footer { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center; padding:5px; }
@@ -670,10 +671,28 @@
  #ec button:disabled { opacity:.55; cursor:default; }
  #ecRange { font-size:12px; color:#4a6263; }
  #ecSlider { width:100%; margin:3px 0 7px; accent-color:#07585c; cursor:pointer; }
+ #ecModes { display:inline-flex; margin-left:7px; }
+ #ecModes button { height:23px; font-size:12px; padding:0 6px; border-radius:3px 0 0 3px; }
+ #ecModes button+button { border-radius:0 3px 3px 0; margin-left:-1px; }
+ #ecModes button[aria-pressed=true] {
+  color:white; border-color:#05494c; text-shadow:0 1px #033;
+  background:linear-gradient(#178287,#07585c 49%,#044548 50%,#096368);
+ }
+ #ecScopeHint { color:#456565; font-size:12px; margin:0 0 5px; }
+ #ecScopeHint:empty { display:none; }
+ #ecMarks button.rise-set { color:#864916; border-color:#ccab70; background:linear-gradient(#fffdf6,#f6e6c7); }
+ #ecMarks button:disabled { color:#617474; background:#edf1f1; border-color:#bdcdcc; opacity:.8; }
+ #ecMarks button.current { box-shadow:inset 0 0 0 1px #087b80; }
  #ecMarks { display:flex; flex-wrap:wrap; gap:5px; }
- #ecMarks button { flex:1; height:auto; min-width:98px; padding:4px; }
+ #ecMarks button { flex:1; height:auto; min-width:76px; padding:3px 1px; }
  #ecMarks .peak { border-color:#b98530; background:linear-gradient(#fff6d9,#ffe5a2 49%,#f7cb6a 50%,#ffe09b); text-shadow:0 1px #fff5ce; }
- #ecMarks b { display:block; font:13px monospace; }
+ #ecMarks b { display:block; font:12px monospace; }
+ @container (max-width:900px) { #ecMarks .ec-date { display:block; } }
+ @container (max-height:590px) {
+  #ec .ec-views canvas { height:clamp(138px,calc(100cqh - 400px),190px); }
+  #ec .ec-views section div { padding:3px; min-height:41px; }
+  #ecSlider { margin-block:1px 3px; }
+ }
  #ecData { margin-top:6px; }
  .ec-data > div { min-width:0; overflow:auto; padding:6px; }
  #Cal_zb table { width:100%; background:#9db9b7!important; border-spacing:1px; }
@@ -840,6 +859,51 @@
   .app-shell { min-height:500px; }
  }
  @media print { .app-shell,.app-body,.app-work { display:block; height:auto; overflow:visible; } }
+ /* 地方日食 */
+ .local-sheet { display:flex; flex-direction:column; gap:7px; height:calc(100cqh - 17px); min-height:370px; }
+ .local-sheet .year-tools { position:static; }
+ .local-sheet fieldset { display:flex; align-items:center; gap:4px; }
+ .local-sheet button { white-space:nowrap; }
+ #Cc_y { width:58px; }
+ #Cc_m,#Cc_d { width:34px; }
+ .local-sheet .local-run {
+  color:white; font-weight:bold; border-color:#07585c;
+  background:linear-gradient(#1b8889,#0c696b 49%,#05565a 50%,#09686b);
+ }
+ .local-run:hover { filter:brightness(1.15); }
+ .local-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px; }
+ .local-actions label { margin-right:auto; }
+ .local-actions button[aria-expanded=true],.local-actions button[aria-pressed=true] { background:#cce6e4; box-shadow:inset 0 1px 3px #55797766; }
+ .local-sheet .year-sheet { margin:0; min-height:0; flex:1; display:flex; flex-direction:column; }
+ .local-sheet .year-heading { flex-wrap:wrap; gap:4px; }
+ .local-scroll { flex:1; overflow:auto; scrollbar-width:thin; scrollbar-color:#8cbab7 #e8f3f2; }
+ .local-scroll table { width:100%; border-spacing:0; font-size:12px; text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
+ .local-scroll th,.local-scroll td { height:28px; padding:2px 4px; border-right:1px solid #e1eceb; border-bottom:1px solid #d3e5e3; }
+ .local-scroll thead th { position:sticky; top:0; z-index:1; background:linear-gradient(#f5fcfb,#d4eae7); color:#044e50; height:30px; border-color:#bad4d1; }
+ .local-scroll tbody th { color:#07585c; }
+ .local-scroll tbody tr:nth-child(even) { background:#f4f9f9; }
+ .local-scroll tbody tr:hover { background:#fff1cb; }
+ .local-scroll .local-max { color:#07585c; font-weight:700; background:#bfe4de40; }
+ .local-scroll .local-type { color:#975009; font-weight:600; }
+ .local-scroll .local-muted { color:#67807e; }
+ .local-scroll caption { caption-side:top; padding:6px; color:#83420b; background:#fff6db; }
+ .local-scroll caption:empty,#Cc_error:empty { display:none; }
+ .local-sheet textarea { margin:0; resize:none; line-height:1.55; font-size:12px; }
+ .local-sheet [hidden] { display:none; }
+ #Cc_tb { flex:1; min-height:0; border:0; white-space:pre; }
+ #Cc_edit { font-size:12px; color:#446564; }
+ #Cc_db { height:116px; resize:vertical; margin-top:3px; }
+ #Cc_error { color:#a42712; }
+ .local-note { font-size:12px; line-height:1.55; color:#445f5d; padding:5px 9px; background:#f3f9f8; border:1px solid #c3dad7; }
+ .local-note b { color:#07585c; }
+ @container (max-width:880px) {
+  .local-sheet button { padding-inline:5px; }
+  .local-scroll th,.local-scroll td { padding-inline:2px; }
+ }
+ @media print {
+  .local-sheet { height:auto; }
+  .local-scroll { overflow:visible; }
+ }
 </style>
 <!--js1S-->
 <script language=javascript src=tools.js></script><!--工具函数-->
@@ -979,7 +1043,7 @@
 <tr id=page3 style="display:none"><td colspan=2>
  <div id="ec" onkeydown="if(event.key=='Enter' && event.target.type=='text')tu_calc(2)">
   <div class="ec-tools">
-   <div><strong>本地日食</strong><button onclick="tu1.seek(0,-1)">上一次</button><button onclick="tu1.seek(0,1)">下一次</button></div>
+   <div><strong>当地日食</strong><button onclick="tu1.seek(0,-1)">上一次</button><button onclick="tu1.seek(0,1)">下一次</button></div>
    <div><strong>全球日食</strong><button onclick="tu1.seek(0,-1,true)">上一次</button><button onclick="tu1.seek(0,1,true)">下一次</button></div>
    <div><strong>全球月食</strong><button onclick="tu1.seek(1,-1)">上一次</button><button onclick="tu1.seek(1,1)">下一次</button></div>
    <div><button onclick="tu_calc(0)">此刻</button><button onclick="showHelp(2)">帮助</button></div>
@@ -1003,15 +1067,19 @@
   <div id="ecError" role="alert"></div>
   <div class="ec-title"><strong id="ecTitle"></strong><span id="ecStamp"></span></div>
   <div class="ec-views">
-   <section id="ecFocus"><h4 id="ecLabel">食象</h4><canvas id="Can1" width="600" height="440" aria-label="日月食放大图"></canvas><div id="ecNote"></div></section>
+   <section id="ecFocus"><h4><span id="ecLabel">食象</span>
+    <span id="ecModes" role="group" aria-label="推演范围" hidden><button id="ecLocal" onclick="tu1.setScope(false)">当地过程</button><button id="ecWorld" onclick="tu1.setScope(true)">全球过程</button></span>
+   </h4><canvas id="Can1" width="600" height="440" aria-label="日月食放大图"></canvas><div id="ecNote"></div></section>
    <section><h4 id="ecSkyTitle">当地天空</h4><canvas id="ecSky" width="520" height="440" aria-label="日月方位与高度"></canvas><div id="ecAlt"></div></section>
-   <section><h4><span id="ecMapTitle">世界地图</span> <button id="ecProjection" onclick="tu1.toggleMap()">切换球形</button><label id="ecFollow" hidden><input type="checkbox" id="ecLock" onchange="tu1.follow(this.checked)">跟随</label></h4><canvas id="ecMap" tabindex="0" role="button" title="点击放大地图" onclick="tu1.zoom()" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();tu1.zoom()}" width="760" height="440" aria-label="观测地与日食路径"></canvas><div id="ecLegend"></div></section>
+   <section><h4><span id="ecMapTitle">世界地图</span> <button id="ecProjection" onclick="tu1.toggleMap()">切换球形</button><label id="ecFollow" hidden><input type="checkbox" id="ecLock" onchange="tu1.follow(this.checked)">跟随</label></h4><canvas id="ecMap" tabindex="0" role="button" title="点击放大地图" onclick="tu1.zoom()" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();tu1.zoom()}" width="760" height="440" aria-label="观测地与日月食地图"></canvas><div id="ecLegend"></div></section>
   </div>
   <dialog id="ecZoom" aria-labelledby="ecZoomTitle" onclose="tu1.refreshMap()">
    <header><strong id="ecZoomTitle"></strong><span id="ecZoomStamp"></span><button onclick="ecZoom.close()">关闭</button></header>
    <div id="ecZoomView"><canvas id="ecLarge" aria-label="放大的食象地图"></canvas><div id="ecZoomInfo"></div></div>
    <footer>
-    <label id="ecZoomFollow"><input type="checkbox" id="ecZoomLock" onchange="tu1.follow(this.checked)">跟随食中心</label>
+    <button type="button" id="ecZoomProjection" onclick="tu1.toggleMap()">切换平面</button>
+    <label id="ecLunarOpt" hidden><input type="checkbox" id="ecLunarLines" checked onchange="tu1.refreshMap()">各阶段月出月落线</label>
+    <label id="ecZoomFollow"><input type="checkbox" id="ecZoomLock" onchange="tu1.follow(this.checked)"><span id="ecFollowLabel">跟随食中心</span></label>
     <label id="ecMagOpt" style="color:#005899"><input type="checkbox" id="ecMag" checked onchange="tu1.refreshMap()">等食分线</label>
     <label id="ecHourOpt" style="color:#14602e"><input type="checkbox" id="ecHour" checked onchange="tu1.refreshMap()">食甚等时线（UT）</label>
    </footer>
@@ -1019,12 +1087,12 @@
   </dialog>
   <div id="ecTime">
    <div class="ec-input">
-    <div><button id="ecPlay" onclick="tu1.play()">播放</button><button id="ecMax" onclick="tu1.peak()">跳到食甚</button><button id="ecSwitch" onclick="tu1.switchSolar()">全球过程</button></div>
+    <div><button id="ecPlay" onclick="tu1.play()">播放</button><button id="ecMax" onclick="tu1.peak()">跳到食甚</button></div>
     <div><button onclick="tu_calc(1)">后退</button><label>步长 <input type=text id=Cb_step size=4 value=300> 秒</label><button onclick="tu_calc(3)">前进</button></div>
     <span id="ecRange"></span>
    </div>
    <input id="ecSlider" type="range" min="0" max="10000" step="1" aria-label="推演时刻" oninput="tu1.scrub(this.value)">
-   <div id="ecMarks"></div>
+   <div id="ecScopeHint" role="status"></div><div id="ecMarks"></div>
   </div>
   <details id="ecData"><summary>日月坐标、食分与界线表</summary>
    <div id=Cb_zb></div>
@@ -1037,12 +1105,31 @@
 
 <!--地方日食表-->
 <tr id=page4 style="display:none"><td class=dBot2 colspan=2>
- <div class="ctrl-bar">
-  公元<input id=Cc_y type=text size=4 value=2008>年<input id=Cc_m type=text size=2 value=8 maxleng=2>月<input id=Cc_d type=text size=2 value=1>日
-  <input type=button value="&lt;-" onclick="dfRS(1)"><input type=button value="朔" onclick="dfRS(0)"><input type=button value="+&gt;" onclick="dfRS(2)">
-  <label><input id=Cc_nasa type=checkbox>NASA</label> 时间<select id=Cc_ut><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select>
- </div>
- <textarea cols=107 rows=12 id=Cc_db>*地名,纬度,经度,海拔(米)
+ <div class="local-sheet">
+  <form class="year-tools" onsubmit="dfRS(0);return false">
+   <fieldset aria-label="日食日期">
+    <input id=Cc_y type=text aria-label="年" value=2008>年<input id=Cc_m type=text aria-label="月" maxlength=2 value=8>月<input id=Cc_d type=text aria-label="日" maxlength=2 value=1>日
+    <button class="local-run" type=submit>计算</button>
+   </fieldset>
+   <fieldset aria-label="查找至少一地可见的日食">
+    <button type=button onclick="dfRS(-1)">上次可见日食</button>
+    <button type=button onclick="dfRS(3)">下次可见日食</button>
+   </fieldset>
+   <fieldset aria-label="计算选项">
+    <label><input id=Cc_nasa type=checkbox onchange="dfRS(0)">NASA 视径</label>
+    <select id=Cc_ut aria-label="时间基准" onchange="dfRS(0)"><option value=0 selected>所选时区</option><option value=1>UTC</option><option value=2>TD</option></select>
+   </fieldset>
+  </form>
+  <div class="local-actions">
+   <button type=button onclick="dfRS(1)">上一朔</button>
+   <button type=button onclick="dfRS(2)">下一朔</button>
+   <label><input type=checkbox id=Cc_filter onchange="filterLocalRows()">只看可见地点</label>
+   <button type=button aria-expanded="false" aria-controls="Cc_edit" onclick="Cc_edit.hidden=!Cc_edit.hidden;this.setAttribute('aria-expanded',!Cc_edit.hidden)">编辑观测地</button>
+   <button type=button aria-pressed="false" id=Cc_mode onclick="localText(!Cc_grid.hidden)">纯文本</button>
+  </div>
+  <div id=Cc_edit hidden>
+   每行一地，也可用 # 分隔。依次填写地名、纬度（北正）、经度（东正）、海拔（米），修改后点「计算」。
+   <textarea id=Cc_db aria-label="观测地列表" spellcheck=false>*地名,纬度,经度,海拔(米)
 北京, 39.93, 116.37,  31  # 天津, 39.14, 117.19,   3  # 太原, 37.87, 112.56, 778
 沈阳, 41.78, 123.41,  41  # 长春, 43.89, 125.31, 237  # 上海, 31.23, 121.46,   5
 南京, 32.05, 118.76,   9  # 杭州, 30.29, 120.17,  42  # 拉萨, 29.66,  91.13,3658
@@ -1054,11 +1141,23 @@
 台北, 25.03, 121.50,   9  # 哈市, 45.80, 126.53, 150
 
 </textarea>
- <textarea cols=107 rows=13 id=Cc_tb placeholder="选择日期，点击「朔」查看各观测地的日食情况。"></textarea>
- <div class="note-box">
-  P1 指两圆相初亏切点的方位，从日面北点起算(赤道坐标系中,日面顶点)，向东测量。日面在我们的视觉平面上，按上北下南左东右西确定方向。<br>
-  P2 指复圆方位角。V1,V2 也是切点方位，起算点从地平坐标中的日面顶点开始。<br>
-  食分中的 <b>*</b> 号表示日没食分，食甚发生在日没后；<b>#</b> 号表示日出食分，食甚发生在日出前。
+  </div>
+  <div id=Cc_error role=alert></div>
+  <section class="year-sheet">
+   <div class="year-heading" role=status><strong id=Cc_title>地方日食</strong><span id=Cc_stats></span></div>
+   <div id=Cc_grid class="local-scroll" tabindex=0 aria-label="各地日食情况">
+    <table aria-label="地方日食表">
+     <caption id=Cc_hint></caption>
+     <thead><tr><th>观测地</th><th>食象</th><th>食分</th><th>初亏</th><th>食甚</th><th>复圆</th><th>食既</th><th>生光</th><th>日出</th><th>日落</th><th>P1 / V1</th><th>P2 / V2</th></tr></thead>
+     <tbody id=Cc_rows></tbody>
+    </table>
+   </div>
+   <textarea id=Cc_tb readonly hidden aria-label="地方日食纯文本" wrap=off></textarea>
+  </section>
+  <div class="local-note">
+   <b>食分</b>　# 表示日出时的食分，* 表示日落时的食分。横线表示该项不适用或当地不可见。各地时刻使用同一时间基准。<br>
+   <b>切点方位角</b>　1 为初亏，2 为复圆。P 从日面北点向东量，V 从日面天顶方向起算，单位为度。
+  </div>
  </div>
 </td></tr>
 
@@ -1828,45 +1927,107 @@ function tu3_yingzi(xm){ //显示影子
  tu3.draw2(r);
 }
 
-function dfRS(ly){ //地方日食表生成
- var jd = JD.JD( year2Ayear(Cc_y.value), Cc_m.value-0, (Cc_d.value-0) ) - J2000;  //取屏幕时间
- var tb = Cc_ut.value-0; //时间基准
- if(ly==1) jd -=29.53;
- if(ly==2) jd +=29.53;
- jd = XL.MS_aLon_t2( Math.floor((jd+8)/29.5306)*pi2 )*36525;
-
- //置时间
- var ts=JD.JD2str(TD2scr(jd,tb)+J2000);
- Cc_y.value = ts.substr(0,5)-0;
- Cc_m.value = ts.substr(6,2);
- Cc_d.value = ts.substr(9,2);
-
- rsPL.nasa_r=0; if(Cc_nasa.checked) rsPL.nasa_r=1; //视径选择
- var i,j,t,c, ou='时间基准:'+tbStr(jd,tb)+'\r\n'
-  + '地名     食分       初亏      食甚      复圆      食既      生光      日出      日落     P1,V1    P2,V2\r\n';
- var s = Cc_db.value;
- s = s.replace(/\n/g,'#').replace(/[ \r]/g,'');
- s = s.split('#');
- for(i=0;i<s.length;i++){
-  c=s[i];         if(c.length==0||c.substr(0,1)=='*') continue;
-  c=c.split(','); if(c.length<=3) continue;
-  c[2]/=radd, c[1]/=radd; //经纬度
-  rsPL.secMax(jd,c[2],c[1],c[3]/1000); //日食计算
-  ou += c[0]+'['+rsPL.LX+']';
-  ou += ' '+rsPL.sf.toFixed(5); //食分
-  ou += rsPL.sflx;
-  for(j=0;j<5;j++){ //初亏,食甚,复圆,食既,生光
-   t  = rsPL.sT[j]; if(!t) {ou+='  --:--:--'; continue;}
-   t = TD2scr(t,tb) + J2000; //按所选时间基准换算
-   ou+='  '+JD.JD2str(t).substr(12,8);
-  }
-  ou += '  '+JD.timeStr(UT2scr(rsPL.sun_s,tb)+J2000);
-  ou += '  '+JD.timeStr(UT2scr(rsPL.sun_j,tb)+J2000);
-  ou += '  '+(rsPL.P1*radd).toFixed(0)+','+(rsPL.V1*radd).toFixed(0);
-  ou += '  '+(rsPL.P2*radd).toFixed(0)+','+(rsPL.V2*radd).toFixed(0);
-  ou += '\r\n';
+var localLines=[];
+function localText(text){
+ Cc_grid.hidden=text;
+ Cc_tb.hidden=!text;
+ Cc_mode.setAttribute('aria-pressed',text);
+ Cc_mode.textContent=text?'返回表格':'纯文本';
+}
+function filterLocalRows(){
+ var lines=[localLines[0]];
+ Array.from(Cc_rows.rows).forEach(function(row){
+  row.hidden=Cc_filter.checked && row.dataset.visible=='0';
+  if(!row.hidden){ lines[row.dataset.order]=localLines[row.dataset.order]; }
+ });
+ Cc_tb.value=lines.join('');
+ Cc_hint.textContent=Cc_rows.querySelector('[data-visible="1"]')?'':'本朔没有可见地点，可查找上次或下次可见日食。';
+ Cc_grid.scrollTop=0;
+}
+function localVisible(){
+ return !!rsPL.LX && (rsPL.sT.some(Boolean) || !!rsPL.sflx.trim());
+}
+function dfRS(ly){
+ Cc_error.textContent='';
+ var y=year2Ayear(Cc_y.value),m=+Cc_m.value,d=+Cc_d.value,tb=+Cc_ut.value;
+ var date=JD.JD(y,m,d), check=JD.DD(date);
+ if(!/^(?:-|\*|[Bb])?\d+$/.test(Cc_y.value.trim()) || y< -4712 || y>9999 || check.Y!=y || check.M!=m || check.D!=d || !Number.isInteger(d) || !Number.isInteger(m)){
+  Cc_error.textContent='请输入有效的公历日期。'; return;
  }
- Cc_tb.value = ou;
+ var sites=[];
+ for(var line of Cc_db.value.split(/[#\n]/)){
+  line=line.trim();
+  if(!line || line[0]=='*') continue;
+  var c=line.split(/[,，]/).map(function(v){return v.trim();});
+  if(c.length!=4 || !c[0] || c.slice(1).some(function(v){return !v || !Number.isFinite(+v);}) || Math.abs(c[1])>90 || Math.abs(c[2])>180){
+   Cc_error.textContent='请检查观测地的格式和经纬度：'+line; return;
+  }
+  sites.push([c[0],c[2]/radd,c[1]/radd,c[3]/1000]);
+ }
+ if(!sites.length){ Cc_error.textContent='请先添加观测地。'; return; }
+ var base=date-J2000, k=Math.floor((base+8)/29.5306), jd;
+ rsPL.nasa_r=Cc_nasa.checked?1:0;
+ if(ly==1) k--;
+ if(ly==2) k++;
+ if(ly==-1 || ly==3 || ly==4){
+  var dir=ly==-1?-1:1, found=false;
+  for(var i=0;i<248;i++,k+=dir){
+   jd=XL.MS_aLon_t2(k*pi2)*36525;
+   var delta=Math.floor(TD2scr(jd,tb)+0.5)-Math.floor(base+0.5);
+   if(delta*dir<0 || (!delta && ly!=4) || ecFast(jd).lx=='NN') continue;
+   if(sites.some(function(site){
+    rsPL.secMax(jd,site[1],site[2],site[3]);
+    return localVisible();
+   })){ found=true; break; }
+  }
+  if(!found){ Cc_error.textContent='约 20 年内未找到所列地点可见的日食。'; return; }
+ }else jd=XL.MS_aLon_t2(k*pi2)*36525;
+ var ts=JD.JD2str(TD2scr(jd,tb)+J2000);
+ Cc_y.value=ts.substr(0,5)-0;
+ Cc_m.value=ts.substr(6,2);
+ Cc_d.value=ts.substr(9,2);
+ var zone=tbStr(jd,tb), count=0;
+ localLines=['时间基准:'+zone+'\r\n地名     食分       初亏      食甚      复圆      食既      生光      日出      日落     P1,V1    P2,V2\r\n'];
+ Cc_rows.textContent='';
+ sites.forEach(function(site){
+  rsPL.secMax(jd,site[1],site[2],site[3]);
+  var visible=localVisible(), row=Cc_rows.insertRow();
+  row.dataset.order=localLines.length;
+  row.dataset.visible=visible?'1':'0';
+  if(visible) count++;
+  var name=document.createElement('th');
+  name.scope='row'; name.textContent=site[0]; row.appendChild(name);
+  function cell(value,cls){
+   var td=row.insertCell(); td.textContent=value||'—';
+   td.className=value?(cls||''):'local-muted';
+  }
+  var mag=rsPL.sf.toFixed(5)+rsPL.sflx;
+  cell(visible?(rsPL.sT[3]||rsPL.sT[4]||rsPL.sT[1]?rsPL.LX:'偏')+'食':'不可见',visible?'local-type':'local-muted');
+  cell(visible?mag:'');
+  var line=site[0]+'['+rsPL.LX+'] '+mag;
+  for(var j=0;j<5;j++){
+   var t=rsPL.sT[j], time=t?JD.JD2str(TD2scr(t,tb)+J2000).substr(12,8):'';
+   line+='  '+(time||'--:--:--');
+   cell(time,j==1?'local-max':'');
+  }
+  [rsPL.sun_s,rsPL.sun_j].forEach(function(ut){
+   var clock=JD.timeStr(UT2scr(ut,tb)+J2000);
+   line+='  '+clock; cell(clock);
+  });
+  [1,2].forEach(function(n){
+   var p=(rsPL['P'+n]*radd).toFixed(0),v=(rsPL['V'+n]*radd).toFixed(0);
+   line+='  '+p+','+v;
+   cell(rsPL.sT[n==1?0:2]?p+' / '+v:'');
+  });
+  localLines.push(line+'\r\n');
+ });
+ // 表格优先显示可见地点，纯文本保留原始输入顺序。
+ Array.from(Cc_rows.rows).forEach(function(row){
+  if(row.dataset.visible=='0') Cc_rows.appendChild(row);
+ });
+ Cc_title.textContent='地方日食表　'+ts.slice(0,11).trim()+'　'+zone.trim();
+ Cc_stats.textContent=(ly==4?'从今天起首次可见　':'')+count+' / '+sites.length+' 地可见';
+ filterLocalRows();
 }
 
 //====================升降表===================
@@ -1975,6 +2136,7 @@ function showPage(pg){
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
+  if(pg==4 && !Cc_rows.firstChild) dfRS(4); //首次打开定位当天或之后首个可见日食
   if(pg==3) tu_calc(2); //图表
 }
 
