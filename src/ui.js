@@ -704,6 +704,51 @@ function ML_settime(){ set_date_screen(1); ML_calc(); }
 月历的年、月跳转控制函数
 **********************/
 
+// 选中日期由两端共用。桌面悬停只预览，离开或更换观测站时恢复所选日。
+var selectedDay=null;
+function showMessD(n,select){
+ if(n<0) n=selectedDay;
+ if(n==null || !lun.dn || n>=lun.dn) return;
+ var ob=lun.lun[n];
+ if(select){
+  selectedDay=n;
+  Cal2.querySelectorAll('.cal-cell').forEach(function(cell,i){
+   cell.setAttribute('aria-selected',i==n);
+   cell.tabIndex=i==n?0:-1;
+  });
+ }
+ renderCalendarDay(ob,select);
+ Cal5.innerHTML=RTS1(ob.d0,+Sel2.vJ,+Sel2.vW,curTZ);
+}
+
+function getLunar(){
+ var y=year2Ayear(Cal_y.value),m=+Cal_m.value;
+ if(!Cal_y.value.trim() || !Number.isInteger(y) || y==-10000){ Cal_y.focus();return; }
+ if(!Number.isInteger(m) || m<1 || m>12){ Cal_m.focus();Cal_m.select();return; }
+ var day=selectedDay==null?null:lun.lun[selectedDay].d;
+ lun.yueLiHTML(y,m,curJD);
+ eventZone.textContent="北京 "+dayZone(lun.lun[0].d0,8);
+ Cal2.innerHTML=lun.pg1;
+ var cells=Cal2.querySelectorAll('.cal-cell'),pick=0;
+ renderCalendarMonth(cells,y,m);
+ cells.forEach(function(cell,i){
+  var ob=lun.lun[i];
+  if(day==null?ob.d0==curJD:ob.d<=day) pick=i;
+  cell.onclick=function(){showMessD(i,true);};
+  cell.onkeydown=function(e){
+   var step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Enter:0,' ':0}[e.key];
+   if(typeof(step)!='number') return;
+   e.preventDefault();
+   var next=i+step;
+   if(next<0){ changeMonth(0);next+=lun.dn; }
+   else if(next>=lun.dn){ next-=lun.dn;changeMonth(1); }
+   showMessD(next,true);
+   Cal2.querySelector('[aria-selected=true]').focus();
+  };
+ });
+ showMessD(pick,true);
+}
+
 function changeYear(ud){ //跳到上(或下)一年
  var y = year2Ayear(Cal_y.value);
  if(y==-10000) return;
@@ -732,7 +777,7 @@ function changeMonth(ud){ //跳到上(或下)下月
  }
  if(ud==2){
   set_date_screen(2);
-  if(!calendarMobile) selectedDay=null;
+  selectedDay=null;
  }
  getLunar();
 }

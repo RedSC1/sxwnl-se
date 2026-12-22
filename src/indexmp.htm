@@ -305,11 +305,11 @@
   background: var(--today-bg);
   box-shadow: inset 0 0 0 1.5px var(--today-bd);
  }
- .cal-cell.cal-selected {
+ .cal-cell[aria-selected=true] {
   box-shadow: inset 0 0 0 2px var(--teal);
   background: #E8F4F2;
  }
- .cal-cell.cal-today.cal-selected {
+ .cal-cell.cal-today[aria-selected=true] {
   background: #FFD579;
   box-shadow: inset 0 0 0 2px var(--teal);
  }
@@ -415,30 +415,6 @@
  .side-tips { margin: 0; padding-left: 16px; color: var(--muted); }
  .side-tips li { margin-bottom: 3px; }
  .tip-em { color: var(--red); font-weight: 700; }
-
- /* Floating tooltip (for mouse users) */
- #Cal_pan { position: fixed; z-index: 999; width: 224px; display: none; pointer-events: none; }
- #Cal_pan_in {
-  background: var(--teal);
-  color: #FFFFFF;
-  border: 1px solid var(--teal-dark);
-  box-shadow: 2px 2px 0 rgba(4, 61, 64, 0.34);
-  padding: 8px 10px;
-  font-size: 12px;
-  line-height: 1.55;
-  text-align: left;
- }
- .pan-hd {
-  font-size: 13px;
-  font-weight: 700;
-  color: #FFD579;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-  padding-bottom: 3px;
-  margin-bottom: 4px;
- }
- .pan-meta { color: #D5EBE7; }
- .pan-ev { color: #FFD579; margin-top: 2px; }
- .pan-hol { color: #FFE4E4; margin-top: 2px; }
 
  /* Feature toolbars & mobile stacking */
  .ctrl-bar {
@@ -725,7 +701,7 @@
     <input type=button onclick='changeMonth(2)' value='今天'>
    </div>
    <div id=Cal2></div>
-   <div id=Cal_mp_info class="mp-detail" style="display:none"></div>
+   <div id=Cal_mp_info class="mp-detail" aria-live="polite"></div>
   </td></tr>
   <tr><td>
    <div class="side-panel">
@@ -1133,10 +1109,6 @@
 </table>
 </div>
 
-<div id=Cal_pan>
- <div id=Cal_pan_in>abc</div>
-</div>
-
 <script language=javascript>
 
 initCalendar(true);
@@ -1218,7 +1190,7 @@ function RTS1(jd,vJ,vW,tz){
 /**********************
 日历(某日)信息页面生成
 **********************/
-function renderDayDetail(ob){
+function renderCalendarDay(ob){
  var evStr = '', holStr = '';
  if(ob.yxmc) evStr += ob.yxmc+' '+ob.yxsj+' ';
  if(ob.jqmc) evStr += '定'+ob.jqmc+' '+ob.jqsj;
@@ -1232,89 +1204,11 @@ function renderDayDetail(ob){
         + '<div>JD '+(ob.d0+J2000)+' ('+ob.d0+')</div>'
         + (evStr ? '<div style="color:#07585C;font-weight:700">' + evStr + '</div>' : '')
         + (holStr ? '<div style="color:#C81E1E">' + holStr + '</div>' : '');
- return { hd: hd, bd: bd, evStr: evStr, holStr: holStr };
+ Cal_mp_info.innerHTML='<div class="mp-detail-hd">'+hd+'</div><div class="mp-detail-bd">'+bd+'</div>';
 }
 
-function showMessD(n, ev, isClick){ //显时本月第n日的摘要信息。调用前应先执月历页面生成，产生有效的lun对象
- var e = ev || window.event;
- if(e && e.ctrlKey) return;
- if(!lun.dn||n>=lun.dn) return;
- var vJ = Sel2.vJ-0, vW = Sel2.vW-0;
-
- if(n==-1){ //鼠标移出日期上方
-   Cal_pan.style.display = 'none';
-   if(!Cal_mp_info.getAttribute('data-locked')){ Cal5.innerHTML=Cal5.bak;riseZone.textContent='本机 '+dayZone(curJD,-curTZ); }
- }
- if(n==-2) Cal5.bak = Cal5.innerHTML = RTS1(curJD, vJ, vW, curTZ);
- if(n<0) return;
-
- var ob = lun.lun[n];
- Cal5.innerHTML = RTS1(ob.d0, vJ, vW, curTZ);
- var info = renderDayDetail(ob);
-
- if(isClick){
-  Cal_pan.style.display = 'none';
-  Cal_mp_info.style.display = '';
-  Cal_mp_info.setAttribute('data-locked', '1');
-  Cal_mp_info.innerHTML = '<div class="mp-detail-hd">' + info.hd + '</div><div class="mp-detail-bd">' + info.bd + '</div>';
-  var cells = Cal2.querySelectorAll('.cal-cell.cal-selected');
-  for(var k=0;k<cells.length;k++) cells[k].className = cells[k].className.replace(' cal-selected','');
-  var td = Cal2.querySelector('td[data-di="'+n+'"]');
-  if(td) td.className += ' cal-selected';
-  return;
- }
-
- if(e && (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches)){ //桌面指针悬浮提示
-  var s = '<div class="pan-hd">' + info.hd + '</div>'
-        + '<div class="pan-meta">' + ob.Lyear3+'年 ' + ob.XiZ + '</div>'
-        + '<div>' + ob.Lyear4+'年 '+ob.Lleap + ob.Lmc + '月' + (ob.Ldn>29?'大 ':'小 ') + ob.Ldc + '日</div>'
-        + '<div>' + ob.Lyear2+'年 '+ob.Lmonth2+'月 '+ob.Lday2+'日</div>'
-        + '<div class="pan-meta">回历 ['+ob.Hyear+'年'+ob.Hmonth+'月'+ob.Hday+'日]</div>'
-        + '<div class="pan-meta">JD '+(ob.d0+J2000)+' ('+ob.d0+')</div>'
-        + (info.evStr ? '<div class="pan-ev">' + info.evStr + '</div>' : '')
-        + (info.holStr ? '<div class="pan-hol">' + info.holStr + '</div>' : '');
-  Cal_pan.style.display = 'block';
-  Cal_pan_in.innerHTML = s;
-  var cx = (e.clientX !== undefined ? e.clientX : e.x || 0);
-  var cy = (e.clientY !== undefined ? e.clientY : e.y || 0);
-  var panW = Cal_pan.offsetWidth || 224;
-  var panH = Cal_pan.offsetHeight || 170;
-  var px = (ob.week > 3) ? (cx - panW - 12) : (cx + 14);
-  var py = (ob.weeki < 2) ? (cy + 12) : (cy - panH - 10);
-  if(px + panW > window.innerWidth - 8) px = window.innerWidth - panW - 8;
-  if(px < 8) px = 8;
-  if(py + panH > window.innerHeight - 8) py = window.innerHeight - panH - 8;
-  if(py < 8) py = 8;
-  Cal_pan.style.left = px + 'px';
-  Cal_pan.style.top  = py + 'px';
- }
-}
-
-/**********************
-月历页面生成
-**********************/
-function getLunar(){ //月历页面生成
-
-  var By  = year2Ayear(Cal_y.value);
-  var Bm  = Cal_m.value-0;
-  if(By == -10000) return;
-
-  if(!lun.dn || lun.y!=By || lun.m!=Bm){  //月历未计算
-   lun.yueLiHTML(By,Bm,curJD);
-   eventZone.textContent="北京 "+dayZone(lun.lun[0].d0,8);
-   Cal2.innerHTML = lun.pg1;
-   Cal4.innerHTML = lun.pg2;
-  }
-
-  Cal_mp_info.removeAttribute('data-locked');
-  showMessD(-2);
-  var defIdx = 0;
-  for(var i=0;i<lun.dn;i++){ if(lun.lun[i].d0 == curJD){ defIdx = i; break; } }
-  if(lun.dn){
-   var info = renderDayDetail(lun.lun[defIdx]);
-   Cal_mp_info.style.display = '';
-   Cal_mp_info.innerHTML = '<div class="mp-detail-hd">' + info.hd + '</div><div class="mp-detail-bd">' + info.bd + '</div>';
-  }
+function renderCalendarMonth(){
+ Cal4.innerHTML=lun.pg2;
 }
 
 getLunar(); //调用月历页面生成函数

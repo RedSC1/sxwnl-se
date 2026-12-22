@@ -929,10 +929,7 @@ function Lunar(){
     clsNum = ob.Fjia ? 'cal-num cal-num-hol' : 'cal-num';
     c2 = '<span class="'+clsNum+'">' + ob.d + '</span>'; //公历的日名称
 
-    cr += '<td class="'+clsTd+'" data-di="'+i+'"'
-       +' onmouseover="showMessD('+i+',event)"'
-       +' onmouseout="showMessD(-1,event)"'
-       +' onclick="showMessD('+i+',event,1)">'
+    cr += '<td class="'+clsTd+'" data-di="'+i+'">'
        +'<div class="cal-day-top">'+c2+'</div>'
        +'<div class="cal-day-sub">'+isM+c+'</div></td>';
     if(i==this.dn-1) { for(j=0;j<6-ob.week;j++) cr+='<td class="cal-empty"></td>'; } //末行后面的空单元格

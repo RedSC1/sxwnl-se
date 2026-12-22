@@ -2776,24 +2776,13 @@ function showUpcoming(day){
  render('nextTerm','下一节气','jqmc');
  render('nextPhase','下一月相','yxmc');
 }
-var selectedDay=null;
-function showMessD(n,ev,select){
- if(!lun.dn || n>=lun.dn) return;
- if(n<0) n=selectedDay;
- if(n==null) return;
+function renderCalendarDay(ob,select){
  if(select){
-  selectedDay=n;
-  showUpcoming(lun.lun[n]);
-  var cells=Cal2.querySelectorAll('.cal-cell');
-  for(var i=0;i<cells.length;i++){
-   cells[i].setAttribute('aria-selected',i==n);
-   cells[i].tabIndex=i==n?0:-1;
-  }
+  showUpcoming(ob);
   Cal4.querySelectorAll('button').forEach(function(button){
-   button.setAttribute('aria-pressed',+button.dataset.di==n);
+   button.setAttribute('aria-pressed',+button.dataset.di==selectedDay);
   });
  }
- var ob=lun.lun[n];
  dayHeading.innerHTML=Ayear2year(ob.y)+'年'+ob.m+'月'+ob.d+'日<small>星期'+JD.Weeks[ob.week]+'</small>';
  var notes=[ob.A,ob.B,ob.C].join(' ').trim();
  if(ob.Ljq && notes.indexOf(ob.Ljq)<0) notes=ob.Ljq+' '+notes;
@@ -2804,7 +2793,6 @@ function showMessD(n,ev,select){
   '<div class="day-line"><div><span>回历</span>'+ob.Hyear+'年'+ob.Hmonth+'月'+ob.Hday+'日</div><span>'+ob.XiZ+'</span></div>'+
   '<div class="day-line"><div><span>儒略日</span>'+(ob.d0+J2000)+'</div><span>J2000 '+(ob.d0>=0?'+':'−')+Math.abs(ob.d0)+' 天</span></div>'+
   '<div class="day-notes">'+notes+'</div>';
- Cal5.innerHTML=RTS1(ob.d0,+Sel2.vJ,+Sel2.vW,curTZ);
 }
 
 // 只缩写桌面月历的主标签。日期详情仍使用原始的 A、B、C 三组名称。
@@ -2825,53 +2813,29 @@ function calendarLabel(names){
  return calendarShortNames[name] || name.slice(0,4);
 }
 
-function getLunar(){
- var y=year2Ayear(Cal_y.value),m=+Cal_m.value;
- if(!Cal_y.value.trim() || !Number.isInteger(y) || y==-10000){ Cal_y.focus();return; }
- if(!Number.isInteger(m) || m<1 || m>12){ Cal_m.focus();Cal_m.select();return; }
- var day=selectedDay==null?null:lun.lun[selectedDay].d;
+function renderCalendarMonth(cells,y,m){
  var following=new Lunar();
  following.yueLiCalc(m==12?y+1:y,m==12?1:m+1);
- lun.yueLiHTML(y,m,curJD);
- eventZone.textContent="北京 "+dayZone(lun.lun[0].d0,8);
  upcomingDays=lun.lun.slice(0,lun.dn).concat(following.lun.slice(0,following.dn));
- Cal2.innerHTML=lun.pg1;
  Cal4.textContent='';
- var cells=Cal2.querySelectorAll('.cal-cell');
- var pick=0;
  function addEvent(i,name,time,term){
   var button=document.createElement('button');
   button.dataset.di=i;
   button.className=term?'term':'phase';
   button.innerHTML='<span>'+lun.lun[i].d+' 日</span><b>'+name+'</b><time>'+time+'</time>';
-  button.onclick=function(){ showMessD(i,null,true); };
+  button.onclick=function(){ showMessD(i,true); };
   Cal4.appendChild(button);
  }
  cells.forEach(function(cell,i){
   var ob=lun.lun[i];
-  if(day==null?ob.d0==curJD:ob.d<=day) pick=i;
   if(ob.yxmc && ob.jqmc && ob.jqsj<ob.yxsj) addEvent(i,ob.jqmc,ob.jqsj,true);
   if(ob.yxmc) addEvent(i,ob.yxmc=='望'?'望月':ob.yxmc=='朔'?'朔月':ob.yxmc,ob.yxsj,false);
   if(ob.jqmc && (!ob.yxmc || ob.jqsj>=ob.yxsj)) addEvent(i,ob.jqmc,ob.jqsj,true);
-  // 桌面版用固定详情栏，鼠标移出恢复已选日期。移动版仍用共享模板原来的行为。
-  cell.removeAttribute('onmouseover');
-  cell.removeAttribute('onmouseout');
   cell.onmouseenter=function(e){ if(!e.ctrlKey) showMessD(i); };
   cell.onmouseleave=function(){ showMessD(-1); };
-  cell.onkeydown=function(e){
-   var step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Enter:0,' ':0}[e.key];
-   if(typeof step!='number') return;
-   e.preventDefault();
-   var next=i+step;
-   if(next<0){ changeMonth(0);next+=lun.dn; }
-   else if(next>=lun.dn){ next-=lun.dn;changeMonth(1); }
-   showMessD(next,null,true);
-   Cal2.querySelector('[aria-selected=true]').focus();
-  };
   var label=cell.querySelector('.cal-hol-a,.cal-hol-b');
   if(label) label.textContent=calendarLabel(ob.A||ob.B);
  });
- showMessD(pick,null,true);
 }
 
 getLunar(); //调用月历页面生成函数
