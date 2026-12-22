@@ -1106,6 +1106,7 @@
     <label><input id=Cb_bei type=checkbox onchange="tu1.redraw()">南向上</label>
     <label><input id=Cb_sjzb type=checkbox onchange="tu1.redraw()">时角坐标</label>
     <label><input id=Cb_phSave type=checkbox checked onchange="tu1.redraw()">日食路径</label>
+    <label><input id=ecSubpoints type=checkbox onchange="tu1.refreshMap()">食时显示日月下点</label>
    </div>
   </details>
   <div id="ecError" role="alert"></div>
@@ -1158,9 +1159,9 @@
     <input id=Cc_y type=text aria-label="年" value=2008>年<input id=Cc_m type=text aria-label="月" maxlength=2 value=8>月<input id=Cc_d type=text aria-label="日" maxlength=2 value=1>日
     <button class="local-run" type=submit>计算</button>
    </fieldset>
-   <fieldset aria-label="查找至少一地可见的日食">
-    <button type=button onclick="dfRS(-1)">上次可见日食</button>
-    <button type=button onclick="dfRS(3)">下次可见日食</button>
+   <fieldset aria-label="按全球日食顺序翻页">
+    <button type=button onclick="dfRS(-1)">上次日食</button>
+    <button type=button onclick="dfRS(3)">下次日食</button>
    </fieldset>
    <fieldset aria-label="计算选项">
     <label><input id=Cc_nasa type=checkbox onchange="dfRS(0)">NASA 视径</label>
@@ -1988,7 +1989,8 @@ function filterLocalRows(){
   if(!row.hidden){ lines[row.dataset.order]=localLines[row.dataset.order]; }
  });
  Cc_tb.value=lines.join('');
- Cc_hint.textContent=Cc_rows.querySelector('[data-visible="1"]')?'':'本朔没有可见地点，可查找上次或下次可见日食。';
+ Cc_hint.textContent=Cc_rows.querySelector('[data-visible="1"]')?'':Cc_rows.dataset.eclipse=='1'
+  ?'本次日食在所列观测地均不可见。':'本朔全球无日食。';
  Cc_grid.scrollTop=0;
 }
 function localVisible(){
@@ -2016,24 +2018,29 @@ function dfRS(ly){
  rsPL.nasa_r=Cc_nasa.checked?1:0;
  if(ly==1) k--;
  if(ly==2) k++;
+ // 与日月食推演共用全球日食判定，观测地仅用于生成地方食表。
+ var eclipse;
  if(ly==-1 || ly==3 || ly==4){
-  var dir=ly==-1?-1:1, found=false;
+  var dir=ly==-1?-1:1;
   for(var i=0;i<248;i++,k+=dir){
-   jd=XL.MS_aLon_t2(k*pi2)*36525;
-   var delta=Math.floor(TD2scr(jd,tb)+0.5)-Math.floor(base+0.5);
-   if(delta*dir<0 || (!delta && ly!=4) || ecFast(jd).lx=='NN') continue;
-   if(sites.some(function(site){
-    rsPL.secMax(jd,site[1],site[2],site[3]);
-    return localVisible();
-   })){ found=true; break; }
+   var candidate=tu1.globalSolar(k);
+   if(!candidate) continue;
+   var delta=Math.floor(TD2scr(candidate.peak,tb)+0.5)-Math.floor(base+0.5);
+   if(delta*dir<0 || (!delta && ly!=4)) continue;
+   eclipse=candidate;
+   break;
   }
-  if(!found){ Cc_error.textContent='约 20 年内未找到所列地点可见的日食。'; return; }
- }else jd=XL.MS_aLon_t2(k*pi2)*36525;
- var ts=JD.JD2str(TD2scr(jd,tb)+J2000);
+  if(!eclipse){ Cc_error.textContent='未找到相应的全球日食。'; return; }
+ }else eclipse=tu1.globalSolar(k);
+ jd=XL.MS_aLon_t2(k*pi2)*36525;
+ // 朔与全球食甚可能跨日，翻页和日期栏统一按食甚所在日。
+ var ref=eclipse?eclipse.peak:jd;
+ var ts=JD.JD2str(TD2scr(ref,tb)+J2000);
+ Cc_rows.dataset.eclipse=eclipse?'1':'0';
  Cc_y.value=ts.substr(0,5)-0;
  Cc_m.value=ts.substr(6,2);
  Cc_d.value=ts.substr(9,2);
- var zone=tbStr(jd,tb), count=0;
+ var zone=tbStr(ref,tb), count=0;
  localLines=['时间基准:'+zone+'\r\n地名     食分       初亏      食甚      复圆      食既      生光      日出      日落     P1,V1    P2,V2\r\n'];
  Cc_rows.textContent='';
  sites.forEach(function(site){
@@ -2073,7 +2080,7 @@ function dfRS(ly){
   if(row.dataset.visible=='0') Cc_rows.appendChild(row);
  });
  Cc_title.textContent='地方日食表　'+ts.slice(0,11).trim()+'　'+zone.trim();
- Cc_stats.textContent=(ly==4?'从今天起首次可见　':'')+count+' / '+sites.length+' 地可见';
+ Cc_stats.textContent=(eclipse?'全球'+eclipse.kind+'　':'')+count+' / '+sites.length+' 地可见';
  filterLocalRows();
 }
 
@@ -2183,7 +2190,7 @@ function showPage(pg){
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
-  if(pg==4 && !Cc_rows.firstChild) dfRS(4); //首次打开定位当天或之后首个可见日食
+  if(pg==4 && !Cc_rows.firstChild) dfRS(4); //首次打开定位当天或之后首场全球日食
   if(pg==3) tu_calc(2); //图表
 }
 

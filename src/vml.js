@@ -46,8 +46,7 @@ var tu1 = {
  stop:function(){
   clearInterval(this.timer);
   this.timer=0;
-  ecZoomPlay.textContent="播放";
-  ecPlay.textContent='播放';
+  ecZoomPlay.textContent=ecPlay.textContent=this.dual && !this.event?'推演日月':'播放';
  },
  stamp:function(t){
   return JD.JD2str(J2000+TD2scr(t,+Cb_ut.value));
@@ -185,13 +184,13 @@ var tu1 = {
   this.go(this.start+(this.end-this.start)*value/10000);
  },
  play:function(resume){
-  if(!this.event || this.event.unseen) return;
+  if(this.event?this.event.unseen:!this.dual) return;
   if(this.timer){ this.stop(); return; }
   var self=this, start=this.start, end=this.end;
   var t=this.jd;
   if(!resume){
-   if(this.dual){start=this.start=this.event.start;end=this.end=this.event.end;}
-   if(t<start || t>=end-1/86400 || Math.abs(t-this.event.peak)<1/86400) t=start;
+   if(this.dual && this.event){start=this.start=this.event.start;end=this.end=this.event.end;}
+   if(t<start || t>=end-1/86400 || (this.event && Math.abs(t-this.event.peak)<1/86400)) t=start;
   }
   var wall=Date.now();
   ecPlay.textContent='暂停';
@@ -238,15 +237,19 @@ var tu1 = {
   // 朔望前后提供预览，播放范围仍按接触时刻确定。
   var windowEvent=this.dual && this.world || e;
   if(windowEvent && (t<windowEvent.start-0.25 || t>windowEvent.end+0.25)) e=null;
+  // 普通推演进入食象预览时，保留当前时刻并切换到食象时间轴。
+  if(this.timer && !this.event && e) this.stop();
   if(this.timer && e!==this.event) e=this.event;
   if(!this.timer && (this.event!==e || !this.start || t<this.start-1/86400 || t>this.end+1/86400)){
-   this.start=e?Math.min(e.start,t):t-0.25;
-   this.end=e?Math.max(e.end,t):t+0.25;
+   this.start=e?Math.min(e.start,t):this.dual?t:t-0.25;
+   this.end=e?Math.max(e.end,t):this.dual?Math.min(t+1,JD.JD(10000,1,1)-J2000-1/86400):t+0.25;
   }
   this.event=e;
   var self=this;
   ecStamp.textContent=this.stamp(t)+tbStr(t,+Cb_ut.value);
-  ecPlay.hidden=ecMax.hidden=!e || !!e.unseen;
+  ecMax.hidden=!e || !!e.unseen;
+  ecPlay.hidden=e?!!e.unseen:!this.dual;
+  if(!this.timer) ecPlay.textContent=this.dual && !e?'推演日月':'播放';
   if(this.dual){
    ecModes.hidden=!e;
    ecLocal.setAttribute('aria-pressed',!!e && !e.global);
@@ -265,10 +268,21 @@ var tu1 = {
   ecRange.textContent=a.slice(-len)+' — '+b.slice(-len);
   var markLen=len;
   if(this.dual && e && e.marks.length && this.stamp(e.marks[0].t).slice(0,11)!=this.stamp(e.marks[e.marks.length-1].t).slice(0,11)) markLen=14;
-  var key=[id,!!e,e && e.global,e && e.unseen,Cb_ut.value,Sel_dq.value,markLen].join('/');
+  var key=[id,!e && this.start,!!e,e && e.global,e && e.unseen,Cb_ut.value,Sel_dq.value,markLen].join('/');
   if(this.key!=key){
    this.key=key;
-   ecMarks.textContent=e?'':'选择上方的上一次或下一次查找食象。也可拖动滑块查看附近 12 小时的天空。';
+   ecMarks.textContent=e || this.dual?'':'选择上方的上一次或下一次查找食象。也可拖动滑块查看附近 12 小时的天空。';
+   if(!e && this.dual){
+    [0,6,12,18,24].forEach(function(h){
+     var time=self.start+h/24;
+     if(time>self.end) return;
+     var b=document.createElement('button');
+     b.innerHTML=(h?'＋'+h+' 小时':'起点')+'<b>'+self.stamp(time).slice(-8)+'</b>';
+     b.title=self.stamp(time)+tbStr(time,+Cb_ut.value);
+     b.onclick=function(){ self.go(time); };
+     ecMarks.appendChild(b);
+    });
+   }
    if(e) e.marks.forEach(function(m){
     var b=document.createElement('button');
     b.className=m.t==e.peak?'peak':m.edge?'rise-set':'';
@@ -283,7 +297,9 @@ var tu1 = {
   }
   var visibility=lunar?(msc.mPW<0?'此刻当地不可见':'此刻月在地平线上'):
    (this.local?'当地有食':'当地不可见');
-  if(!e) ecTitle.textContent='日月位置';
+  if(!e){
+   ecTitle.textContent=this.dual?this.dayTitle(lunar):'日月位置';
+  }
   else if(!this.dual) ecTitle.textContent=e.kind+' · '+(lunar || e.global?'全球过程 · '+visibility:'当地过程');
   else{
    if(!this.local) visibility='当地全程不可见';
@@ -297,6 +313,17 @@ var tu1 = {
   this.sky();
   this.disk(lunar);
   this.map(k,lunar);
+ },
+ // 无食象推演可能在途中进入食象预览，按全球接触时刻判断整段时间。
+ dayTitle:function(lunar){
+  var event=this.world || this.local, status='本时段无日月食';
+  if(event){
+   var marks=event.marks;
+   if(marks[0].t<=this.end && marks[marks.length-1].t>=this.start) status='本时段有'+event.kind;
+  }else if(Math.abs(rad2rrad(msc.mHJ-msc.sHJ-(lunar?Math.PI:0)))<=18/radd){
+   status=lunar?'本次望无月食':'本次朔无日食';
+  }
+  return status+' · 24 小时推演';
  },
  context:function(el){
   var g=el.getContext('2d');
@@ -354,7 +381,17 @@ var tu1 = {
   var R=lunar?view.eShadow:view.sRad, M=lunar?view.e_mRad:view.mRad*(Cb_nasa.checked?cs_sMoon2/cs_sMoon:1);
   var outer=lunar?msc.eShadow2:R, d=Math.sqrt(x*x+y*y);
   var shadow=outer+M;
-  if(!e){
+  // 普通朔望也画两圆。用球面角距和位置角定标，不人为分开圆面。
+  if(!e && this.dual){
+   var lon=lunar?view.mCJ:view.mCJ2, lat=lunar?view.mCW:view.mCW2;
+   var da=lon-ra;
+   var east=Math.cos(lat)*Math.sin(da);
+   var north=Math.sin(lat)*Math.cos(dec)-Math.cos(lat)*Math.sin(dec)*Math.cos(da);
+   var sep=Math.hypot(east,north);
+   d=Math.atan2(sep,Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(da))*rad;
+   x=sep?-east*d/sep:0; y=sep?-north*d/sep:0;
+  }
+  if(!e && (!this.dual || d>18*3600)){
    ecLabel.textContent='月相示意';
    var f=msc.mIll, side=rad2mrad(msc.mHJ-msc.sHJ)<Math.PI?1:-1;
    this.circle(g,0,0,70,'#284655');
@@ -365,17 +402,26 @@ var tu1 = {
    ecNote.textContent='月面照亮 '+(f*100).toFixed(1)+'% · '+(msc.mPW<0?'月亮在地平线下':'月亮在地平线上');
    return;
   }
-  var localView=this.dual && !e.global;
+  var localView=this.dual && (e?!e.global:!lunar);
   if(localView){
    var q=shiChaJ(msc.gst,+Cb_J.value/radd,+Cb_W.value/radd,lunar?msc.mCJ2:msc.sCJ2,lunar?msc.mCW2:msc.sCW2);
    var u=x*Math.cos(q)-y*Math.sin(q);
    y=x*Math.sin(q)+y*Math.cos(q); x=u;
    g.fillText('天顶',0,-99);
   }else{
-   g.fillText('北',0,-99); g.fillText('东',-134,0);g.fillText('西',134,0);
+   g.fillText('北',0,-99);
+   if(e){g.fillText('东',-134,0);g.fillText('西',134,0);}
   }
   ecLabel.textContent=this.dual?(lunar?'月食':'日食'):lunar?'月食 · 地心视图':e.global?'日食 · 全球食甚地点':'日食 · 当地视图';
   var s=Math.min((lunar?90:72)/outer,124/(Math.abs(x)+M),92/(Math.abs(y)+M));
+  if(!e){
+   ecLabel.textContent=lunar?'月球与地影 · 地心视图':'太阳与月球 · 当地视图';
+   // 按两圆外接框居中缩放，所有角半径和角距共用同一比例。
+   var left=Math.min(-outer,x-M),right=Math.max(outer,x+M);
+   var top=Math.min(-outer,y-M),bottom=Math.max(outer,y+M);
+   s=Math.min(230/(right-left),164/(bottom-top));
+   g.translate(-(left+right)*s/2,-(top+bottom)*s/2);
+  }
   if(lunar){
    this.circle(g,0,0,outer*s,'#43545d');
    this.circle(g,0,0,R*s,'#211f2b');
@@ -400,6 +446,19 @@ var tu1 = {
    this.circle(g,0,0,R*s,glow);
    this.circle(g,x*s,y*s,M*s,'#0a1922');
    this.circle(g,x*s,y*s,M*s,'rgba(170,210,213,.45)',true);
+  }
+  if(!e){
+   if(!lunar) this.circle(g,x*s,y*s,M*s,'#c1dbe5',true);
+   // 两圆分离时将名称放在外侧，避免遮挡接触位置。
+   if(d>shadow){
+    var side=x>=0?1:-1;
+    g.font='12px sans-serif';g.fillStyle='#d6e9eb';
+    g.fillText(lunar?'地影':'日',-side*(outer*s+13),0);
+    g.fillText('月',x*s+side*(M*s+10),y*s);
+   }
+   var state=d>shadow?'未接触':lunar && d>R+M?'进入半影':'重叠';
+   ecNote.textContent=(lunar?'月心与地影中心':'日月中心')+'相距 '+(d/3600).toFixed(2)+'° · '+state;
+   return;
   }
   var phase=d>shadow?'未接触':d>R+M?'半影食':d<=Math.abs(R-M)?(lunar?'月全食':M>=R?'日全食':'日环食'):'偏食';
   if(!e.global || lunar) e.marks.forEach(function(m){ if(Math.abs(m.t-tu1.jd)<0.5/86400) phase=m.label; });
@@ -461,15 +520,15 @@ var tu1 = {
  },
  // 在地图上逐点求地面到影锥边界的有符号距离。轮廓和填色都从同一网格取出，
  // 避免在晨昏线、投影背面或换日线处把缺失的轮廓点直接连起来。
- drawShadow:function(g,globe,L,B,large,moon){
+ drawShadow:function(g,globe,L,B,large,body){
   var M,I,r;
-  if(!moon){
+  if(!body){
    M=rsGS.bseM(this.jd); I=rsGS.bse(this.jd); r=rsGS.rSM(M[2]);
   }
   var step=large?0.5:1, mid=globe?110:190, w=mid*2/step+1;
   var cosB=Math.cos(B),sinB=Math.sin(B);
-  var tilt=moon?moon.mCW:I[1],sinI=Math.sin(tilt),cosI=Math.cos(tilt);
-  var angle=moon?L+moon.gst-moon.mCJ:L+I[2]-I[0],ca=Math.cos(angle),sa=Math.sin(angle);
+  var tilt=body?body.dec:I[1],sinI=Math.sin(tilt),cosI=Math.cos(tilt);
+  var angle=body?L-body.lon:L+I[2]-I[0],ca=Math.cos(angle),sa=Math.sin(angle);
   var pen=new Float32Array(2*w),umb=new Float32Array(2*w);
   var shade=new Path2D(),core=new Path2D(),rim=new Path2D(),inner=new Path2D();
   var top=globe?6:15,bottom=220-top;
@@ -488,9 +547,9 @@ var tu1 = {
      var lon=angle+(i*step-mid)*pi2/380;
      X=cl*Math.cos(lon);Y=cl*Math.sin(lon);Z=sl;
     }
-    if(moon){
-     // 月心相对海平面切平面的高度符号，扣除椭球面站心视差，不计折射。
-     pen[offset+i]=cs_rEar/moon.mR*Math.sqrt(1-(1-cs_ba2)*Z*Z)-cosI*X-sinI*Z;
+    if(body){
+     // 天体中心相对海平面切平面的高度符号，扣除椭球面站心视差，不计折射。
+     pen[offset+i]=cs_rEar/body.distance*Math.sqrt(1-(1-cs_ba2)*Z*Z)-cosI*X-sinI*Z;
      continue;
     }
     var daylight=cosI*Z-sinI*Y;
@@ -503,7 +562,7 @@ var tu1 = {
    }
    if(row){
     strip(pen,shade,rim);
-    if(!moon) strip(umb,core,inner);
+    if(!body) strip(umb,core,inner);
    }
   }
   // 整段在影内时合并为矩形，只有跨界的网格才需要插值。
@@ -544,9 +603,15 @@ var tu1 = {
   g.save();
   if(globe){g.beginPath();g.arc(mid,110,104,0,pi2);g.clip();}
   g.lineCap='round';g.lineWidth=large?0.54:1;
-  g.fillStyle='rgba(53,74,121,.19)';g.fill(shade);
-  g.strokeStyle='#526b99';g.stroke(rim);
-  if(moon){g.restore();return;}
+  // 晨昏线用虚线，避免与日食半影轮廓混淆。月食已有可见区底色。
+  var sun=body && body.sun;
+  if(!sun || !body.lineOnly){
+   g.fillStyle=sun?'rgba(24,49,76,.23)':'rgba(53,74,121,.19)';
+   g.fill(shade);
+  }
+  if(sun) g.setLineDash(large?[1.6,1.2]:[3,2]);
+  g.strokeStyle=sun?'#344258':'#526b99';g.stroke(rim);
+  if(body){g.restore();return;}
   g.fillStyle='rgba(97,19,35,.67)';g.fill(core);
   g.strokeStyle='#73222c';g.stroke(inner);
   g.restore();
@@ -565,6 +630,37 @@ var tu1 = {
    data.push(lon+Math.atan2(r*u,h*c-r*v*s),Math.asin(z));
   }
   return data;
+ },
+ // 日出、日落处的初亏与复圆各有两支。按原版特征图的配对首尾相接，
+ // 在投影前补密较长的线段，避免球面背侧和地图接缝处出现长直线。
+ horizonCurves:function(p){
+  function loop(a,b){
+   if(!a.length || !b.length) return [];
+   var ring=a.slice();
+   for(var i=b.length-2;i>=0;i-=2) ring.push(b[i],b[i+1]);
+   ring.push(a[0],a[1]);
+   return ring;
+  }
+  function sample(data){
+   var out=[];
+   for(var i=0;i<data.length;i+=2){
+    if(i){
+     var n=Math.ceil(j1_j2(data[i-2],data[i-1],data[i],data[i+1])*radd*2);
+     if(n>1){
+      var a=llr2xyz([data[i-2],data[i-1],1]),b=llr2xyz([data[i],data[i+1],1]);
+      for(var j=1;j<n;j++){
+       var f=j/n;
+       var v=xyz2llr([a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1]),a[2]+f*(b[2]-a[2])]);
+       out.push(v[0],v[1]);
+      }
+     }
+    }
+    out.push(data[i],data[i+1]);
+   }
+   return out;
+  }
+  return {contacts:[loop(p.p1,p.p2),loop(p.p3,p.p4)].map(sample),
+          maxima:[p.q1,p.q2,p.q3,p.q4].map(sample)};
  },
  map:function(k,lunar){
   this.mapK=k;this.mapLunar=lunar;
@@ -599,7 +695,8 @@ var tu1 = {
    ecZoomTitle.textContent=ecTitle.textContent;
    ecZoomStamp.textContent=ecStamp.textContent;
    ecZoomSlider.value=ecSlider.value;
-   ecZoomPlay.hidden=ecZoomPeak.hidden=!this.event || !!this.event.unseen;
+   ecZoomPlay.hidden=ecPlay.hidden;
+   ecZoomPeak.hidden=ecMax.hidden;
    if(ecZoomPlay.textContent!=ecPlay.textContent) ecZoomPlay.textContent=ecPlay.textContent;
    if(ecZoomPeak.textContent!=ecMax.textContent) ecZoomPeak.textContent=ecMax.textContent;
    ecMagOpt.hidden=ecHourOpt.hidden=!(focus && !lunar && Cb_phSave.checked);
@@ -625,8 +722,8 @@ var tu1 = {
    if(p.z<0) return null;
    return [mid+radius*p.x,110-radius*p.y];
   }
-  function line(ctx,data,color,weight){
-   var last=null;
+  function line(ctx,data,color,weight,wrap){
+   var last=null,lastY;
    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=large && scale>4?weight*.52:weight;
    for(var i=0;i<data.length;){
     var lon=data[i++];
@@ -634,9 +731,18 @@ var tu1 = {
     var lat=data[i++];
     var xy=isFinite(lon) && Math.abs(lat)<=pi_2?project(lon,lat):null;
     if(!xy){last=null;continue;}
-    if(last===null || (!globe && Math.abs(xy[0]-last)>mid)) ctx.moveTo(xy[0],xy[1]);
+    if(last===null) ctx.moveTo(xy[0],xy[1]);
+    else if(!globe && Math.abs(xy[0]-last)>mid){
+     if(wrap){
+      var edge=last>mid?width:0, dx=xy[0]+2*edge-width-last;
+      var y=dx?lastY+(xy[1]-lastY)*(edge-last)/dx:lastY;
+      ctx.lineTo(edge,y);
+      ctx.moveTo(width-edge,y);
+      ctx.lineTo(xy[0],xy[1]);
+     }else ctx.moveTo(xy[0],xy[1]);
+    }
     else ctx.lineTo(xy[0],xy[1]);
-    last=xy[0];
+    last=xy[0];lastY=xy[1];
    }
    ctx.stroke();
   }
@@ -665,10 +771,17 @@ var tu1 = {
    if(globe) this.circle(bg,mid,110,radius,'#477f85',true);
   }
   g.drawImage(this.base,0,0,width,220);
-  var lunarKey='';
+  var mapNote='',ordinary=this.dual && !this.event;
+  var showBoth=ordinary || (this.dual && ecSubpoints.checked);
+  if(this.dual && !moonMap){
+   this.drawShadow(g,globe,L,B,large,{sun:true,lon:msc.sCJ-msc.gst,dec:msc.sCW,distance:msc.sR*cs_AU});
+   mapNote='虚线为晨昏线，深色区为夜半球';
+  }
   if(moonMap){
-   this.drawShadow(g,globe,L,B,large,msc);
-   lunarKey='蓝灰区月心在地平线下（海平面，不计折射）';
+   this.drawShadow(g,globe,L,B,large,{lon:msc.mCJ-msc.gst,dec:msc.mCW,distance:msc.mR});
+   this.drawShadow(g,globe,L,B,large,{sun:true,lineOnly:true,lon:msc.sCJ-msc.gst,dec:msc.sCW,distance:msc.sR*cs_AU});
+   mapNote='虚线为晨昏线，蓝灰区月心在地平线下';
+   if(large) mapNote+='（海平面，不计折射）';
    if(large && ecLunarLines.checked){
     if(!focus.horizons){
      var marks=focus.marks.filter(function(m){return m.label=='初亏'||m.label=='复圆';});
@@ -678,25 +791,38 @@ var tu1 = {
       return {label:m.label,color:['#037bb2','#844493','#b05016'][i],data:self.moonHorizon(m.t)};
      });
     }
-    lunarKey+='<br>月出月落界线　';
+    mapNote+='<br>月出月落界线　';
     focus.horizons.forEach(function(h){
      line(g,h.data,h.color,1);
-     lunarKey+='<b style="color:'+h.color+'">━ '+h.label+'</b>　';
+     mapNote+='<b style="color:'+h.color+'">━ '+h.label+'</b>　';
     });
    }
   }
   var track=focus && !lunar && Cb_phSave.checked;
   if(track){
+   mapNote='红线为食带，橙线为半影界，蓝灰线为半影轮廓';
    var t=focus.peak;
    rsGS.init(t,7);
    if(this.trackKey!==k){
     this.track=rsGS.jieX(t);
+    if(this.dual) this.horizon=this.horizonCurves(this.track);
     this.trackKey=k;this.curves=null;
    }
    var p=this.track;
-   line(g,p.L1,'#c98236',1);line(g,p.L2,'#c98236',1);
-   line(g,p.L3,'#d83e32',1);line(g,p.L4,'#d83e32',1);
-   line(g,p.L0,'#ab2c25',1.2);
+   line(g,p.L1,'#c98236',1,true);line(g,p.L2,'#c98236',1,true);
+   if(this.dual){
+    var belt=p.L0.length || p.L3.length || p.L4.length;
+    mapNote=large?
+     (belt?'红线为食带，':'')+'橙线为半影南北界及日出日落初亏、复圆线<br>绿虚线为日出日落食甚线，蓝灰线为实时半影轮廓，灰虚线为晨昏线':
+     (belt?'<b style="color:#b32b21">食带</b> · ':'')+'<b style="color:#a75611">偏食界</b> · <b style="color:#087347">日出日落食甚</b> · 蓝灰半影 · 灰虚线晨昏线';
+    this.horizon.contacts.forEach(function(c){line(g,c,'#c98236',1,true);});
+    g.save();
+    g.setLineDash(large?[1.8,1.1]:[3,1.6]);
+    this.horizon.maxima.forEach(function(c){line(g,c,'#087347',1,true);});
+    g.restore();
+   }
+   line(g,p.L3,'#d83e32',1,true);line(g,p.L4,'#d83e32',1,true);
+   line(g,p.L0,'#ab2c25',1.2,true);
    if(large && (ecMag.checked || ecHour.checked)){
     if(!this.curves) this.curves=this.contours(p);
     var used=[];
@@ -744,10 +870,16 @@ var tu1 = {
   }
   // 日食影轴未交地球时没有食中心，不能用月下点代替。
   var keys=[];
-  if(focus && lunar){
+  if(showBoth){
+   var sunVisible=point(msc.sCJ-msc.gst,msc.sCW,'#df620a',4);
+   keys.push(sunVisible?'<b style="color:#ad4804">● 日下点</b>':'日下点在背面');
+   var moonUp=point(msc.mCJ-msc.gst,msc.mCW,'#584986',2.5);
+   keys.push(moonUp?'<b style="color:#584986">● 月下点</b>':'月下点在背面');
+  }else if(focus && lunar){
    var moonVisible=point(msc.mCJ-msc.gst,msc.mCW,'#a46b10',3);
    keys.push(moonVisible?'<b style="color:#965d10">● 月下点</b>':'月下点在背面');
-  }else if(focus && msc.zx_W!=100){
+  }
+  if(focus && !lunar && msc.zx_W!=100){
    var centerVisible=point(msc.zx_J,msc.zx_W,'#bd3429',2.5);
    keys.push(centerVisible?'<b style="color:#bd3429">● 食中心</b>':'食中心在背面');
   }
@@ -759,14 +891,16 @@ var tu1 = {
   keys.unshift('<b style="color:#006079">'+(local?'● 观测地':'观测地在背面')+'</b>');
   var legend=large?ecZoomInfo:ecLegend;
   legend.innerHTML=keys.join('　')+
-   '<br>'+(lunarKey || (track?'红线为食带，橙线为半影界，蓝灰线为半影轮廓':Math.abs(Cb_J.value).toFixed(2)+(Cb_J.value<0?'°W':'°E')+'　'+Math.abs(Cb_W.value).toFixed(2)+(Cb_W.value<0?'°S':'°N')));
+   '<br>'+(mapNote || Math.abs(Cb_J.value).toFixed(2)+(Cb_J.value<0?'°W':'°E')+'　'+Math.abs(Cb_W.value).toFixed(2)+(Cb_W.value<0?'°S':'°N'));
  }
 
 };
 
 
 function tu_calc(ly,instant){
- if(instant==null) tu1.stop();
+ if(instant==null){
+  tu1.stop();
+ }
  if(!tu1.valid()) { tu1.stop(); return; }
  Cal_pause.checked=true;
  var vJ=Cb_J.value/radd, vW=Cb_W.value/radd, tb=+Cb_ut.value;
@@ -786,6 +920,7 @@ function tu_calc(ly,instant){
  if(!isFinite(jd) || jd < -J2000 || jd >= JD.JD(10000,1,1)-J2000){
   tu1.stop();ecError.textContent='请检查输入日期。';return;
  }
+ if(instant==null && tu1.dual && !tu1.event && ly!=1 && ly!=3) tu1.start=null;
  var ts=tu1.stamp(jd);
  Cb_y.value=ts.substr(0,5)-0;
  Cb_m.value=ts.substr(6,2);
