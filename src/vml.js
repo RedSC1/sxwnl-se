@@ -735,21 +735,30 @@ var tu1 = {
    self.circle(g,xy[0],xy[1],r,col);
    return true;
   }
-  if(focus){
-   var cross=project(focus.lon,focus.lat);
-   if(cross){
+  var cross=focus && project(focus.lon,focus.lat);
+  if(cross){
     var fx=cross[0],fy=cross[1],arm=large?3:8;
     g.lineWidth=large ? .4 : 1;
     ht_line(g,fx-arm,fy,fx+arm,fy,'#71345a');
     ht_line(g,fx,fy-arm,fx,fy+arm,'#71345a');
-   }
   }
-  var center=msc.zx_W!=100 && !lunar;
-  var visible=center?point(msc.zx_J,msc.zx_W,'#bd3429',2.5):point(msc.mCJ-msc.gst,msc.mCW,'#a46b10',3);
+  // 日食影轴未交地球时没有食中心，不能用月下点代替。
+  var keys=[];
+  if(focus && lunar){
+   var moonVisible=point(msc.mCJ-msc.gst,msc.mCW,'#a46b10',3);
+   keys.push(moonVisible?'<b style="color:#965d10">● 月下点</b>':'月下点在背面');
+  }else if(focus && msc.zx_W!=100){
+   var centerVisible=point(msc.zx_J,msc.zx_W,'#bd3429',2.5);
+   keys.push(centerVisible?'<b style="color:#bd3429">● 食中心</b>':'食中心在背面');
+  }
+  if(cross){
+   var crossLabel=lunar?focus.desc+'时月下点':'全球食甚地点';
+   keys.push('<b style="color:#71345a">＋ '+crossLabel+'</b>');
+  }
   var local=point(Cb_J.value/radd,Cb_W.value/radd,'#006079',3.5);
+  keys.unshift('<b style="color:#006079">'+(local?'● 观测地':'观测地在背面')+'</b>');
   var legend=large?ecZoomInfo:ecLegend;
-  legend.innerHTML='<b style="color:#006079">'+(local?'● 观测地':'观测地在背面')+'</b>　'+
-   (visible?(center?'<b style="color:#bd3429">● 食中心</b>':'<b style="color:#965d10">● 月下点</b>'):(center?'食中心':'月下点')+'在背面')+
+  legend.innerHTML=keys.join('　')+
    '<br>'+(lunarKey || (track?'红线为食带，橙线为半影界，蓝灰线为半影轮廓':Math.abs(Cb_J.value).toFixed(2)+(Cb_J.value<0?'°W':'°E')+'　'+Math.abs(Cb_W.value).toFixed(2)+(Cb_W.value<0?'°S':'°N')));
  }
 

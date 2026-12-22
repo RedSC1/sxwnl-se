@@ -693,7 +693,49 @@
   #ec .ec-views section div { padding:3px; min-height:41px; }
   #ecSlider { margin-block:1px 3px; }
  }
- #ecData { margin-top:6px; }
+ #ec #ecOpenData { float:right; height:25px; color:#07585c; font-weight:600; }
+ #ec summary { width:fit-content; }
+ #ec details .ec-input { clear:both; }
+ #ecData .ec-data > div::before {
+  display:block; margin:-6px -6px 6px; padding:5px 8px; color:#07585c;
+  font:600 13px/1.4 "Microsoft YaHei","PingFang SC",sans-serif;
+  background:linear-gradient(#f5fcfb,#d4eae7); border-bottom:1px solid #b8d4d2;
+ }
+ #ecData .ec-data > div:first-child::before { content:"日月坐标"; }
+ #ecData #Cb_b2::before { content:"食相时刻与食分"; }
+ #ecData #Cb_b1::before { content:"全球日食界线"; }
+ #ec .ec-title { clear:both; }
+ #ecData {
+  width:min(1020px,96vw); max-width:96vw; max-height:92vh; margin:auto;
+  padding:6px; color:var(--ink); border:1px solid #4d8484; border-radius:7px;
+  background:linear-gradient(#fafdfe,#d3ebe7); box-shadow:0 12px 44px #001d2570,inset 0 0 0 1px white;
+ }
+ #ecData::backdrop { background:#05242b88; }
+ #ecData header { position:sticky; top:-6px; z-index:1; border-radius:4px 4px 0 0; }
+ #ecData .ec-data { grid-template-columns:1.15fr 1fr 1fr; background:white; }
+ #ecData .ec-data:has(#Cb_b1:empty) { grid-template-columns:1fr 1fr; }
+ #ecData .ec-data:has(#Cb_b1:empty):has(#Cb_b2:empty) { grid-template-columns:1fr; }
+ #ecData .ec-data > div+div { border-left:1px solid #b8d4d2; }
+ #ecData #Cb_zb { background:#eff8f7; border-inline:1px solid #b8d4d2; }
+ @media(max-width:960px) {
+  #ecData .ec-data { grid-template-columns:1fr 1fr; }
+  #ecData #Cb_b1, #ecData #Cb_zb { line-height:1.4; }
+  #ecData #Cb_b1 { grid-column:1/-1; border-top:1px solid #b8d4d2; }
+ }
+ @container (max-height:555px) or (max-width:880px) {
+  #ec .ec-tools { padding:4px; gap:4px 8px; }
+  #ec .ec-tools div { gap:3px; }
+  #ec .ec-input { padding:4px 0; gap:4px; }
+  #ec .ec-title { padding:4px 8px; margin-top:3px; }
+  #ec .ec-tools button, #ec .ec-input button { height:24px; padding-inline:5px; }
+  #ecTime { padding-bottom:5px; }
+  #ec .ec-input input { font-size:12px; }
+  #ec #Cb_J,#ec #Cb_W { width:77px; }
+  #ec #Cb_high { width:42px; }
+  #ec #Cb_y { width:53px; }
+  #ec #Cb_m,#ec #Cb_d { width:28px; }
+  #ec #Cb_t { width:65px; }
+ }
  .ec-data > div { min-width:0; overflow:auto; padding:6px; }
  #Cal_zb table { width:100%; background:#9db9b7!important; border-spacing:1px; }
  #Cal_zb td { background:white!important; padding:4px!important; font-size:12px; }
@@ -1054,6 +1096,8 @@
    <button onclick="tu_calc(2)">确定</button></div>
    <div><label>经度 <input id=Cb_J type=text size=10 value=0></label><label>纬度 <input id=Cb_W type=text size=9 value=0></label><label>海拔 <input id=Cb_high type=text size=3 value=0> km</label></div>
   </div>
+  <button type="button" id="ecOpenData" aria-haspopup="dialog" aria-controls="ecData"
+   onclick="tu1.stop();ecDataStamp.textContent=ecStamp.textContent;ecData.showModal()">日月坐标、食分与界线表…</button>
   <details><summary>朔望定位与绘图设置</summary>
    <div class="ec-input">
     <div><button onclick="tu_calc(4)">上一朔</button><button onclick="tu_calc(5)">朔</button><button onclick="tu_calc(6)">下一朔</button></div>
@@ -1094,11 +1138,14 @@
    <input id="ecSlider" type="range" min="0" max="10000" step="1" aria-label="推演时刻" oninput="tu1.scrub(this.value)">
    <div id="ecScopeHint" role="status"></div><div id="ecMarks"></div>
   </div>
-  <details id="ecData"><summary>日月坐标、食分与界线表</summary>
+  <dialog id="ecData" aria-labelledby="ecDataTitle">
+   <header class="year-heading"><strong id="ecDataTitle">日月坐标、食分与界线表</strong>
+    <span id="ecDataStamp"></span><button type="button" autofocus onclick="ecData.close()">关闭</button>
+   </header>
    <div id=Cb_zb></div>
    <div class="ec-data"><div><label><input id=Cal_pause type=checkbox checked onchange="if(this.checked)tu1.redraw()">坐标跟随推演（取消则显示此刻）</label><div id=Cal_zb></div></div>
    <div id=Cb_b2></div><div id=Cb_b1></div></div>
-  </details>
+  </dialog>
  </div>
 </td></tr>
 
