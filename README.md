@@ -9,7 +9,6 @@ SE 使用独立版本号。原作及社区维护版的沿革见[上游说明](RE
 | 下载内容 | 桌面版 | 移动版 | 使用手册 |
 | --- | --- | --- | --- |
 | 离线包 `sxwnl-se-1.0.0.zip` | `index.htm` | `indexmp.htm` | `readme.htm` |
-| 源码仓库 | [src/index.htm](src/index.htm) | [src/indexmp.htm](src/indexmp.htm) | [src/readme.htm](src/readme.htm) |
 
 完整解压后，用浏览器打开相应文件。请保留同目录的脚本、样式表和图片。日常使用无需安装 Node.js 或 Python，也无需运行批处理文件。
 
@@ -69,6 +68,6 @@ python3 scripts/package.py
 
 ## 来源与版权
 
-原作 © 2008–2009 许剑伟。感谢许剑伟先生公开程序和历算资料，感谢 QAIU 提供编码转换工具及脚本，也感谢上游社区历年来的维护。
+原作 © 2008–2009 许剑伟。感谢许剑伟先生公开程序及历算资料，感谢 QAIU 等社区维护者历年来的贡献。
 
 [版权与修订说明](NOTICE.md)保留原作者的声明，列出 SE 的修改范围和资料来源。另见[第一章版权说明](src/sm1.htm#copyright)和[修订前的手册目录](https://github.com/RedSC1/sxwnl/blob/07dbb49132304a9f84ff4eaff8a60e3be2a7dad4/src/readme.htm)。
