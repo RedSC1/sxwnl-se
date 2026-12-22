@@ -370,7 +370,7 @@ function getHXK(s,all){ //提取并格式化恒星库(把度分秒、角分秒�
 }
 
 
-function hxCalc(t, F, Q, lx, L, fa){ //多颗同时计算,t儒略世纪TD,只算章动周期在于Q天(为0不限制)
+function hxCalc(t, F, Q, lx, L, fa, emit){ //多颗同时计算,t儒略世纪TD,只算章动周期在于Q天(为0不限制)
  var i, z = new Array(), s = '';
  var d,E,v,p,a, s0;
  var gstP, gst;
@@ -416,8 +416,9 @@ function hxCalc(t, F, Q, lx, L, fa){ //多颗同时计算,t儒略世纪TD,只算
   if(lx==2){
    z = CDllr_J2D(t,z,'V2011'); //转到当日赤道(岁差修正)
   }
-  if(lx==0||lx==2) s += rad2strE(z[0],1,3) + ' ' + rad2strE(z[1],0,2) + '\r\n';  //视位置或平位置
-  else             s += rad2strE(z[0],0,2) + ' ' + rad2strE(z[1],0,2) + '\r\n';
+  var first=rad2strE(z[0],lx==1?0:1,lx==1?2:3),second=rad2strE(z[1],0,2);
+  if(emit) emit(i,first,second);
+  s += first+' '+second+'\r\n';
  }
  return JD.JD2str(t*36525+J2000)+' TT ' + s0 + '\r\n' + s+'\r\n';
 }

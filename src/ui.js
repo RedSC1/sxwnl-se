@@ -137,7 +137,7 @@ function showHXK(ind){ //显示恒星库
  }
  Cf_db.value = bt + r.replace(/\#/g,'\r\n');
 }
-function aCalc(){ //恒星计算
+function aCalc(stars,startRow){ //恒星计算
  var jd=readTime(Cf_y.value,Cf_m.value,Cf_d.value,Cf_t.value,+Cf_ut.value);
  if(!isFinite(jd)) return alert('请检查日期、时间和闰秒。');
 
@@ -147,9 +147,10 @@ function aCalc(){ //恒星计算
  var L  = Cf_J.value/180*Math.PI; //地标
  var fa = Cf_W.value/180*Math.PI;
 
- var i,s = '', F = getHXK(Cf_db.value,0);
- for(i=0; i<n; i++, jd+=dt)
-   s += hxCalc(jd/36525,F,Q, lx, L,fa);
+ var i,s = '', F = stars || getHXK(Cf_db.value,0);
+ for(i=0; i<n; i++, jd+=dt){
+   s += hxCalc(jd/36525,F,Q, lx, L,fa,startRow && startRow(jd));
+ }
  Cf_xl.value = s;
 }
 
@@ -633,6 +634,7 @@ function change2(){
   Cf_J.value = Cd_J.value = Cp9_J.value = Cb_J.value;
   Cf_W.value = Cd_W.value = Cp9_W.value = Cb_W.value;
   Cp11_J.value = Cb_J.value;
+  if(!calendarMobile && Cf_form.clientWidth && Cf_list.firstChild && Cf_lx.value==1) starRun();
   tu1.redraw();
   Cal_zdzb.innerHTML = '经 '+rad2str2(v.J) + ' 纬 '+rad2str2(v.W);
   showMessD(-2);

@@ -696,13 +696,13 @@
  #ecData #Cb_b2::before { content:"食相时刻与食分"; }
  #ecData #Cb_b1::before { content:"全球日食界线"; }
  #ec .ec-title { clear:both; }
- #ecData, #sgDialog {
+ #ecData, #sgDialog, #Cf_dialog {
   width:min(1020px,96vw); max-width:96vw; max-height:92vh; margin:auto;
   padding:6px; color:var(--ink); border:1px solid #4d8484; border-radius:7px;
   background:linear-gradient(#fafdfe,#d3ebe7); box-shadow:0 12px 44px #001d2570,inset 0 0 0 1px white;
  }
- #ecData::backdrop, #sgDialog::backdrop { background:#05242b88; }
- #ecData header, #sgDialog header { position:sticky; top:-6px; z-index:1; border-radius:4px 4px 0 0; }
+ #ecData::backdrop, #sgDialog::backdrop, #Cf_dialog::backdrop { background:#05242b88; }
+ #ecData header, #sgDialog header, #Cf_dialog header { position:sticky; top:-6px; z-index:1; border-radius:4px 4px 0 0; }
  #ecData .ec-data { grid-template-columns:1.15fr 1fr 1fr; background:white; }
  #ecData .ec-data:has(#Cb_b1:empty) { grid-template-columns:1fr 1fr; }
  #ecData .ec-data:has(#Cb_b1:empty):has(#Cb_b2:empty) { grid-template-columns:1fr; }
@@ -847,17 +847,48 @@
  }
  @media print { .app-shell,.app-body,.app-work { display:block; height:auto; overflow:visible; } }
  /* 星历 */
- #Cd_y { width:57px; }
- #Cd_m,#Cd_d { width:32px; }
- #Cd_t { width:76px; }
- #Cd_dt,#Cd_n { width:48px; }
+ #Cd_y,#Cf_y { width:57px; }
+ #Cd_m,#Cd_d,#Cf_m,#Cf_d { width:32px; }
+ #Cd_t,#Cf_t { width:76px; }
+ #Cd_dt,#Cd_n,#Cf_dt,#Cf_n { width:48px; }
  #Cd_modes { display:flex; margin-right:auto; }
  #Cd_modes button:not(:first-child):not(:last-child) { border-radius:0; }
  #page5 .local-actions label { margin:0; }
- :is(#Cd_grid,#Ce_grid) :is(td,th) { font-size:13px; height:clamp(25px,calc((100cqh - 190px) / 11),33px); }
- :is(#Cd_grid,#Ce_grid) tbody th { background:#deefec66; }
- #page5 #Cd_tab,#page6 #Ce_tab { flex:1; min-height:0; border:0; white-space:pre; padding:10px; }
- #page5 #Cd_note,#page6 #Ce_note { border:0; border-top:1px solid #c3dad7; }
+ :is(#Cd_grid,#Ce_grid,#Cf_grid) :is(td,th) { font-size:13px; height:clamp(25px,calc((100cqh - 190px) / 11),33px); }
+ :is(#Cd_grid,#Ce_grid,#Cf_grid) tbody th { background:#deefec66; }
+ #page5 #Cd_tab,#page6 #Ce_tab,#page7 #Cf_xl { flex:1; min-height:0; border:0; white-space:pre; padding:10px; }
+ #page5 #Cd_note,#page6 #Ce_note,#page7 #Cf_note { border:0; border-top:1px solid #c3dad7; }
+ /* 恒星 */
+ #Cf_body { flex:1; min-height:0; display:grid; grid-template-columns:clamp(182px,24%,218px) minmax(0,1fr); gap:7px; }
+ #Cf_body .year-sheet { min-width:0; }
+ #Cf_body .year-heading { min-height:32px; }
+ #Cf_body .year-heading strong { font-size:14px; }
+ #Cf_list label { display:grid; grid-template-columns:18px 56px 1fr; align-items:center; gap:3px; min-height:28px; padding:3px 6px; border-bottom:1px solid #d3e5e3; font-size:12px; cursor:pointer; overflow-wrap:anywhere; }
+ #Cf_list label:nth-child(even) { background:#f4f9f9; }
+ #Cf_list label:hover { background:#fff1cb; }
+ #Cf_list b { color:#07585c; }
+ #Cf_list input { margin:0; }
+ #Cf_bar { padding:4px; justify-content:center; border-top:1px solid #c3dad7; background:#f3f9f8; }
+ #Cf_bar button { padding:0 5px; }
+ #Cf_dialog { width:min(800px,96vw); }
+ #Cf_dialog textarea { height:42vh; white-space:pre; resize:vertical; }
+ #Cf_dialog .local-note { line-height:1.8; }
+ #Cf_dialog .local-actions { margin-top:6px; justify-content:flex-end; }
+ #Cf_error { margin-right:auto; color:#a42712; }
+ #Cf_xk { width:110px; }
+ @container (max-width:880px) {
+  #Cf_form { padding-inline:5px; }
+  #Cf_form fieldset,#Cf_form label { gap:2px; }
+  #Cf_form input { padding-inline:2px; }
+  #Cf_form #Cf_dt,#Cf_form #Cf_n { width:40px; }
+  #Cf_form #Cf_m,#Cf_form #Cf_d { width:26px; }
+  #Cf_form #Cf_y { width:49px; }
+  #Cf_form #Cf_t { width:66px; }
+ }
+ #page7 input:disabled { background:#edf3f2; color:#627977; }
+ #page7 .local-actions label { margin:0; }
+ #page7 .local-actions label:first-child { margin-right:auto; }
+ #Cf_grid td:last-child { color:#07585c; font-weight:600; }
  /* 地方日食 */
  .local-sheet { display:flex; flex-direction:column; gap:7px; height:calc(100cqh - 17px); min-height:370px; }
  .local-sheet .year-tools { position:static; }
@@ -1260,7 +1291,7 @@
    <label>显示时间 <select id=Ce_ut onchange="eventRender()"></select></label>
    <button class=local-run type=submit>计算</button>
   </fieldset>
-  <fieldset><button type=button id=Ce_text aria-pressed=false onclick="eventText(!Ce_grid.hidden)">纯文本</button>
+  <fieldset><button type=button id=Ce_text aria-pressed=false onclick="sheetText(this,Ce_grid,Ce_tab)">纯文本</button>
    <button type=button onclick="showHelp(5)">帮助</button></fieldset>
  </form>
  <div id=Ce_controls>
@@ -1281,21 +1312,50 @@
 
 <!--恒星星历表-->
 <tr id=page7 style="display:none"><td class=dBot2 colspan=2>
-<div class="ctrl-bar">
-<select id=Cf_xk onchange='javascript:showHXK(this.options[this.selectedIndex].value)'></select>
-<select id=Cf_lx><option value=0>视位置</option><option value=1>站坐标</option><option value=2>平位置</option></select>
-<input id=Cf_y type=text size=4 value=2008>年<input id=Cf_m type=text size=2 value=1 maxleng=2>月<input id=Cf_d type=text size=2 value=1>日 <input id=Cf_t type=text size=8 value="00:00:00">
-时间<select id=Cf_ut></select>
-<label><input id=Cf_nsn type=checkbox>略短章</label><br>
-经度<input id=Cf_J type=text size=10 value=0>
-纬度<input id=Cf_W type=text size=8 value=0>
-间隔<input id=Cf_dt type=text size=4 value=10>(天)
-个数<input id=Cf_n type=text size=4 value=10>
-<input type=button value="确定" onclick="aCalc()">
-<a href="javascript:showHelp(6)">帮助</a>
+<div class=local-sheet>
+ <form class=year-tools id=Cf_form onsubmit="starRun();return false">
+  <fieldset><label>星表 <select id=Cf_xk onchange="starLoad()"></select></label></fieldset>
+  <fieldset>起始
+   <input id=Cf_y type=text aria-label="年" required pattern="([Bb*]|-)?[0-9]+">年<input id=Cf_m type=text aria-label="月" maxlength=2 required>月<input id=Cf_d type=text aria-label="日" maxlength=2 required>日
+   <input id=Cf_t type=text aria-label="时刻" required><select id=Cf_ut aria-label="起始时标"></select>
+  </fieldset>
+  <fieldset><label>间隔 <input id=Cf_dt type=text value=10 required> 天</label>
+   <label>时刻数 <input id=Cf_n type=text value=10 required></label>
+   <button class=local-run type=submit>计算</button>
+  </fieldset>
+ </form>
+ <div class=local-actions>
+  <label>坐标 <select id=Cf_lx onchange="starRun()"><option value=0>视位置</option><option value=1>地平坐标</option><option value=2>平位置</option></select></label>
+  <label>经度 <input id=Cf_J form=Cf_form type=text></label><label>纬度 <input id=Cf_W form=Cf_form type=text></label>
+  <button onclick="starEdit()">自定义星表…</button>
+  <button id=Cf_more aria-expanded=false aria-controls=Cf_advanced onclick="Cf_advanced.hidden=!Cf_advanced.hidden;this.setAttribute('aria-expanded',!Cf_advanced.hidden)">高级选项</button>
+  <button id=Cf_text aria-pressed=false onclick="sheetText(this,Cf_grid,Cf_xl);starNote()">纯文本</button>
+  <button onclick="showHelp(6)">帮助</button>
+ </div>
+ <div class=local-note id=Cf_advanced hidden>
+  <label><input type=checkbox id=Cf_nsn onchange="starRun()">忽略周期短于 35 天的章动项</label>　自行、周年视差和星等可在「自定义星表」中编辑。
+ </div>
+ <div id=Cf_body>
+  <section class=year-sheet>
+   <div class=year-heading><strong id=Cf_source>恒星列表</strong><span id=Cf_count></span></div>
+   <div class=local-scroll id=Cf_list onchange="starRun()"></div>
+   <div class=local-actions id=Cf_bar><button onclick="starCheck(1)">全选</button><button onclick="starCheck(0)">清空</button><button onclick="starCheck(2)">反选</button></div>
+  </section>
+  <section class=year-sheet>
+   <div class=year-heading role=status><strong id=Cf_title>恒星视位置</strong><span id=Cf_stats></span></div>
+   <div class=local-scroll id=Cf_grid><table><thead id=Cf_head></thead><tbody id=Cf_rows></tbody></table></div>
+   <textarea id=Cf_xl aria-label="恒星纯文本" readonly wrap=off hidden></textarea>
+   <div class=local-note id=Cf_note></div>
+  </section>
+ </div>
+ <dialog id=Cf_dialog aria-labelledby=Cf_caption>
+  <header class=year-heading><strong id=Cf_caption>自定义星表 · J2000</strong><button onclick="Cf_dialog.close()">取消</button></header>
+  <div class=local-note>每行一项，用英文逗号分隔。行首 * 表示选中，也可以在列表中勾选。<br>
+  赤经（时 分 秒），赤纬（度 分 秒），赤经自行（秒/年），赤纬自行（角秒/年），周年视差（角秒），星等，星名，星座及光谱</div>
+  <textarea id=Cf_db aria-label="自定义星表数据" spellcheck=false wrap=off></textarea>
+  <div class=local-actions><span id=Cf_error role=alert></span>仅在当前页面保留，内置星表不变。<button class=local-run onclick="starApply()">应用星表</button></div>
+ </dialog>
 </div>
-<textarea cols=75 rows=13 id=Cf_db wrap=off></textarea>
-<textarea cols=75 rows=14 id=Cf_xl placeholder="选择星表和坐标类型后点击「确定」。"></textarea>
 </td></tr>
 
 <!--气朔表-->
@@ -1576,11 +1636,148 @@ function eventRender(){
  Ce_tab.value=text;
  Ce_grid.scrollTop=0;
 }
-function eventText(text){
- Ce_grid.hidden=text;
- Ce_tab.hidden=!text;
- Ce_text.setAttribute('aria-pressed',text);
- Ce_text.textContent=text?'返回表格':'纯文本';
+function sheetText(button,grid,tab){
+ grid.hidden=!grid.hidden;
+ tab.hidden=!grid.hidden;
+ button.setAttribute('aria-pressed',grid.hidden);
+ button.textContent=grid.hidden?'返回表格':'纯文本';
+}
+
+// 星历与恒星共用时标列，跨越时标或时区变化时逐行标注。
+function ephemerisTable(head,body,rows,labels,values){
+ var zone=rows[0].time.label,mixed=rows.some(function(r){return r.time.label!=zone;});
+ head.innerHTML='<tr><th>时刻'+(mixed?'':'（'+zone+'）')+'</th><th>'+labels.join('</th><th>')+'</th></tr>';
+ var frag=document.createDocumentFragment();
+ rows.forEach(function(r){
+  var tr=document.createElement('tr'),th=document.createElement('th');
+  th.scope='row';
+  th.textContent=r.time.stamp+(mixed?' '+r.time.label:'');
+  tr.appendChild(th);
+  values(r).forEach(function(v){tr.insertCell().textContent=v;});
+  frag.appendChild(tr);
+ });
+ body.replaceChildren(frag);
+ body.closest('.local-scroll').scrollTop=0;
+}
+
+var starCatalog=[],starCustom=null;
+function starInit(){
+ var group;
+ Array.from(Cf_xk.options).forEach(function(op,i){
+  if(i==0 || i==HXK.length){
+   group=document.createElement('optgroup');
+   group.label=i?'按星座查询':'内置星表';
+   Cf_xk.appendChild(group);
+  }
+  if(i<HXK.length) op.text='内置星表 '+i;
+  group.appendChild(op);
+ });
+ Cf_xk.value=0;
+ starLoad();
+}
+function starLoad(){
+ if(Cf_xk.value=='custom') starCatalog=starCustom;
+ else{
+  showHXK(Cf_xk.value);
+  var constellation=+Cf_xk.value>=1000;
+  starCatalog=Cf_db.value.split('\n').slice(1).filter(function(line){return line.trim();}).map(function(line,i){
+   return starEntry(line,constellation && !i);
+  });
+ }
+ Cf_source.textContent=Cf_xk.selectedOptions[0].text;
+ Cf_list.replaceChildren();
+ starCatalog.forEach(function(entry){
+  var label=document.createElement('label'),box=document.createElement('input'),name=document.createElement('b'),info=document.createElement('span');
+  box.type='checkbox';box.checked=entry.checked;
+  name.textContent=entry.center?'星座中心':entry.data[6];
+  info.textContent=entry.center?Cf_source.textContent:entry.data[7];
+  label.title=entry.line;
+  label.append(box,name,info);
+  Cf_list.appendChild(label);
+ });
+ Cf_list.scrollTop=0;
+ starRun();
+}
+function starEntry(line,center){
+ var raw=line.trim().replace(/^\*/,''),data=getHXK('header\n*'+raw,0);
+ return {line:raw,checked:line.trim()[0]=='*',center:center,data:data};
+}
+function starCheck(mode){
+ Cf_list.querySelectorAll('input').forEach(function(box){box.checked=mode==2?!box.checked:!!mode;});
+ starRun();
+}
+function starRun(){
+ var F=[],selected=[],rows=[],mode=+Cf_lx.value;
+ Cf_list.querySelectorAll('input').forEach(function(box,i){
+  var entry=starCatalog[i];
+  entry.checked=box.checked;
+  if(box.checked){selected.push(entry);F.push.apply(F,entry.data);}
+ });
+ Cf_count.textContent='已选 '+selected.length+' / '+starCatalog.length;
+ Cf_title.textContent='恒星'+Cf_lx.selectedOptions[0].text;
+ Cf_J.disabled=Cf_W.disabled=mode!=1;
+ Cf_nsn.disabled=mode==2;
+ Cf_stats.textContent=Cf_note.textContent=Cf_xl.value='';
+ Cf_head.replaceChildren();Cf_rows.replaceChildren();
+ if(!selected.length){Cf_note.textContent='请在左侧勾选要计算的恒星或星座中心。';return;}
+ if(!Cf_form.reportValidity()) return;
+ var n=+Cf_n.value,tb=+Cf_ut.value;
+ if(!Number.isInteger(n)||n<1||n*selected.length>20000){Cf_note.textContent='时刻数应为正整数，每次最多显示 20000 行。';return;}
+ var y=year2Ayear(Cf_y.value),day=JD.DD(JD.JD(y,+Cf_m.value,+Cf_d.value));
+ if(y< -4712 || y>9999 || day.Y!=y || day.M!=+Cf_m.value || day.D!=+Cf_d.value){
+  Cf_note.textContent='请检查起始日期。';return;
+ }
+ if(!isFinite(+Cf_dt.value)||!+Cf_dt.value){Cf_note.textContent='请输入非零的间隔天数。';return;}
+ if(mode==1 && (!Cf_J.value.trim()||!Cf_W.value.trim()||!(Math.abs(+Cf_J.value)<=180 && Math.abs(+Cf_W.value)<=90))){
+  Cf_note.textContent='请检查观测地经纬度，经度范围为 ±180°，纬度范围为 ±90°。';return;
+ }
+ aCalc(F,function(jd){
+  var time=screenTime(jd,tb);
+  return function(i,a,b){
+   var entry=selected[i/8];
+   rows.push({time:time,cells:[entry.center?Cf_source.textContent+'中心':F[i+6],entry.center?'—':F[i+5],a,b]});
+  };
+ });
+ if(!rows.length) return;
+ var coords=[['视赤经','视赤纬'],['方位角','高度角'],['平赤经','平赤纬']][mode];
+ ephemerisTable(Cf_head,Cf_rows,rows,['星名','星等'].concat(coords),function(r){return r.cells;});
+ Cf_stats.textContent=selected.length+' 项 × '+n+' 个时刻　·　间隔 '+(+Cf_dt.value)+' 天'+(mode!=2 && Cf_nsn.checked?'　·　略短周期章动':'');
+ starNote();
+}
+function starNote(){
+ if(!Cf_rows.rows.length) return;
+ var center=starCatalog.length==1 && starCatalog[0].center;
+ Cf_note.textContent=(center?'该星座仅收录中心坐标。':'')+(Cf_grid.hidden?'纯文本沿用原版地球时（TT）输出。':
+  ['视位置已计入岁差、章动、周年视差和光行差。','方位角从正北向东量起，高度角为正时计入大气折射。','平位置计入自行和岁差，不含章动。'][Cf_lx.selectedIndex]);
+}
+function starEdit(){
+ Cf_db.value=starCatalog.map(function(e){return (e.checked?'*':'')+e.line;}).join('\n');
+ Cf_error.textContent='';
+ Cf_dialog.showModal();
+}
+function starApply(){
+ var lines=Cf_db.value.split(/[#\n]/),entries=[];
+ for(var i=0;i<lines.length;i++){
+  var line=lines[i].trim();
+  if(!line) continue;
+  var fields=line.replace(/^\*/,'').split(',').map(function(v){return v.trim();});
+  Cf_error.textContent='请检查第 '+(i+1)+' 行的八个字段和坐标。';
+  if(fields.length!=8 || fields.slice(0,7).some(function(v){return !v;}) || !isFinite(+fields[5])) return;
+  for(var k=0;k<2;k++){
+   var parts=fields[k].replace(/[hms°'"+-]/g,' ').trim().split(/ +/);
+   if(parts.length!=3 || !(+parts[1]<60 && +parts[2]<60)) return;
+  }
+  var entry=starEntry(line,false),v=entry.data;
+  if(v.length!=8 || !v.slice(0,5).every(Number.isFinite) || v[0]<0 || v[0]>=2*Math.PI || Math.abs(v[1])>Math.PI/2) return;
+  entry.center=starCatalog.some(function(e){return e.center && e.line==entry.line;});
+  entries.push(entry);
+ }
+ if(!entries.length){Cf_error.textContent='请至少填写一行。';return;}
+ if(!starCustom) addOp(Cf_xk,'custom','自定义星表');
+ starCustom=entries;
+ Cf_xk.value='custom';
+ Cf_dialog.close();
+ starLoad();
 }
 
 var planetRows=[],planetMode=0,planetUnit;
@@ -1606,13 +1803,8 @@ function planetView(mode){
  ][mode]+(mode==1?'':'　距离单位为'+planetUnit+'。');
  if(mode==4) return;
  var cols=['视赤经 视赤纬 视黄经 视黄纬 地心距','站赤经 站赤纬 方位角 高度角','黄经一 黄纬一 向径一','JED 平恒星时 真恒星时 光行距 视距离'][mode].split(' ');
- var zone=planetRows[0].time.label,mixed=planetRows.some(function(r){return r.time.label!=zone;});
- var head=cols.map(function(k){return k=='JED'?'JD (TT)':k.replace('一','');});
- Cd_head.innerHTML='<tr><th>时刻'+(mixed?'':'（'+zone+'）')+'</th><th>'+head.join('</th><th>')+'</th></tr>';
- Cd_rows.innerHTML=planetRows.map(function(r){
-  return '<tr><th scope=row>'+r.time.stamp+(mixed?' '+r.time.label:'')+'</th><td>'+cols.map(function(k){return r[k];}).join('</td><td>')+'</td></tr>';
- }).join('');
- Cd_grid.scrollTop=0;
+ var labels=cols.map(function(k){return k=='JED'?'JD (TT)':k.replace('一','');});
+ ephemerisTable(Cd_head,Cd_rows,planetRows,labels,function(r){return cols.map(function(k){return r[k];});});
 }
 
 var localLines=[];
@@ -1914,6 +2106,7 @@ function showPage(pg){
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
+  if(pg==7){if(!Cf_list.firstChild) starInit();else starRun();}
   if(pg==6){if(!Ce_body.length) eventGroup(0);else eventRender();}
   if(pg==5 && !Cd_rows.firstChild) pCalc();
   if(pg==4 && !Cc_rows.firstChild) dfRS(4); //首次打开定位当天或之后首场全球日食
