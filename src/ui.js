@@ -9,6 +9,7 @@ function initCalendar(mobile){
    document.getElementById(prefix+'_'+field+(suffix||'')).value=values[field];
   }
  }
+ initYearTools();
  fill('Cb','ymdt'); fill('Cc','ymd'); fill('Cd','ymdt');
  fill('Ce','ymd'); fill('Cf','ymdt'); fill('Cp2','y');
  fill('Cp8','y'); fill('Cp9','ymd'); fill('Cp10','ym');
@@ -747,6 +748,120 @@ function getLunar(){
   };
  });
  showMessD(pick,true);
+}
+
+/**********************
+年历面页生成
+**********************/
+function initYearTools(){
+ yearTools.innerHTML='<fieldset aria-label="选择年份">'
+  +'<label><input type=text id=Cp2_y aria-label="起始年份" title="公元前 212 年可输入 B212">年</label>'
+  +'<button type=submit>转到</button>'
+  +'<button type=button onclick="getNianLi(-1)">上一年</button>'
+  +'<button type=button onclick="Cp2_y.value=new Date().getFullYear();getNianLi(0)">今年</button>'
+  +'<button type=button onclick="getNianLi(1)">下一年</button>'
+  +'</fieldset>'
+  +'<fieldset class="year-mode" aria-label="年历显示方式">'
+  +'<button type=button id="yearClock" aria-pressed="true" onclick="yearMode(true)">时刻</button>'
+  +'<button type=button id="yearGanzhi" aria-pressed="false" onclick="yearMode(false)">干支</button>'
+  +'</fieldset>'
+  +'<fieldset aria-label="多年连看">'
+  +'<label>连续 <input type=text inputmode=numeric aria-label="连续年数" id=Cp2_n value=2 title="1 至 500 年" onkeydown="if(event.key==\'Enter\'){event.preventDefault();getNianLiN()}"> 年</label>'
+  +'<button type=button onclick="getNianLiN()">查看多年</button>'
+  +'</fieldset>';
+}
+var yearCount=1;
+function yearMode(clock){
+ var old=yearClock.getAttribute('aria-pressed')=='true';
+ if(clock==old) return;
+ yearClock.setAttribute('aria-pressed',clock);
+ yearGanzhi.setAttribute('aria-pressed',!clock);
+ if(!renderYears(0,yearCount,true)){
+  yearClock.setAttribute('aria-pressed',old);
+  yearGanzhi.setAttribute('aria-pressed',!old);
+ }
+}
+function getNianLi(dy){ renderYears(dy,1,false); }
+function getNianLiN(){ renderYears(0,Number(Cp2_n.value),false); }
+function renderYears(offset,count,keepScroll){
+ yearError.textContent='';
+ if(!Number.isInteger(count) || count<1 || count>500){
+  yearError.textContent='连续年数请输入 1 至 500 的整数。';Cp2_n.select();return false;
+ }
+ var text=Cp2_y.value.trim();
+ if(!/^(?:-?|[Bb*])[0-9]+$/.test(text)){
+  yearError.textContent='请输入年份。公元前 212 年可输入 B212。';Cp2_y.select();return false;
+ }
+ var y=year2Ayear(text);
+ if(y==-10000) return false;
+ y+=offset;
+ if(y< -4712 || y+count-1>9999){
+  yearError.textContent='请将起止年份设在公元前 4713 年至公元 9999 年之间。';return false;
+ }
+ var clock=yearClock.getAttribute('aria-pressed')=='true', html=[];
+ for(var i=0;i<count;i++) html.push(yearSheet(y+i,clock));
+ Cp2_y.value=Ayear2year(y);
+ yearCount=count;
+ Cal7.innerHTML=html.join('');
+ if(!keepScroll){
+  if(!calendarMobile) appWork.scrollTop=0;
+  else if(yearTools.getBoundingClientRect().top<0) yearTools.scrollIntoView();
+ }
+ return true;
+}
+
+// 沿用原年历的冬至分年和朔、气归日，分列显示排历日期与今算时刻。
+function yearSheet(y,clock){
+ SSQ.calcY(int2((y-2000)*365.2422+180));
+ var rows=[],different=false;
+ function dateText(str){
+  var year=Number(str.slice(0,5));
+  var prefix=year==y?'':year<y?'上年':'次年';
+  if(prefix) prefix=calendarMobile?'<small>'+prefix+'</small>':prefix+' ';
+  return prefix+str.substr(6,5);
+ }
+ function event(day,first,name){
+  var jd=day+J2000, date=dateText(JD.JD2str(jd)),detail;
+  if(clock){
+   var exact=name?obb.qi_accurate2(day):obb.so_accurate2(day);
+   var stamp=civilTime.beijing(exact);
+   detail='<time>'+stamp.slice(-8)+'</time>';
+   if(int2(exact+0.5)!=day){
+    different=true;
+    detail='<span class="different"><small>'+dateText(stamp)+'</small>'+detail+'</span>';
+   }
+  }else{
+   var index=((jd%60)+60)%60;
+   detail=(name?obb.rmc[day-first]+' ':'')+obb.Gan[(index+9)%10]+obb.Zhi[(index+1)%12];
+  }
+  return '<div class="year-event">'+(name?'<b>'+name+'</b>':'')+
+   '<time class="year-date">'+date+'</time><span class="year-detail">'+detail+'</span></div>';
+ }
+ for(var i=0;i<14 && SSQ.HS[i+1]<=SSQ.ZQ[24];i++){
+  var first=SSQ.HS[i],leap=SSQ.leap && i==SSQ.leap,terms=[];
+  for(var j=-2;j<24;j++){
+   var qi=j==-2?SSQ.ZQ.pe2:j==-1?SSQ.ZQ.pe1:SSQ.ZQ[j];
+   if(qi>=first && qi<SSQ.HS[i+1]) terms.push(event(qi,first,obb.jqmc[(j+24)%24]));
+  }
+  var month=(leap?'闰':'')+SSQ.ym[i]+'月',size=SSQ.dx[i]>29?'大':'小';
+  rows.push('<tr'+(leap?' class="leap"':'')+'><th scope="row">'+month+
+   (calendarMobile?'<small>'+size+'月</small></th>':'</th><td>'+size+'</td>')+
+   '<td>'+event(first,first,'')+'</td><td><div class="terms">'+terms.join('')+'</div></td></tr>');
+ }
+ var heading=y>0?y+' 年历谱':'公元前 '+(1-y)+' 年历谱';
+ var zone=clock?yearZone():'日干支';
+ if(calendarMobile) zone=zone.replace(/（.*）/,'<span class="year-cutover">$&</span>');
+ var columns=calendarMobile?'<col style="width:17%"><col style="width:25%">':
+  '<col style="width:10%"><col style="width:7%"><col style="width:23%">';
+ var firstTitle=clock?'合朔时刻':'日干支',termTitle=clock?'交节时刻':'农历日期与日干支';
+ return '<section class="year-sheet"><div class="year-heading"><strong>'+heading+'</strong><span>'+
+  rows.length+' 个农历月　·　'+zone+'</span></div>'+
+  '<table class="year-table"><colgroup>'+columns+'<col></colgroup>'+
+  '<thead><tr><th>农历月</th>'+(calendarMobile?'':'<th>大小</th>')+
+  '<th>'+(calendarMobile?(clock?'初一 · 朔':'初一干支'):'初一 · '+firstTitle)+'</th>'+
+  '<th>节气 · '+termTitle+'</th></tr></thead>'+
+  '<tbody>'+rows.join('')+'</tbody></table><div class="year-note">从上年冬至所在月起，至本年冬至所在月之前。'+
+  (different?'<span style="color:var(--red)">红字表示今算日期与排历日期不同。</span>':'')+'</div></section>';
 }
 
 function changeYear(ud){ //跳到上(或下)一年

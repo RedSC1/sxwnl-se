@@ -416,6 +416,68 @@
  .side-tips li { margin-bottom: 3px; }
  .tip-em { color: var(--red); font-weight: 700; }
 
+ /* 年历：复用两端的年月控件和历谱，竖屏把同月节气分行显示。 */
+ .year-tools {
+  padding:6px; border:1px solid #9ebdb9; border-radius:4px;
+  background:linear-gradient(#fafdfe,#e9f4f2 49%,#dcece9 50%,#edf6f4);
+  box-shadow:inset 0 1px white,0 1px 2px #18474518;
+  display:grid; grid-template-columns:auto 1fr; gap:6px 8px; margin:0;
+ }
+ .year-tools fieldset,.year-tools label { display:flex; align-items:center; margin:0; gap:4px; padding:0; border:0; min-width:0; white-space:nowrap; }
+ .year-tools fieldset:first-child { grid-column:1/-1; }
+ .year-tools fieldset:last-child { justify-content:flex-end; }
+ .year-tools input { text-align:center; font-size:16px; font-weight:600; padding:2px; height:34px; }
+ #Cp2_y { width:64px; }
+ #Cp2_n { width:41px; }
+ .year-tools button { flex:1; min-height:34px; padding:3px 5px; white-space:nowrap; }
+ .year-tools .year-mode { gap:0; }
+ .year-mode button { width:54px; border-radius:0 3px 3px 0; }
+ .year-mode button:first-child { border-radius:3px 0 0 3px; }
+ .year-mode button[aria-pressed=true] {
+  color:white; border-color:#05494c; background:linear-gradient(#168287,#096266 49%,#05494c 50%,#085d61);
+  box-shadow:inset 0 1px #ffffff60; text-shadow:0 1px #033;
+ }
+ #yearError:not(:empty) { padding:7px; color:var(--red); }
+ .year-sheet { margin-top:8px; border:1px solid #94b5b2; background:white; }
+ .year-heading {
+  display:flex; align-items:center; justify-content:space-between; padding:7px 9px; gap:6px;
+  background:linear-gradient(#178287,#07585c 49%,#044548 50%,#096368);
+  color:white; box-shadow:inset 0 1px #ffffff65; text-shadow:0 1px #003839;
+ }
+ .year-heading strong { font-size:15px; white-space:nowrap; }
+ .year-heading span { font-size:12px; line-height:1.5; text-align:right; }
+ .year-cutover { display:inline-block; white-space:nowrap; }
+ .year-table { width:100%; border-collapse:collapse; table-layout:fixed; text-align:center; }
+ .year-table th,.year-table td { padding:0; border-right:1px solid #d2e5e3; vertical-align:middle; }
+ .year-table tr>:last-child { border-right:none; }
+ .year-table tr { border-bottom:1px solid #c7deda; }
+ .year-table thead { color:var(--teal-dark); background:linear-gradient(#f5fcfb,#d4eae7); font-size:12px; }
+ .year-table thead th { height:30px; }
+ .year-table tbody th { color:var(--teal); line-height:1.5; }
+ .year-table tbody th small { display:block; font-weight:normal; font-size:11px; color:#486663; }
+ .year-table tbody tr:nth-child(even) { background:#f3f9f8; }
+ .year-table tbody tr.leap { background:linear-gradient(#fff7e4,#ffedbf); }
+ .year-table .leap th { color:#884f00; }
+ .year-event { display:grid; justify-items:center; align-items:center; padding:4px 0; line-height:1.55; }
+ .terms .year-event { grid-template-columns:22% 35% 43%; min-height:29px; }
+ .terms .year-event+.year-event { border-top:1px solid #e0edeb; }
+ .year-event b { color:#07585c; }
+ .year-event time { font:13px/1.5 ui-monospace,Consolas,Menlo,monospace; white-space:nowrap; }
+ .year-date small { display:block; font:11px/1.2 sans-serif; color:#536e6d; }
+ .year-detail { color:#304d4d; white-space:nowrap; }
+ .year-event .different,.year-event .different small { color:var(--red); font-weight:600; }
+ .year-event .different small { display:block; font-size:11px; }
+ .year-note { padding:7px; color:#476765; font-size:12px; background:#f6fbfa; text-align:left; }
+ @media(max-width:365px){
+  .year-tools { padding:4px; gap:5px 4px; }
+  .year-tools fieldset,.year-tools label { gap:2px; }
+  .year-tools button { padding-inline:2px; font-size:12px; }
+  .year-mode button { width:44px; }
+  .year-table,.year-table time { font-size:12px; }
+  .year-heading { flex-wrap:wrap; gap:1px 4px; }
+  .year-heading span { margin-left:auto; }
+ }
+
  /* Feature toolbars & mobile stacking */
  .ctrl-bar {
   background: var(--teal-pale);
@@ -728,15 +790,9 @@
 
 <!--年历表-->
 <tr id=page2 style="display:none"><td class=dBot2>
-  <div class="ctrl-bar">
-   公元<input type=text size=4 id=Cp2_y value=2008>年<label><input type=checkbox id=Cp2_tg checked>时刻/干支</label>
-   <input type=button onclick="getNianLi(0)"  value="确定">
-   <input type=button onclick="getNianLi(-1)" value="年↑">
-   <input type=button onclick="getNianLi(1)"  value="年↓"><br>
-   年数<input type=text size=2 id=Cp2_n value=2>
-   <input type=button onclick="getNianLiN()"  value="多年">
-  </div>
-  <div id=Cal7 class="mono-out"></div>
+  <form id=yearTools class="year-tools" onsubmit="getNianLi(0);return false"></form>
+  <div id="yearError" role="alert"></div>
+  <div id="Cal7"></div>
 </td></tr>
 
 <!--日月食图表-->
@@ -1167,7 +1223,7 @@ function showPage(pg){
    nb = document.getElementById('nav_'+i);
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
-  if(pg==2) getNianLi(0); //年历
+  if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
   if(pg==3) tu_calc(2); //图表
 }
 /********************
@@ -1212,32 +1268,6 @@ function renderCalendarMonth(){
 }
 
 getLunar(); //调用月历页面生成函数
-
-/**********************
-年历面页生成
-**********************/
-function mobileYear(y){
- var clock=Cp2_tg.checked;
- var body=clock?nianLiHTML(y,''):nianLi2HTML(y);
- return Ayear2year(y)+'年'+(clock?' · '+yearZone():'')+'<br>'+body;
-}
-function getNianLi(dy){ //dy起始年份偏移数
- y=year2Ayear(Cp2_y.value);  if(y==-10000) return;         //检查输入值
- y+=dy;                      Cp2_y.value = Ayear2year(y); //加上偏移年数
- if(y<-10000) { alert('到底了'); return; } //检查输入值
- Cal7.innerHTML=mobileYear(y);
-}
-function getNianLiN(){ //dy起始年份偏移数
- y=year2Ayear(Cp2_y.value);
- if(y==-10000) return; //检查输入值
- n=Cp2_n.value-0;
- if(n<1||n>500) {alert("超出范围"); return;}
- var i,s='';
- for(i=0;i<n;i++){
-  s+=mobileYear(y+i);
- }
- Cal7.innerHTML = s;
-}
 
 tick();
 </script>
