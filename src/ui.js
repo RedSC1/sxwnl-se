@@ -9,6 +9,7 @@ function initCalendar(mobile){
    document.getElementById(prefix+'_'+field+(suffix||'')).value=values[field];
   }
  }
+ initEclipse(mobile);
  initYearTools();
  fill('Cb','ymdt'); fill('Cc','ymd'); fill('Cd','ymdt');
  fill('Ce','ymd'); fill('Cf','ymdt'); fill('Cp2','y');
@@ -265,9 +266,9 @@ function pCalc(xm){ //行星星历计算
 function zb_calc(){ //即时坐标计算
   if(Cal_pause.checked) return;
 
-  var jd=nowTD();
-  msc.calc(jd, Cb_J.value/radd, Cb_W.value/radd,0); //传入力学时间(J2000.0起算)
-  Cal_zb.innerHTML = msc.toHTML(0);
+  var jd=nowTD(), live=Object.create(msc); // 实时坐标不覆盖切图时使用的推演坐标
+  live.calc(jd, Cb_J.value/radd, Cb_W.value/radd,0); //传入力学时间(J2000.0起算)
+  Cal_zb.innerHTML = live.toHTML(0);
 }
 
 function zxsCopy(J,W){ //复制某时刻中心食地标，并计算该处日食
@@ -978,4 +979,90 @@ function initControls(){
    });
   });
  });
+}
+
+// 两端共用食象、天空、地图和时间轴。移动版切图只改变可见性，保留推演状态。
+function initEclipse(mobile){
+ var panel=document.getElementById('ec');
+ panel.insertAdjacentHTML('beforeend',
+  '<div class="ec-input">'
+  +'<div><input aria-label="年" id=Cb_y type=text size=5 value=2008>年<input aria-label="月" id=Cb_m type=text size=2 value=8>月<input aria-label="日" id=Cb_d type=text size=2 value=1>日 <input aria-label="时刻" id=Cb_t type=text size=8 value="18:17:15"></div>'
+  +'<div><select aria-label="时间基准" id=Cb_ut onchange="tu1.retime()"></select>'
+  +'<button onclick="tu_calc(2)">确定</button></div>'
+  +'<div><label>经度 <input id=Cb_J type=text size=10 value=0></label><label>纬度 <input id=Cb_W type=text size=9 value=0></label><label>海拔 <input id=Cb_high type=text size=3 value=0> km</label></div>'
+  +'</div>'
+  +'<button type="button" id="ecOpenData" aria-haspopup="dialog" aria-controls="ecData" onclick="tu1.stop();ecDataStamp.textContent=ecStamp.textContent;ecData.showModal()">日月坐标、食分与界线表…</button>'
+  +'<details><summary>朔望定位与绘图设置</summary>'
+  +'<div class="ec-input">'
+  +'<div><button onclick="tu_calc(4)">上一朔</button><button onclick="tu_calc(5)">朔</button><button onclick="tu_calc(6)">下一朔</button></div>'
+  +'<div><button onclick="tu_calc(7)">上一望</button><button onclick="tu_calc(8)">望</button><button onclick="tu_calc(9)">下一望</button></div>'
+  +'<label><input id=Cb_nasa type=checkbox onchange="tu_calc(2)">NASA 视径</label>'
+  +'<label><input id=Cb_bei type=checkbox onchange="tu1.redraw()">南向上</label>'
+  +'<label><input id=Cb_sjzb type=checkbox onchange="tu1.redraw()">时角坐标</label>'
+  +'<label><input id=Cb_phSave type=checkbox checked onchange="tu1.redraw()">日食路径</label>'
+  +'<label><input id=ecSubpoints type=checkbox onchange="tu1.refreshMap()">食时显示日月下点</label>'
+  +'</div>'
+  +'</details>'
+  +'<div id="ecError" role="alert"></div>'
+  +'<div class="ec-title"><strong id="ecTitle"></strong><span id="ecStamp"></span></div>'
+  +'<div class="ec-views">'
+  +'<section id="ecFocus"><h4><span id="ecLabel">食象</span>'
+  +'<span id="ecModes" role="group" aria-label="推演范围" hidden><button id="ecLocal" onclick="tu1.setScope(false)">当地过程</button><button id="ecWorld" onclick="tu1.setScope(true)">全球过程</button></span>'
+  +'</h4><canvas id="Can1" width="600" height="440" aria-label="日月食放大图"></canvas><div id="ecNote"></div></section>'
+  +'<section><h4 id="ecSkyTitle">当地天空</h4><canvas id="ecSky" width="520" height="440" aria-label="日月方位与高度"></canvas><div id="ecAlt"></div></section>'
+  +'<section><h4><span id="ecMapTitle">世界地图</span> <button id="ecProjection" onclick="tu1.toggleMap()">切换球形</button><label id="ecFollow" hidden><input type="checkbox" id="ecLock" onchange="tu1.follow(this.checked)">跟随</label></h4><canvas id="ecMap" tabindex="0" role="button" title="点击放大地图" onclick="tu1.zoom()" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();tu1.zoom()}" width="760" height="440" aria-label="观测地与日月食地图"></canvas><div id="ecLegend"></div></section>'
+  +'</div>'
+  +'<dialog id="ecZoom" aria-labelledby="ecZoomTitle" onclose="tu1.refreshMap()">'
+  +'<header><strong id="ecZoomTitle"></strong><span id="ecZoomStamp"></span><button onclick="ecZoom.close()">关闭</button></header>'
+  +'<div id="ecZoomView"><canvas id="ecLarge" aria-label="放大的食象地图"></canvas><div id="ecZoomInfo"></div></div>'
+  +'<footer>'
+  +'<button type="button" id="ecZoomProjection" onclick="tu1.toggleMap()">切换平面</button>'
+  +'<label id="ecLunarOpt" hidden><input type="checkbox" id="ecLunarLines" checked onchange="tu1.refreshMap()">各阶段月出月落线</label>'
+  +'<label id="ecZoomFollow"><input type="checkbox" id="ecZoomLock" onchange="tu1.follow(this.checked)"><span id="ecFollowLabel">跟随食中心</span></label>'
+  +'<label id="ecMagOpt" style="color:#005899"><input type="checkbox" id="ecMag" checked onchange="tu1.refreshMap()">等食分线</label>'
+  +'<label id="ecHourOpt" style="color:#14602e"><input type="checkbox" id="ecHour" checked onchange="tu1.refreshMap()">食甚等时线（UT1）</label>'
+  +'</footer>'
+  +'<footer><button id="ecZoomPlay" onclick="tu1.play();tu1.refreshMap()">播放</button><input id="ecZoomSlider" type="range" min="0" max="10000" aria-label="大图推演时刻" oninput="tu1.scrub(this.value)"><button id="ecZoomPeak" onclick="tu1.peak()">跳到食甚</button></footer>'
+  +'</dialog>'
+  +'<div id="ecTime">'
+  +'<div class="ec-input">'
+  +'<div><button id="ecPlay" onclick="tu1.play()">播放</button><button id="ecMax" onclick="tu1.peak()">跳到食甚</button></div>'
+  +'<div><button onclick="tu_calc(1)">后退</button><label>步长 <input type=text id=Cb_step size=4 value=300> 秒</label><button onclick="tu_calc(3)">前进</button></div>'
+  +'<span id="ecRange"></span>'
+  +'</div>'
+  +'<input id="ecSlider" type="range" min="0" max="10000" step="1" aria-label="推演时刻" oninput="tu1.scrub(this.value)">'
+  +'<div id="ecScopeHint" role="status"></div><div id="ecMarks"></div>'
+  +'</div>'
+  +'<dialog id="ecData" aria-labelledby="ecDataTitle">'
+  +'<header class="year-heading"><strong id="ecDataTitle">日月坐标、食分与界线表</strong>'
+  +'<span id="ecDataStamp"></span><button type="button" autofocus onclick="ecData.close()">关闭</button>'
+  +'</header>'
+  +'<div id=Cb_zb></div>'
+  +'<div class="ec-data"><div><label><input id=Cal_pause type=checkbox checked onchange="if(this.checked)tu1.redraw()">坐标跟随推演（取消则显示此刻）</label><div id=Cal_zb></div></div>'
+  +'<div id=Cb_b2></div><div id=Cb_b1></div></div>'
+  +'</dialog>');
+ if(!mobile) return;
+ var settings=panel.querySelector('details'),inputs=panel.querySelector('.ec-input');
+ settings.querySelector('summary').textContent='位置、朔望与绘图设置';
+ settings.querySelector('.ec-input').prepend(inputs.lastElementChild);
+ inputs.lastElementChild.appendChild(ecOpenData);
+ ecOpenData.textContent='坐标与界线表…';
+ var views=panel.querySelector('.ec-views');
+ ecModes.className='year-mode';
+ views.before(ecModes,ecTabs);
+ eclipseView(0);
+}
+
+function seekEclipse(dir){
+ var mode=ecSearch.selectedIndex;
+ tu1.seek(mode==2?1:0,dir,mode==1);
+}
+
+function eclipseView(index){
+ var sections=document.querySelectorAll('#ec .ec-views section');
+ for(var i=0;i<sections.length;i++){
+  sections[i].hidden=i!=index;
+  ecTabs.children[i].setAttribute('aria-pressed',i==index);
+ }
+ if(tu1.jd!=null) tu1.drawViews();
 }
