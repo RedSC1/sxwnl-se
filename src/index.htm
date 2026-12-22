@@ -777,19 +777,64 @@
   .cycle .year-mode button { padding-inline:5px; }
   .cycle .year-tools { padding-inline:5px; }
  }
- #Cal6 {
-  background: #F9FCFC;
-  border: 1px solid var(--border-soft);
-  border-left: 3px solid var(--teal);
-  padding: 9px 11px;
-  margin-top: 8px;
-  font-family: ui-monospace, Consolas, Menlo, monospace;
-  font-size: 13px;
-  line-height: 1.7;
-  white-space: nowrap;
-  overflow-x: auto;
+ /* 八字 */
+ #Cml_y { width:58px; }
+ #Cml_m,#Cml_d { width:32px; }
+ #Cml_his { width:78px; }
+ #bzInfo { min-height:25px; padding:0 4px; color:#365f5f; }
+ #bzInfo span:last-child { margin-left:auto; font-variant-numeric:tabular-nums; }
+ #bzInfo label { margin:0; color:#864608; }
+ #bzError:empty { display:none; }
+ #bzError:not(:empty) { padding:10px; border:1px solid #d4b66d; color:#8c3906; background:#fff6d7; }
+ #bzBasis { display:flex; align-items:center; }
+ #bzBasis button { padding-inline:7px; }
+ #bzBasis button:not(:first-child):not(:last-child) { border-radius:0; }
+ #Cal6[hidden],#bzRepeat[hidden] { display:none; }
+ #Cal6 { display:grid; grid-template-rows:minmax(220px,1fr) auto auto; flex:1; gap:8px; }
+ #bzMain { display:grid; grid-template-columns:1.15fr 1fr; grid-template-rows:minmax(0,1fr); gap:8px; }
+ #bzMain .year-sheet { display:grid; grid-template-rows:auto minmax(0,1fr); }
+ #Cal6 table { table-layout:fixed; width:100%; text-align:center; border-spacing:0; font-size:13px; font-variant-numeric:tabular-nums; }
+ #bzMain table { height:100%; }
+ #Cal6 .year-heading { min-height:32px; }
+ #Cal6 th,#Cal6 td { padding:2px 4px; border-right:1px solid #d3e5e3; border-bottom:1px solid #d3e5e3; }
+ #Cal6 tr>:last-child { border-right:none; }
+ #Cal6 tr:last-child>* { border-bottom:none; }
+ #Cal6 th { background:linear-gradient(#f6fcfc,#d9eeeb); color:#07585c; }
+ #bzPillars tr:first-child th { height:31px; }
+ #bzPillars th:first-child { width:55px; }
+ #bzPillars td { background:linear-gradient(#fff,#f5faf9); }
+ #bzPillars b { font:700 clamp(30px,6.8cqh,46px)/1.25 "Songti SC","SimSun",serif; vertical-align:middle; }
+ #bzPillars small { margin-left:5px; font-size:12px; }
+ #bzPillars .wood { color:#247044; }
+ #bzPillars .fire { color:#b93224; }
+ #bzPillars .earth { color:#88502c; }
+ #bzPillars .metal { color:#916409; }
+ #bzPillars .water { color:#1b6194; }
+ #bzTimes th { width:35%; font-weight:500; }
+ #bzTimes tr:nth-child(even) { background:#f4f9f9; }
+ #bzTimes .current td,#bzHours .current { background:linear-gradient(#fff6d6,#ffdd85); color:#743700; font-weight:bold; }
+ #Cal6 #bzHours { display:block; }
+ #bzHours th { height:28px; }
+ #bzHours td { height:clamp(30px,7cqh,45px); font-size:16px; font-weight:600; }
+ #bzHours .next { color:#567776; background:#eff6f5; }
+ #bzHours .current { box-shadow:inset 0 0 0 1px #ca8b16; }
+ #Cal6 .local-note { text-align:center; }
+ @container (max-width:880px) {
+  #bzForm { padding-inline:5px; }
+  #bzForm fieldset,#bzForm label { gap:2px; }
+  #bzForm button { padding-inline:6px; }
+  #bzPillars small { margin-left:2px; }
  }
- #Cal6 i { font-style: normal; }
+ @container (max-height:415px) {
+  #page11 .local-sheet { min-height:300px; gap:4px; }
+  #bzForm { padding-block:4px; }
+  #Cal6 { gap:4px; grid-template-rows:minmax(168px,1fr) auto auto; }
+  #Cal6 .year-heading { min-height:25px; padding-block:2px; }
+  #Cal6 th,#Cal6 td { padding-block:0; font-size:12px; line-height:1.25; }
+  #Cal6 #bzHours th { height:21px; }
+  #Cal6 #bzHours td { height:25px; font-size:14px; }
+  #Cal6 .local-note { padding-block:2px; }
+ }
  #GJ2_out table { border-collapse: collapse; margin-top: 8px; width: 100%; }
  #GJ2_out td {
   border: 1px solid var(--border-soft);
@@ -840,9 +885,8 @@
  .ctrl-bar input[type=button] { margin:2px 2px; }
  .app-main textarea { display:block; margin:8px 0; }
  .app-main textarea::placeholder { color:#506d6c; }
- #Cal6:empty::before { content:"输入出生时间和经度后点击「确定」，或点击「此刻」使用当前时间。"; }
  #GJ2_out:empty::before { content:"选择上方的圆周率算法查看计算过程。"; }
- .mono-out:empty, #Cal6:empty {
+ .mono-out:empty {
   padding:18px 12px; text-align:center; border:1px solid #c0d3d1;
   background:#f7fbfa; color:#496565; font:inherit;
  }
@@ -1520,16 +1564,46 @@
 
 <!--命理八字-->
 <tr id=page11 style="display:none"><td class=dBot2 colspan=2>
- <div class="ctrl-bar">
- 经度 <input id=Cp11_J type=text size=10 value="0"> 公元
- <input type=text id=Cml_y size=4 maxlength=5 value='2008'>年
- <input type=text id=Cml_m size=2 maxlength=2 value='01'>月
- <input type=text id=Cml_d size=2 maxlength=2 value='01'>日
- <input type=text id=Cml_his size=8 value='12:00:00'>
- <input type=button value="确定" onclick='ML_calc()'>
- <input type=button value="此刻" onclick='ML_settime()'>
+<div class=local-sheet>
+ <form id=bzForm class=year-tools onsubmit="bzRun();return false">
+  <fieldset>
+   <input type=text id=Cml_y aria-label="年" required>年<input type=text id=Cml_m aria-label="月" required maxlength=2>月<input type=text id=Cml_d aria-label="日" required maxlength=2>日
+   <input type=text id=Cml_his aria-label="钟表时间" required>
+   <select id=Cml_zone aria-label="输入时区" onchange="bzRun()"><option value=0>所选时区</option><option value=3>固定东八区</option><option value=1>UTC / UT1</option></select>
+  </fieldset>
+  <label>经度 <input id=Cp11_J type=text required title="东经为正，西经为负">°</label>
+  <fieldset><button class=local-run>排盘</button><button type=button onclick="bzNow()">此刻</button></fieldset>
+ </form>
+ <div class=local-actions id=bzInfo>
+  排盘依据 <div id=bzBasis class=year-mode role=group aria-label="排盘依据">
+   <button onclick="bzMode(0)">真太阳时</button><button onclick="bzMode(1)">平太阳时</button><button onclick="bzMode(2)">钟表时间</button><button onclick="bzMode(3)">北京时间</button>
+  </div>
+  <span id=bzZone></span>
+  <label id=bzRepeat hidden>重复时刻 <select id=bzFold onchange="bzRun()"></select></label>
+  <span id=bzDate></span>
  </div>
- <div id=Cal6></div>
+ <div id=bzError role=alert></div>
+ <div id=Cal6>
+  <div id=bzMain>
+   <section class=year-sheet>
+    <div class=year-heading><strong>四柱</strong><span id=bzDay></span></div>
+    <div><table id=bzPillars aria-label="四柱干支">
+     <tbody><tr><th>四柱</th><th>年柱</th><th>月柱</th><th>日柱</th><th>时柱</th></tr>
+     <tr><th>天干</th></tr><tr><th>地支</th></tr></tbody>
+    </table></div>
+   </section>
+   <section class=year-sheet>
+    <div class=year-heading><strong>时间换算</strong><span id=bzLon></span></div>
+    <div><table id=bzTimes aria-label="时间换算"></table></div>
+   </section>
+  </div>
+  <section class=year-sheet id=bzHours>
+   <div class=year-heading><strong>全天时辰</strong><span><b id=bzHoursMode></b> · 金色为所选时辰，末列为次日子时</span></div>
+   <table aria-label="各时辰起点及干支"><tbody id=bzSlots></tbody></table>
+  </section>
+  <div class=local-note>立春换年，交节换月。日柱和时柱按<b id=bzRule></b>排定，子初（23:00）换日。</div>
+ </div>
+</div>
 </td></tr>
 
 <!--工具-->
@@ -1621,6 +1695,107 @@
 <script language=javascript>
 
 initCalendar(false);
+
+var bzReady=false,bzFoldKey='',bzBasisIndex=0;
+function bzMode(index){
+ bzBasisIndex=index;
+ bzRun();
+}
+function bzNow(){
+ var ms=Date.now(),tb=+Cml_zone.value;
+ var h=tb==0?zoneOfs(ms/86400000-10957.5):tb==3?8:0;
+ var d=new Date(ms+Math.round(h*3600000));
+ Cml_y.value=d.getUTCFullYear();Cml_m.value=twoDigits(d.getUTCMonth()+1);Cml_d.value=twoDigits(d.getUTCDate());
+ Cml_his.value=d.toISOString().slice(11,19);
+ bzReady=true;
+ bzRun(h);
+}
+function bzTime(day){
+ return JD.JD2str(J2000+Math.round(day*86400)/86400).trim();
+}
+function bzDelta(seconds){
+ var n=Math.round(Math.abs(seconds));
+ return (seconds<0?'−':'+')+[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(twoDigits).join(':');
+}
+function bzChar(ch){
+ var i=['甲乙寅卯','丙丁巳午','戊己辰戌丑未','庚辛申酉','壬癸亥子'].findIndex(function(s){return s.includes(ch);});
+ return '<td class='+['wood','fire','earth','metal','water'][i]+'><b>'+ch+'</b><small>'+'木火土金水'[i]+'</small></td>';
+}
+function bzRun(preferred){
+ cycleButtons(bzBasis,bzBasisIndex);
+ var basis=bzBasis.children[bzBasisIndex].textContent;
+ bzRule.textContent=bzHoursMode.textContent=basis;
+ var y=cycleYear(Cml_y),m=+Cml_m.value,d=+Cml_d.value,lon=+Cp11_J.value,tb=+Cml_zone.value;
+ var jd=JD.JD(y,m,d),check=JD.DD(jd);
+ var raw=Cml_his.value.trim(),parts=raw.match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/)||raw.match(/^(\d\d)(\d\d)(\d\d)?$/);
+ var region=tb==0?Sel_dq.selectedOptions[0].text:tb==3?'固定东八区':'零时区';
+ bzZone.textContent=region;
+ bzDate.textContent=bzError.textContent='';
+ bzRepeat.hidden=Cal6.hidden=true;
+ if(!Number.isFinite(y)||!Number.isInteger(m)||!Number.isInteger(d)||check.Y!=y||check.M!=m||check.D!=d){
+  bzError.textContent='请检查日期，公元前 212 年可输入 B212。';return;
+ }
+ if(!parts || +parts[1]>23 || +parts[2]>59 || +parts[3]>60){
+  bzError.textContent='请按时、分、秒输入，例如 08:30:00。';return;
+ }
+ if(!Cp11_J.value.trim()||!(Math.abs(lon)<=180)){
+  bzError.textContent='经度应在 −180° 至 180° 之间，东经为正，西经为负。';return;
+ }
+ var leap=+parts[3]==60;
+ var wall=jd-J2000+(+parts[1]*3600+parts[2]*60+(+parts[3]||0)-(leap?1:0))/86400;
+ var options=bzOffsets(wall,tb);
+ if(!options.length){
+  bzError.textContent='所选时区在这一天拨快了时钟，输入的当地时间不存在。请核对钟表时间。';return;
+ }
+ var key=[wall,tb,Sel_dq.tz].join('|'),index=key==bzFoldKey?bzFold.selectedIndex:0;
+ bzFoldKey=key;
+ if(preferred!=null) index=options.indexOf(preferred);
+ bzFold.length=0;
+ options.forEach(function(h,i){addOp(bzFold,i,(i?'第二次':'第一次')+'（'+offsetStr('UTC',h)+'）');});
+ bzFold.selectedIndex=Math.max(0,index);
+ bzRepeat.hidden=options.length<2;
+ var h=options[bzFold.selectedIndex],clock=wall-h/24;
+ var tt=civilTime.fromClock(clock,leap);
+ if(!Number.isFinite(tt)){bzError.textContent='该时刻与闰秒表不符，请核对秒数。';return;}
+ var utc=civilTime.utc(tt),ut=utc?tt-dt_T(tt):clock;
+ var label=offsetStr(utc?'UTC':'UT1',h);
+ var fallback=tb==0 && (y<cs_tzY0 || !Sel_dq.tz || !tzQuery(clock,Sel_dq.tz,'longOffset'));
+ bzZone.textContent=region+' · '+label+(fallback?'（采用标准时差）':tb==0 && h!=+Sel_dq.v?'（按当日时差）':'');
+ bzDate.hidden=options.length>1;
+ bzDate.textContent='儒略日数 '+Math.floor(jd+.5)+'　距 J2000 '+(Math.floor(jd+.5)-J2000)+' 天';
+ var ob={},J=lon/radd;
+ obb.mingLiBaZi(ut,J,ob);
+ // 与原版用同一均时差公式，按未舍入的真太阳时判断换日。
+ var eq=pty_zty2((ut+dt_T(ut))/36525),mean=ut+J/pi2,solar=ut+(eq+J/pi2);
+ // 年月柱始终按同一瞬间的太阳视黄经计算，仅替换日时柱的时制。
+ var beijing=clock+8/24,basisDay=[solar,mean,wall,beijing][bzBasisIndex];
+ var shifted=basisDay+13/24,day=Math.floor(shifted),slot=int2((shifted-day)*12);
+ if(bzBasisIndex>=2){
+  // 钟面输入精确到整秒，避免整点因浮点误差落在上一个时辰。
+  var seconds=Math.round(basisDay*86400)+46800;
+  day=Math.floor(seconds/86400);
+  slot=Math.floor((seconds-day*86400)/7200);
+ }
+ if(bzBasisIndex) obb.mingLiDayHour(day,slot,ob);
+ bzDay.textContent='干支日对应 '+bzTime(day).slice(0,-9);
+ bzLon.textContent=(lon<0?'西经 ':'东经 ')+Math.abs(lon)+'°';
+ var pillars=[ob.bz_jn,ob.bz_jy,ob.bz_jr,ob.bz_js];
+ ['天干','地支'].forEach(function(title,i){
+  bzPillars.rows[i+1].innerHTML='<th scope=row>'+title+'</th>'+pillars.map(function(p){return bzChar(p[i]);}).join('');
+ });
+ var times=[['钟表时间',leap?civilTime.formatUTC(utc,h):bzTime(wall),2],
+  ['北京时间 '+(utc?'UTC':'UT1')+'+8',leap?civilTime.formatUTC(utc,8):bzTime(beijing),3],
+  ['世界时 UT1',bzTime(ut)],['经度时差',bzDelta(lon*240-h*3600)],
+  ['地方平太阳时',bzTime(mean),1],['均时差',bzDelta(eq*86400)],['真太阳时',bzTime(solar),0]];
+ bzTimes.innerHTML=times.map(function(r){return '<tr'+(r[2]===bzBasisIndex?' class=current':'')+'><th scope=row>'+r[0]+'</th><td>'+r[1]+'</td></tr>';}).join('');
+ var heads='',cells='';
+ ob.bz_JS.replace(/<[^>]+>/g,'').trim().split(/\s+/).forEach(function(p,i){
+  heads+='<th>'+twoDigits((23+i*2)%24)+':00</th>';
+  cells+='<td class="'+(i==slot?'current':i==12?'next':'')+'">'+p+'</td>';
+ });
+ bzSlots.innerHTML='<tr>'+heads+'</tr><tr>'+cells+'</tr>';
+ Cal6.hidden=false;
+}
 
 var seasonMode=0,riseMode=0,riseDays=[],riseIndex=0;
 function cycleYear(field,step){
@@ -2411,6 +2586,7 @@ function showPage(pg){
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
+  if(pg==11){if(!bzReady) bzNow();else bzRun();}
   if(pg==8) seasonRun();
   if(pg==9) riseRun();
   if(pg==7){if(!Cf_list.firstChild) starInit();else starRun();}
@@ -2649,7 +2825,7 @@ tick();
 <div id=out></div>
 </td></tr>
 <tr><td class="foot-copy">
- <span class="foot-orig">邮箱 xunmeng04#163.com 许剑伟(福建莆田第十中学)保留版权 &copy; 2008-2009</span><br>
+ <span class="foot-orig">邮箱 <span title="发送邮件时请将 # 替换为 @">xunmeng04#163.com</span> 许剑伟(福建莆田第十中学)保留版权 &copy; 2008-2009</span><br>
  寿星天文历 SE 0.1.0 开发版　由 <a href="https://github.com/RedSC1" target="_blank" rel="noopener">RedSC1</a> 维护<br>
  SE 修订了日月星历、行星修正系数、岁差、章动及气朔快算公式。古历修正表沿用原版。
 </td></tr>

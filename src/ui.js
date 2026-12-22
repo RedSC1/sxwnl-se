@@ -52,7 +52,7 @@ function tzFmt(tz,lx){ //取(或创建)某时区的格式化物件,lx为longOffs
 }
 function tzQuery(ut,tz,lx){ //向时区库查询ut时刻的时区标记,失败返回''
  var f=tzFmt(tz,lx);  if(!f) return '';
- try{ return f.format(new Date((ut+10957.5)*86400000)).split(' ').pop(); }
+ try{ return f.format(new Date(Math.round((ut+10957.5)*86400000))).split(' ').pop(); }
  catch(e){ return ''; } //日期超出Date范围等
 }
 function tzCanon(tz){ //时区名规范化(Kolkata与Calcutta等别名归一),tz为空则取浏览器所在时区
@@ -592,6 +592,7 @@ function change_dq(){ //国家或地区改变
   Sel_dq.tz= v[1]; //IANA时区名,如 America/Los_Angeles
   Sel_sqsm.innerHTML=v[2];
   tu1.retime();  //时区说明
+  if(!calendarMobile && Cml_y.clientWidth && Cml_zone.value==0) bzRun();
   if(!calendarMobile && Cp8_y.clientWidth && Cp8_zone.value==0) seasonRun();
 }
 
@@ -651,6 +652,7 @@ function change2(){
   Cf_J.value = Cd_J.value = Cp9_J.value = Cb_J.value;
   Cf_W.value = Cd_W.value = Cp9_W.value = Cb_W.value;
   Cp11_J.value = Cb_J.value;
+  if(!calendarMobile && Cml_y.clientWidth) bzRun();
   if(!calendarMobile && Cp9_y.clientWidth && riseMode!=2) riseRun();
   if(!calendarMobile && Cf_form.clientWidth && Cf_list.firstChild && Cf_lx.value==1) starRun();
   tu1.redraw();
@@ -672,6 +674,16 @@ function change(){
 /**********************
 命理八字计算
 **********************/
+// 当地钟表时间反查时差。拨快时无解，回拨时按先后返回两个解。
+function bzOffsets(wall,tb){
+ if(tb!=0) return [tb==3?8:0];
+ var offsets=[];
+ [wall-1,wall,wall+1].forEach(function(day){
+  var h=zoneOfs(day);
+  if(!offsets.includes(h) && zoneOfs(wall-h/24)==h) offsets.push(h);
+ });
+ return offsets.sort(function(a,b){return b-a;});
+}
 function ML_calc(){
  var ob=new Object();
  var t = timeStr2hour(Cml_his.value);

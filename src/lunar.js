@@ -336,7 +336,7 @@ var obb={ //农历基础构件
  },
 
  mingLiBaZi:function(jd,J,ob){ //命理八字计算。jd为格林尼治UT(J2000起算),J为本地经度,返回在物件ob中
-  var i, c, v;
+  var v;
   var jd2 = jd+dt_T(jd); //力学时
   var w = XL.S_aLon( jd2/36525, -1 ); //此刻太阳视黄经
   var k = int2( (w/pi2*360+45+15*360)/30 ); //1984年立春起算的节气数(不含中气)
@@ -348,6 +348,12 @@ var obb={ //农历基础构件
 
   v = int2(k/12+6000000);  ob.bz_jn = this.Gan[v%10]+this.Zhi[v%12];
   v = k+2+60000000;        ob.bz_jy = this.Gan[v%10]+this.Zhi[v%12];
+  this.mingLiDayHour(D,SC,ob);
+ },
+
+ // 不同排盘时制共用原版日柱、时柱和全天纪时表。
+ mingLiDayHour:function(D,SC,ob){
+  var i,c,v;
   v = D - 6 + 9000000;     ob.bz_jr = this.Gan[v%10]+this.Zhi[v%12];
   v = (D-1)*12+90000000+SC;ob.bz_js = this.Gan[v%10]+this.Zhi[v%12];
 
