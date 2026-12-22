@@ -1,14 +1,12 @@
 function showHelp(f){
  var s;
- var desktop=!!document.getElementById('helpText');
- if(f==0&&desktop){if(help.open) help.close();return;}
- if(f==0){ help.innerHTML='', help.style.display='none'; return; }
+ if(f==0){if(help.open) help.close();return;}
  if(f==1) s='exphelp1';
  if(f==2)
   s='<b>查找食象</b>　当地日食只查观测地可见的场次。全球日食包含当地不可见的场次。月食按全球过程检索，请同时看当地月亮的高度。纯半影月食用半影始末的中点定位。<br>'
    +'<b>播放</b>　点击阶段时刻或拖动滑块。停在食甚时点播放，从开始重播。'
    +'切换当地过程和全球过程时保留当前时刻。没有食象时，点「推演日月」可向后查看 24 小时。<br>'
-   +(desktop?'':'用「食象」「当地天空」「世界地图」切换视图，播放不中断。<br>')
+   +(calendarMobile?'用「食象」「当地天空」「世界地图」切换视图，播放不中断。<br>':'')
    +'<b>食象图</b>　当地过程以天顶向上，全球过程北上东左。当地日食按测站绘制，全球日食以全球食甚地点为固定视点。月食按地心坐标绘制。比例随角距离调整，日面光晕仅作轮廓示意。NASA 选项用于日食视径和接触时刻。<br>'
    +'<b>当地天空</b>　始终对应观测地。北上东左，中心为天顶。高度为负时，空心点标在地平线上。时角图以北天极为中心，时角向右增加。<br>'
    +'<b>地图</b>　球形图只显示正面半球，平面图北上东右。固定标记指示全球食甚地点或月食极大时的月下点。月下点是地面上月亮位于天顶的地点。勾选日食路径后，蓝灰色轮廓表示实时半影。<br>'
@@ -38,19 +36,18 @@ function showHelp(f){
 
  }
  if(f==5){
-   s=(desktop?'选择天象类别和天体，再选择事件。切换显示时间可查看同一事件在不同时标下的时刻。<br>':'')
+   s='选择天象类别和天体，再选择事件。切换显示时间可查看同一事件在不同时标下的时刻。<br>'
     +'<b>升降交点</b>　当日平分点黄纬为零，表中显示平分点黄经。<br>'
     +'<b>行星合日</b>　按视黄经相合计算（《2008 年中国天文年历》第 521 页）。对照其它资料时，请留意采用的是视黄经相合还是视赤经相合。';
  }
  if(f==6){
-   s=(desktop?'先选择星表，勾选需要计算的恒星。点击「自定义星表」可编辑数据，修改只在当前页面保留。<br>':'')
+   s='先选择星表，勾选需要计算的恒星。点击「自定义星表」可编辑数据，修改只在当前页面保留。<br>'
    +'　1、输入表中RA为J2000平赤径,DEC为J2000平赤纬,自行1为赤经年自行(时秒/年),自行2为赤纬年自行(角秒/年)。<br>'
     +'　2、输入表中带*号的行参与计算,不带*号的行不计算。<br>'
     +'　3、周年视差单位是角秒。<br>'
     +'　4、忽略短周期章动指不计算周期小于35天的章动项，以便与中国天文年历比对。<br>'
     +'  5、星座资料包括：汉语、缩写、面积(平方度)、中心赤经 (时分)、中心赤纬(度分)、象限角、族、星座英文名';
  }
- if(desktop){
   if(f==2) tu1.stop();
   helpTitle.textContent=['','寿星天文历 SE','日月食','','星历','天象','恒星'][f]+' · 帮助';
   var path=document.querySelector('script[src="help.js"]')?"readme.htm":"src/readme.htm";
@@ -58,11 +55,4 @@ function showHelp(f){
   helpText.innerHTML=f==2?'<p>'+s.split('<br>').join('</p><p>')+'</p>':s;
   if(!help.open) help.showModal();
   help.scrollTop=0;
-  return;
  }
- help.style.display='revert';
- // 合并时 jsZip 会把单引号中的手册入口改为 showHelp(1)。
- var manual = f==1 ? "src/readme.htm" : 'readme.htm';
- help.innerHTML = '<a href="javascript:showHelp(0)">关闭</a><a href="'+manual+'" style="margin-left:' +
-   ' 40px">更多>></a><br>'+s;
-}

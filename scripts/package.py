@@ -25,7 +25,7 @@ def build():
     }
     pages = ['index.htm', 'indexmp.htm', 'readme.htm', 'manual.js', 'manual.css']
     pages += [f'sm{i}.htm' for i in range(1, 10)]
-    scripts = 'tools eph0 ephB eph JW lunar vml help page_gj ui'.split()
+    scripts = 'tools eph0 ephB eph JW lunar vml help page_gj ui panels'.split()
     for file in pages + [s + '.js' for s in scripts]:
         files[file] = (SRC / file).read_bytes()
     for image in (SRC / 'img').iterdir():

@@ -180,6 +180,8 @@ s='<script language="javascript">\r\n' + s + '\r\n</script>\r\n';
 fs=args.item(1);
 if( !fexists(ph+fs) ){ WScript.Echo(fs+' ËõÖ÷htm²»´æÔÚ'); getLine(); WScript.Quit(); }
 s2 = rfile(ph+fs);
+// Inline the shared page templates after the main table, outside jsCompress.
+s2=s2.replace('<script src="panels.js"></script>',function(){return '<script>'+rfile(ph+'panels.js')+'</script>';});
 p1=s2.indexOf('<!--js1S-->');
 p2=s2.indexOf('<!--js1E-->')+11;
 if(p1>=0&&p2>=0)

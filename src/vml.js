@@ -1180,7 +1180,7 @@ var tu3={
    this.shadows=[];
   }
   touY.setlx(tylx,J0,W0, jb);
-  var size=!detail && !calendarMobile?this.plotSize(eR):null;
+  var size=!detail?this.plotSize(eR):null;
   var pixels=size?size.pixels:eR*2.2;
   this.can.width=this.can.height=pixels;
   this.x0=this.y0=pixels/2;
@@ -1211,7 +1211,7 @@ var tu3={
   if(!detail){
    stroke(F.L5,'#1F9D68',1);stroke(F.L6,'#1F9D68',1);
    var p=project(F.zxJ,F.zxW);
-   if(p && !calendarMobile){
+   if(p){
     g.lineWidth=1.4*unit;
     ht_star(g,p[0],p[1],7*unit,'#8d1631',4);
    }
@@ -1234,7 +1234,7 @@ var tu3={
     ht_oval1(this.ctx,this.x0,this.y0,this.eR, '#477f85');
  },
  draw2:function(F){
-   if(this==tu3 && !calendarMobile) this.shadows.push(F);
+   if(this==tu3) this.shadows.push(F);
    this.lineArr( F.p3, '#8080F0' ); //晨昏圈
    this.lineArr( F.p1, '#000000' ); //本影
    this.lineArr( F.p2, '#000000' ); //半影
