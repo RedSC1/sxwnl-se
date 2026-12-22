@@ -624,6 +624,58 @@
  @media(max-width:379px){
   #ec #ecMarks button, #ec #ecMarks:has(:nth-child(6)) button { flex-basis:30%; }
  }
+ /* 地方日食：四列摘要，点按地点查看其余八项。 */
+ #localSheet [hidden],#Cc_error:empty,#Cc_hint:empty { display:none; }
+ #localSheet .year-tools { grid-template-columns:1fr auto; }
+ #localSheet fieldset:nth-child(2) { grid-column:1/-1; }
+ #localSheet .year-tools input[type=checkbox] { height:16px; margin:0; }
+ #localSheet .year-tools label { font-size:12px; }
+ #Cc_y { width:62px; }
+ #Cc_m,#Cc_d { width:36px; }
+ #Cc_ut { min-width:0; max-width:112px; font-size:13px; }
+ #localSheet .local-run,#Cc_edit button {
+  background:linear-gradient(#168287,#096266 49%,#05494c 50%,#085d61);
+  color:white; border-color:#05494c; text-shadow:0 1px #033;
+ }
+ #localSheet summary { padding:7px 2px; color:var(--teal); cursor:pointer; }
+ .local-actions { display:flex; gap:4px; margin-bottom:6px; }
+ .local-actions button { flex:auto; padding:3px; font-size:12px; white-space:nowrap; }
+ .local-actions button[aria-expanded=true],#Cc_mode[aria-pressed=true] { background:#cce6e4; box-shadow:inset 0 1px 3px #55797766; }
+ #Cc_edit,.local-note,#Cc_tip { padding:6px; background:#f3f9f8; color:#395d5b; font-size:12px; line-height:1.6; }
+ #Cc_edit button { width:100%; }
+ #Cc_db { height:150px; margin:4px 0; }
+ #Cc_tb { height:55vh; margin:0; display:block; white-space:pre; }
+ #Cc_error { color:var(--red); padding:6px; }
+ #localSheet .year-sheet { margin:0; }
+ #localSheet .year-heading { display:block; text-align:center; }
+ #localSheet .year-heading span { display:block; text-align:center; }
+ #Cc_tip,#Cc_hint { text-align:center; }
+ #Cc_hint { padding:6px; color:#884f00; background:#fff5dd; }
+ #Cc_grid table { font-size:13px; font-variant-numeric:tabular-nums; }
+ #Cc_head th:nth-child(2) { width:18%; }
+ #Cc_head th:last-child { width:29%; }
+ #Cc_rows tr[data-visible] { cursor:pointer; }
+ #Cc_rows button {
+  width:100%; min-height:41px; padding:4px 1px; background:none; box-shadow:none; border:0;
+  color:var(--teal-dark); font-weight:bold; overflow-wrap:anywhere;
+ }
+ #Cc_rows button:before { content:'▸'; margin-right:4px; color:var(--teal); }
+ #Cc_rows .expanded button:before { content:'▾'; }
+ #Cc_rows .expanded { background:linear-gradient(#fff7dc,#ffe3a1); }
+ #Cc_rows .local-max { color:var(--teal); font-weight:bold; }
+ #Cc_rows .local-type { color:#975009; font-weight:bold; }
+ #Cc_rows .local-muted { color:#627877; }
+ .local-detail dl { display:grid; grid-template-columns:auto 1fr auto 1fr; margin:0; gap:5px;
+  background:linear-gradient(#e1f1ef,#f6fbfa); padding:8px; align-items:center; }
+ .local-detail dt { font-size:12px; color:#356564; }
+ .local-detail dd { margin:0; font-variant-numeric:tabular-nums; }
+ .local-note { margin-top:6px; border:1px solid #c3dad7; }
+ @media(max-width:360px){
+  #Cc_ut { width:82px; padding:1px; font-size:12px; }
+  #Cc_grid table { font-size:12px; }
+  .local-detail dl { gap:4px; padding:6px 3px; }
+ }
+
  /* Page 6 天象 grouped chips */
  .tx-groups {
   display: flex;
@@ -842,28 +894,7 @@
 
 <!--地方日食表-->
 <tr id=page4 style="display:none"><td class=dBot2>
- <div class="ctrl-bar">
- 公元<input id=Cc_y type=text size=4 value=2008>年<input id=Cc_m type=text size=2 value=8 maxleng=2>月<input id=Cc_d type=text size=2 value=1>日
- <input type=button value="&lt;-" onclick="dfRS(1)"><input type=button value="朔" onclick="dfRS(0)"><input type=button value="+&gt;" onclick="dfRS(2)"><br>
- <label><input id=Cc_nasa type=checkbox>NASA</label> 时间<select id=Cc_ut></select>
- </div>
- <textarea cols=107 rows=12 id=Cc_db>*地名,纬度,经度,海拔(米)
-北京, 39.93, 116.37,  31  # 天津, 39.14, 117.19,   3  # 太原, 37.87, 112.56, 778
-沈阳, 41.78, 123.41,  41  # 长春, 43.89, 125.31, 237  # 上海, 31.23, 121.46,   5
-南京, 32.05, 118.76,   9  # 杭州, 30.29, 120.17,  42  # 拉萨, 29.66,  91.13,3658
-莆田, 25.43, 119.02,  30  # 西安, 34.27, 108.95, 397  # 银川, 38.46, 106.26,1112
-香港, 22.28, 114.15,  32  # 乌市, 43.79,  87.61, 918  # 洛阳, 34.62, 112.45, 353
-开封, 34.80, 114.30,  75  # 安阳, 36.10, 114.38, 800  # 咸阳, 34.33, 108.70, 386
-曲阜, 35.58, 116.98, 150  # 成都, 30.67, 104.07, 506  # 重庆, 29.57, 106.55, 260
-武汉, 30.60, 114.30,  25  # 广州, 23.13, 113.27,   7  # 昆明, 25.05, 102.72,1891
-台北, 25.03, 121.50,   9  # 哈市, 45.80, 126.53, 150
-
-</textarea>
- <textarea cols=107 rows=12 id=Cc_tb></textarea>
- <div class="note-box">
- P1指两圆相初亏切点的方位，从日面北点起算(赤道坐标系中,日面顶点)，向东测量。日面在我们的视觉平面上，按上北下南左东右西确定方向。P2指复圆方位角。V1,V2也是切点方位，起算点从地平坐标中的日面顶点开始。
- 食分中的*号表示日没食分，食甚发生在日没后；#号表示日出食分，食甚发生在日出前。
- </div>
+ <div class="local-sheet" id=localSheet></div>
 </td></tr>
 
 <!--行星星历表-->
@@ -1154,46 +1185,6 @@
 
 initCalendar(true);
 
-function dfRS(ly){ //地方日食表生成
- var jd = JD.JD( year2Ayear(Cc_y.value), Cc_m.value-0, (Cc_d.value-0) ) - J2000;  //取屏幕时间
- var tb = Cc_ut.value-0; //时间基准
- if(ly==1) jd -=29.53;
- if(ly==2) jd +=29.53;
- jd = XL.MS_aLon_t2( Math.floor((jd+8)/29.5306)*pi2 )*36525;
-
- //置时间
- var eventTime=screenTime(jd,tb),ts=eventTime.stamp;
- Cc_y.value = ts.substr(0,5)-0;
- Cc_m.value = ts.substr(6,2);
- Cc_d.value = ts.substr(9,2);
-
- rsPL.nasa_r=0; if(Cc_nasa.checked) rsPL.nasa_r=1; //视径选择
- var i,j,t,c, ou='时间基准:'+eventTime.label+'\r\n'
-  + '地名     食分       初亏      食甚      复圆      食既      生光      日出      日落     P1,V1    P2,V2\r\n';
- var s = Cc_db.value;
- s = s.replace(/\n/g,'#').replace(/[ \r]/g,'');
- s = s.split('#');
- for(i=0;i<s.length;i++){
-  c=s[i];         if(c.length==0||c.substr(0,1)=='*') continue;
-  c=c.split(','); if(c.length<=3) continue;
-  c[2]/=radd, c[1]/=radd; //经纬度
-  rsPL.secMax(jd,c[2],c[1],c[3]/1000); //日食计算
-  ou += c[0]+'['+rsPL.LX+']';
-  ou += ' '+rsPL.sf.toFixed(5); //食分
-  ou += rsPL.sflx; //食分类型
-  for(j=0;j<5;j++){ //初亏,食甚,复圆,食既,生光
-   t  = rsPL.sT[j]; if(!t) {ou+='  --:--:--'; continue;}
-   ou+='  '+screenTime(t,tb).stamp.slice(-8);
-  }
-  ou += '  '+localSunClock(rsPL.sun_s,tb);
-  ou += '  '+localSunClock(rsPL.sun_j,tb);
-  ou += '  '+(rsPL.P1*radd).toFixed(0)+','+(rsPL.V1*radd).toFixed(0);
-  ou += '  '+(rsPL.P2*radd).toFixed(0)+','+(rsPL.V2*radd).toFixed(0);
-  ou += '\r\n';
- }
- Cc_tb.value = ou;
-}
-
 //==========================
 //页面生成有关的函数
 //==========================
@@ -1210,6 +1201,7 @@ function showPage(pg){
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
   if(pg==3) tu_calc(2); //图表
+  if(pg==4 && !Cc_rows.firstChild) dfRS(4);
 }
 /********************
 升降计算等
