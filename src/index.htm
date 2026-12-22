@@ -736,43 +736,16 @@
  #Cb_zb:empty, #Cb_b1:empty, #Cb_b2:empty { display:none; }
 
 
- /* Page 6 天象 grouped chips */
- .tx-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin: 6px 0;
-  text-align: left;
- }
- .tx-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 5px;
-  padding: 5px 8px;
-  background: #F7FBFA;
-  border: 1px solid var(--border-soft);
- }
- .tx-lbl {
-  font-weight: 700;
-  color: var(--teal-dark);
-  min-width: 68px;
- }
- .tx-row a {
-  display: inline-block;
-  padding: 1px 7px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #EAF3F1 100%);
-  border: 1px solid #96B3B1;
-  border-radius: 2px;
-  color: var(--ink);
-  font-size: 12px;
- }
- .tx-row a:hover {
-  background: var(--teal);
-  color: #FFFFFF;
-  border-color: var(--teal-dark);
-  text-decoration: none;
- }
+ /* 天象 */
+ #Ce_controls { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+ #Ce_controls .year-mode { display:flex; margin-right:auto; }
+ #Ce_controls .year-mode button { padding-inline:7px; }
+ #Ce_y { width:58px; }
+ #Ce_m,#Ce_d { width:33px; }
+ #Ce_n { width:46px; }
+ #Ce_rows td:last-child { color:#07585c; font-weight:600; }
+ #Ce_rows td:nth-child(2) { color:#94450a; }
+ #Ce_modes button:not(:first-child):not(:last-child) { border-radius:0; }
 
  /* Page 9, 10, 11, 12, 13 */
  #Cp9_out table { border-collapse: collapse; margin-top: 6px; }
@@ -881,10 +854,10 @@
  #Cd_modes { display:flex; margin-right:auto; }
  #Cd_modes button:not(:first-child):not(:last-child) { border-radius:0; }
  #page5 .local-actions label { margin:0; }
- #Cd_grid td,#Cd_grid th { font-size:13px; height:clamp(25px,calc((100cqh - 190px) / 11),33px); }
- #Cd_grid tbody th { background:#deefec66; }
- #page5 #Cd_tab { flex:1; min-height:0; border:0; white-space:pre; padding:10px; }
- #page5 #Cd_note { border:0; border-top:1px solid #c3dad7; }
+ :is(#Cd_grid,#Ce_grid) :is(td,th) { font-size:13px; height:clamp(25px,calc((100cqh - 190px) / 11),33px); }
+ :is(#Cd_grid,#Ce_grid) tbody th { background:#deefec66; }
+ #page5 #Cd_tab,#page6 #Ce_tab { flex:1; min-height:0; border:0; white-space:pre; padding:10px; }
+ #page5 #Cd_note,#page6 #Ce_note { border:0; border-top:1px solid #c3dad7; }
  /* 地方日食 */
  .local-sheet { display:flex; flex-direction:column; gap:7px; height:calc(100cqh - 17px); min-height:370px; }
  .local-sheet .year-tools { position:static; }
@@ -952,6 +925,7 @@
  #sgOptions { border:0; border-top:1px solid var(--border-soft); }
  #Can3_pan>div { display:flex; align-items:center; gap:3px; justify-content:space-between; margin:4px 0; }
  #Can3_pan button { padding:0 6px; }
+ #Can3_pan .sg-pan button { padding-inline:3px; flex:1; }
  #Cp10_tz dl { display:grid; grid-template-columns:auto 1fr; margin:6px 10px; font-size:13px; line-height:1.72; }
  #Cp10_tz dt { color:var(--muted); }
  #Cp10_tz dd { margin:0; text-align:right; }
@@ -1276,25 +1250,33 @@
 
 <!--天象表-->
 <tr id=page6 style="display:none"><td class=dBot2 colspan=2>
-<div class="ctrl-bar">
- <input id=Ce_y type=text size=4 value=2008>年<input id=Ce_m type=text size=2 value=1 maxleng=2>月<input id=Ce_d type=text size=2 value=1>日 TT
- 个数<input id=Ce_n type=text size=4 value=10>
- <a href="javascript:showHelp(5)">帮助</a>
+<div class=local-sheet>
+ <form id=Ce_form class=year-tools onsubmit="eventRun();return false">
+  <fieldset>参考日期
+   <input id=Ce_y type=text aria-label="年" required pattern="([Bb*]|-)?[0-9]+">年<input id=Ce_m type=text aria-label="月" required maxlength=2>月<input id=Ce_d type=text aria-label="日" required maxlength=2>日 TT
+  </fieldset>
+  <fieldset>
+   <label>条数 <input id=Ce_n type=text value=10 required></label>
+   <label>显示时间 <select id=Ce_ut onchange="eventRender()"></select></label>
+   <button class=local-run type=submit>计算</button>
+  </fieldset>
+  <fieldset><button type=button id=Ce_text aria-pressed=false onclick="eventText(!Ce_grid.hidden)">纯文本</button>
+   <button type=button onclick="showHelp(5)">帮助</button></fieldset>
+ </form>
+ <div id=Ce_controls>
+  <div id=Ce_modes class=year-mode role=group aria-label="天象类别">
+   <button onclick="eventGroup(0)">日地月</button><button onclick="eventGroup(1)">行星大距</button><button onclick="eventGroup(2)">行星合月</button><button onclick="eventGroup(3)">行星合冲</button><button onclick="eventGroup(4)">行星留</button>
+  </div>
+  <label>天体 <select id=Ce_body onchange="eventKinds()"></select></label>
+  <label>天象 <select id=Ce_kind onchange="Ce_form.requestSubmit()"></select></label>
+ </div>
+ <section class=year-sheet>
+  <div class=year-heading role=status><strong id=Ce_title>天象</strong><span id=Ce_stats></span></div>
+  <div class=local-scroll id=Ce_grid><table><thead id=Ce_head></thead><tbody id=Ce_rows></tbody></table></div>
+  <textarea id=Ce_tab aria-label="天象纯文本" readonly wrap=off hidden></textarea>
+  <div class=local-note id=Ce_note></div>
+ </section>
 </div>
-<div class="tx-groups">
- <div class="tx-row">
-  <span class="tx-lbl">日地月</span>
- </div>
- <div class="tx-row">
-  <span class="tx-lbl" data-events="11">赤经合月</span>
-  <span class="tx-lbl" data-events="12" style="margin-left:12px">黄经合日</span>
- </div>
- <div class="tx-row">
-  <span class="tx-lbl" data-events="13">黄经冲日</span>
-  <span class="tx-lbl" data-events="14 15" style="margin-left:12px">顺留 / 逆留</span>
- </div>
-</div>
-<textarea cols=64 rows=18 id=Ce_tab placeholder="选择上方的天象项目查看计算结果。"></textarea>
 </td></tr>
 
 <!--恒星星历表-->
@@ -1383,8 +1365,8 @@
     <div id=Can3_pan>
      <div><select id=Cp10_tylx aria-label="地图投影" onchange="tu3_xz(4)"></select>
       <button onclick="sgSettingsOpen()">地图设置…</button></div>
-     <div><button onclick="tu3_xz(1)">经－</button><button onclick="tu3_xz(0)">经＋</button>
-     <button onclick="tu3_xz(3)">纬－</button><button onclick="tu3_xz(2)">纬＋</button><button onclick="tu3_xz(4)">重绘</button></div>
+     <div class=sg-pan><button onclick="tu3_xz(1)">经－</button><button onclick="tu3_xz(0)">经＋</button>
+     <button onclick="tu3_xz(3)">纬－</button><button onclick="tu3_xz(2)">纬＋</button><button onclick="sgCenter()" title="恢复球形全图，居中显示全球食甚地点">居中</button><button onclick="tu3_xz(4)" title="保持视角，清除叠加月影">重绘</button></div>
      <div>JDE <input id=Cp10_jd2 type=text size=13 aria-label="月影时刻"> 步长<input id=Cp10_step2 type=text size=4 value=180 aria-label="月影步长">秒</div>
      <div><button onclick="tu3_yingzi(1)">上一刻</button><button onclick="tu3_yingzi(0)">叠加月影</button><button onclick="tu3_yingzi(2)">下一刻</button></div>
     </div>
@@ -1400,7 +1382,7 @@
    <fieldset><button type=reset>默认值</button><button class=local-run>应用</button></fieldset>
   </form>
   <div id=sgGuide class=local-note>
-   <b>界线图</b>　红线为食带与中心线，橙线为半影界，紫线为日出日落初亏、复圆线，绿虚线为日出日落食甚线。米字标记全球食甚地点。可逐次叠加月影，点击“重绘”清除。点击图形可放大查看。<br>
+   <b>界线图</b>　红线为食带与中心线，橙线为半影界，紫线为日出日落初亏、复圆线，绿虚线为日出日落食甚线。米字标记全球食甚地点。“居中”恢复球形全图，以全球食甚地点为中心，保留叠加的月影。“重绘”保持当前视角，清除叠加的月影。点击图形可放大查看。<br>
    <b>基面图</b>　小圆点为北极，北极向阳高亮，背阳变黑，只显示最后一条线的北极。站在日心观测，斜线为白道，水平线为赤道(用户可选黄道)，竖直线过地心自转轴(或黄轴)，大圆是贝塞尔基面上的地球圆面。方位角给出太阳的地平坐标。全的食分为月日视径比，食带宽的单位是千米。<br>
    类型：T全食，T0无中心全食，T1有中心全食但本影没有完全进入，A环食，A0无中心环食，A1有中心环食但伪本影没有全部进入地球，P偏食，H环全环，H2全全环，H3环全全。因为只采用二点线性插值，所以P类型(γ值较大时)的精度稍差一些。
    <br><b>多次对比</b>　从选定的朔起按步长取样，跳过无日食的朔。步长可为负值。列表和特征表使用地球时 TT，界线放大图使用世界时 UT1。
@@ -1525,6 +1507,82 @@
 
 initCalendar(false);
 
+var eventMode=0,eventList=[],eventColumn='';
+function eventGroup(mode){
+ var last=Ce_body.value;
+ if(eventMode!=mode) Ce_kind.length=0;
+ eventMode=mode;
+ Array.from(Ce_modes.children).forEach(function(b,i){b.setAttribute('aria-pressed',i==mode);});
+ Ce_body.length=0;
+ var bodies=mode==0?[10,0]:mode==1?[1,2]:[1,2,3,4,5,6,7];
+ bodies.forEach(function(id){addOp(Ce_body,id,id==10?'月球':xxName[id]);});
+ if(last && bodies.indexOf(+last)>=0) Ce_body.value=last;
+ eventKinds();
+}
+function eventKinds(){
+ var p=+Ce_body.value,old=Ce_kind.selectedIndex;
+ Ce_kind.length=0;
+ function item(k,label){addOp(Ce_kind,k,label);}
+ if(!eventMode){
+  if(p==10){
+   item(1,'近地点');item(2,'远地点');item(3,'升交点');item(4,'降交点');
+  }else{item(5,'近日点');item(6,'远日点');}
+ }else if(eventMode==1){
+  item(p==1?7:9,'东大距');item(p==1?8:10,'西大距');
+ }else if(eventMode==2) item(11,'合月（赤经）');
+ else if(eventMode==3){
+  item(12,p<3?'上合':'合日');item(13,p<3?'下合':'冲日');
+ }else{
+  item(p<3?15:14,'顺行转逆行');
+  item(p<3?14:15,'逆行转顺行');
+ }
+ if(old>=0 && old<Ce_kind.length) Ce_kind.selectedIndex=old;
+ Ce_kind.disabled=Ce_kind.length==1;
+ Ce_form.requestSubmit();
+}
+function eventRun(){
+ var m=+Ce_m.value,d=+Ce_d.value,n=+Ce_n.value;
+ if(!Number.isInteger(m)||m<1||m>12||!Number.isInteger(d)||d<1||d>31) return alert('请检查参考日期。');
+ if(!Number.isInteger(n)||n<1||n>1000) return alert('请输入 1 至 1000 之间的整数。');
+ var y=year2Ayear(Ce_y.value),date=JD.DD(JD.JD(y,m,d));
+ if(y< -4712 || y>9999) return;
+ if(date.M!=m || date.D!=d) return alert('参考日期不存在，请检查月、日。');
+ var k=+Ce_kind.value,p=+Ce_body.value;
+ eventList=[];
+ tianXiang(k,p,eventList);
+ Ce_title.textContent=Ce_body.selectedOptions[0].text+' · '+Ce_kind.selectedOptions[0].text;
+ Ce_stats.textContent='参考日期 '+Ce_y.value+' 年 '+m+' 月 '+d+' 日 TT　·　共 '+n+' 条';
+ eventColumn=k<=2?'地月距离':k<=4?'交点黄经':k<=6?'日地距离':k<=10?'距角':k==11?'赤纬差（行星 − 月球）':k<=13?'黄纬差（太阳 − 行星）':'';
+ Ce_note.textContent=(k<=2?'月球经过近地点时离地球最近，经过远地点时最远。':
+  k<=4?'月球由黄道南侧穿向北侧为升交，反向为降交。':
+  k<=6?'地球经过近日点时离太阳最近，经过远日点时最远。AU 为天文单位。':
+  k<=10?'东大距适合在日落后向西寻找，西大距适合在日出前向东寻找。':
+  k==11?'合月时行星与月球视赤经相同。当地能否看到月掩星还取决于观测位置。':
+  k<=13?(p<3?'上合时行星在太阳远侧，下合时在太阳与地球之间。':'合日时视黄经相同，冲日时视黄经相差 180°。'):
+  '留是行星视赤经变化方向反转的时刻，顺行时赤经增大，逆行时减小。')+'　首条结果可能早于参考日期。';
+ eventRender();
+}
+function eventRender(){
+ if(!eventList.length) return;
+ var text=Ce_title.textContent+'　'+eventColumn+'\r\n';
+ Ce_head.innerHTML='<tr><th>序号</th><th>事件时刻</th><th>时标</th><th>距上次（天）</th>'+(eventColumn?'<th>'+eventColumn+'</th>':'')+'</tr>';
+ Ce_rows.innerHTML=eventList.map(function(r,i){
+  var time=screenTime(r.tt,+Ce_ut.value),gap=i?(r.tt-eventList[i-1].tt).toFixed(3):'—';
+  var tt=time.label=='TT'?'':'　'+JD.JD2str(r.tt+J2000)+' TT';
+  var ut=time.label=='UT1'?'':'　'+JD.JD2str(r.tt-dt_T(r.tt)+J2000)+' UT1';
+  text+=time.stamp+' '+time.label+tt+ut+'　'+r.value+'\r\n';
+  return '<tr><th scope=row>'+(i+1)+'</th><td>'+time.stamp+'</td><td>'+time.label+'</td><td>'+gap+'</td>'+(eventColumn?'<td>'+r.value+'</td>':'')+'</tr>';
+ }).join('');
+ Ce_tab.value=text;
+ Ce_grid.scrollTop=0;
+}
+function eventText(text){
+ Ce_grid.hidden=text;
+ Ce_tab.hidden=!text;
+ Ce_text.setAttribute('aria-pressed',text);
+ Ce_text.textContent=text?'返回表格':'纯文本';
+}
+
 var planetRows=[],planetMode=0,planetUnit;
 function planetResults(rows,xt){
  planetRows=rows;
@@ -1543,13 +1601,13 @@ function planetView(mode){
   '视黄经、视黄纬取当日黄道坐标，视赤经、视赤纬取当日赤道坐标。',
   '方位角从正北向东量起。高度角为正时计入大气折射，经度东正、纬度北正。',
   '日心黄道坐标以当日平春分点为起点，向径为行星到太阳的距离。',
-  'JED 为地球时儒略日。平恒星时、真恒星时均以格林尼治为准。',
+  'JD (TT) 为按地球时计算的儒略日。平恒星时、真恒星时均以格林尼治为准。',
   '纯文本沿用原版地球时（TT）输出。'
  ][mode]+(mode==1?'':'　距离单位为'+planetUnit+'。');
  if(mode==4) return;
  var cols=['视赤经 视赤纬 视黄经 视黄纬 地心距','站赤经 站赤纬 方位角 高度角','黄经一 黄纬一 向径一','JED 平恒星时 真恒星时 光行距 视距离'][mode].split(' ');
  var zone=planetRows[0].time.label,mixed=planetRows.some(function(r){return r.time.label!=zone;});
- var head=cols.map(function(k){return k.replace('一','');});
+ var head=cols.map(function(k){return k=='JED'?'JD (TT)':k.replace('一','');});
  Cd_head.innerHTML='<tr><th>时刻'+(mixed?'':'（'+zone+'）')+'</th><th>'+head.join('</th><th>')+'</th></tr>';
  Cd_rows.innerHTML=planetRows.map(function(r){
   return '<tr><th scope=row>'+r.time.stamp+(mixed?' '+r.time.label:'')+'</th><td>'+cols.map(function(k){return r[k];}).join('</td><td>')+'</td></tr>';
@@ -1786,6 +1844,16 @@ function sgZoom(){
  sgShadows.parentNode.hidden=!f.L0.length;
  sgDrawAtlas();
 }
+function sgCenter(){
+ var shadows=tu3.shadows;
+ Cp10_tylx.selectedIndex=0;
+ Cp10_x0.value=Cp10_y0.value=0;
+ Cp10_dx.value=Cp10_dy.value=10;
+ Cp10_J0.value=(tu3_buff.zxJ*radd).toFixed(8);
+ Cp10_W0.value=(tu3_buff.zxW*radd).toFixed(8);
+ tu3_xz(4);
+ shadows.forEach(function(shadow){tu3.draw2(shadow);});
+}
 // 布局变化或跨屏时按原投影重画，保留已叠加的月影。
 function sgResizeMap(){
  if(!tu3.view || !Can3.clientWidth) return;
@@ -1846,6 +1914,7 @@ function showPage(pg){
    if(nb) nb.className = 'nav-btn' + (i==pg ? ' is-active' : '');
   }
   if(pg==2 && !Cal7.firstChild) getNianLi(0); //年历
+  if(pg==6){if(!Ce_body.length) eventGroup(0);else eventRender();}
   if(pg==5 && !Cd_rows.firstChild) pCalc();
   if(pg==4 && !Cc_rows.firstChild) dfRS(4); //首次打开定位当天或之后首场全球日食
   if(pg==10 && !sgCount.textContent) tuGL_search(0);

@@ -160,52 +160,56 @@ function txFormatT(t){ //天象时间格式化输出
   return JD.JD2str(t1) +' TT '
        + JD.JD2str(t2).substr(9,11) +' UT1 ';
 }
-function tianXiang(xm,xm2){
+function tianXiang(xm,xm2,rows){
  var jd = JD.JD( year2Ayear(Ce_y.value), Ce_m.value-0, (Ce_d.value-0) ) - J2000;  //取屏幕时间
  var n=Ce_n.value-0;
  var s='',i,re;
+ function add(t,value){
+  if(rows) rows.push({tt:t*36525,value:value||''});
+  else s+=txFormatT(t)+(value||'')+'\r\n';
+ }
  jd /= 36525;
 
  if(xm==1||xm==2){ //求月亮近远点
   for(i=0;i<n;i++,jd=re[0]+27.555/36525){
    if(xm==1) re=XL.moonMinR(jd,1); //求近点
    if(xm==2) re=XL.moonMinR(jd,0); //求远点
-   s += txFormatT(re[0]) + re[1].toFixed(2)+'千米\r\n';
+   add(re[0],re[1].toFixed(2)+'千米');
   }
  }
  if(xm==3||xm==4){ //求月亮升降交点
   for(i=0;i<n;i++,jd=re[0]+27.555/36525){
    if(xm==3) re=XL.moonNode(jd,1); //求升
    if(xm==4) re=XL.moonNode(jd,0); //求降
-   s += txFormatT(re[0]) + rad2str(rad2mrad(re[1]),0)+'\r\n';
+   add(re[0],rad2str(rad2mrad(re[1]),0));
   }
  }
  if(xm==5||xm==6){ //求地球近远点
   for(i=0;i<n;i++,jd=re[0]+365.259636/36525){
    if(xm==5) re=XL.earthMinR(jd,1); //求近点
    if(xm==6) re=XL.earthMinR(jd,0); //求远点
-   s += txFormatT(re[0]) + re[1].toFixed(8)+' AU\r\n';
+   add(re[0],re[1].toFixed(8)+' AU');
   }
  }
  if(xm==7||xm==8){ //大距计算
   for(i=0;i<n;i++,jd=re[0]+115.8774777586/36525){
    if(xm==7) re=daJu(1,jd,1); //求水星东大距
    if(xm==8) re=daJu(1,jd,0); //求水星东西距
-   s += txFormatT(re[0]) + (re[1]/Math.PI*180).toFixed(5)+'度\r\n';
+   add(re[0],(re[1]/Math.PI*180).toFixed(5)+'度');
   }
  }
  if(xm==9||xm==10){ //大距计算
   for(i=0;i<n;i++,jd=re[0]+583.9213708245/36525){
    if(xm==9) re=daJu(2,jd,1); //求水星东大距
    if(xm==10)re=daJu(2,jd,0); //求水星东西距
-   s += txFormatT(re[0]) + (re[1]/Math.PI*180).toFixed(5)+'度\r\n';
+   add(re[0],(re[1]/Math.PI*180).toFixed(5)+'度');
   }
  }
  if(xm==11){ //合月计算
   s = '合月时间(TT UT1) 星月赤纬差(小于1度可能月掩星,由视差决定)\r\n';
   for(i=0;i<n;i++,jd=re[0]+28/36525){
    re = xingHY(xm2,jd);
-   s += txFormatT(re[0]) + (-re[1]/Math.PI*180).toFixed(5)+'度\r\n';
+   add(re[0],(-re[1]/Math.PI*180).toFixed(5)+'度');
   }
  }
 
@@ -216,7 +220,7 @@ function tianXiang(xm,xm2){
   for(i=0;i<n;i++,jd=re[0]+cs_xxHH[xm2-1]/36525){
    if(xm==12) re = xingHR(xm2,jd,0);
    if(xm==13) re = xingHR(xm2,jd,1);
-   s += txFormatT(re[0]) + (-re[1]/Math.PI*180).toFixed(5)+'度\r\n';
+   add(re[0],(-re[1]/Math.PI*180).toFixed(5)+'度');
   }
  }
  if(xm==14||xm==15){ //顺留
@@ -226,10 +230,10 @@ function tianXiang(xm,xm2){
   for(i=0;i<n;i++,jd=re+cs_xxHH[xm2-1]/36525){
    if(xm==14) re = xingLiu(xm2,jd,1);
    if(xm==15) re = xingLiu(xm2,jd,0);
-   s += txFormatT(re)+'\r\n';
+   add(re);
   }
  }
- Ce_tab.value=s;
+ if(!rows) Ce_tab.value=s;
 }
 
 function pCalc(xm){ //行星星历计算
@@ -247,7 +251,7 @@ function pCalc(xm){ //行星星历计算
  for(var i=0;i<n;i++,jd+=dt){
    var jd2=jd+2451545,tt=JD.JD2str(jd2),jed=jd2.toFixed(7);
    var row=calendarMobile?null:{time:screenTime(jd,tb),JED:jed};
-   s += tt+'TT, JED = '+jed+' \r\n';
+   s += tt+'TT, JD (TT) = '+jed+' \r\n';
    s += xingX(xt,jd,L,fa,row)+'\r\n';
    if(row) rows.push(row);
  }
@@ -753,7 +757,7 @@ function initControls(){
   button.onclick=function(){showPage(i+1);};
   nav.insertBefore(button,nav.lastElementChild);
  });
- [Cb_ut,Cc_ut,Cd_ut,Cf_ut].forEach(function(select){
+ [Cb_ut,Cc_ut,Cd_ut,Cf_ut].concat(calendarMobile?[]:[Ce_ut]).forEach(function(select){
   ['所选时区','UTC / UT1','TT'].forEach(function(name,i){addOp(select,i,name);});
   select.options[0].defaultSelected=true;
  });
@@ -778,7 +782,6 @@ function initControls(){
    '水金火木土天海'.split('').forEach(function(name,i){
     if(i<2 && kind==12) name+='上';
     if(i<2 && kind==13) name+='下';
-    if(!calendarMobile && kind>=14) name+=kind==14?'顺':'逆';
     link(name,kind,i+1);
    });
   });
