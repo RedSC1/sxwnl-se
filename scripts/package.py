@@ -8,11 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
 
 
-def build():
+def distribution_files():
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
     if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
         raise ValueError('Invalid VERSION')
-    name = 'sxwnl-se-' + version
     files = {
         'VERSION': (ROOT / 'VERSION').read_bytes(),
         'NOTICE.md': (ROOT / 'NOTICE.md').read_bytes(),
@@ -44,6 +43,12 @@ def build():
             if path and ':' not in path and path not in files:
                 raise ValueError(f'{file}: missing {path}')
 
+    return files
+
+
+def build():
+    files = distribution_files()
+    name = 'sxwnl-se-' + files['VERSION'].decode().strip()
     out = ROOT / 'dist'
     out.mkdir(exist_ok=True)
     archive = out / (name + '.zip')

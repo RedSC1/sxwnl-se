@@ -77,6 +77,21 @@ python3 scripts/package.py
 
 脚本从 `VERSION` 读取版本号，在 `dist/` 下生成 ZIP 和 SHA-256 校验文件。离线包直接使用网页资源，省去测试数据、开发工具、旧版 Flash 文件和 Windows 转码程序。
 
+## 网页构建与 Vercel
+
+从仓库根目录运行以下命令，打开 `http://localhost:8000/` 预览。网页版与离线包共用文件清单，只有网页版会在构建时写入搜索摘要、规范网址和分享图片地址。
+
+```sh
+python3 -B scripts/site_build.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/site
+```
+
+Vercel 使用仓库根目录和 `vercel.json`，仅发布 `dist/site`。保留系统环境变量自动暴露设置，构建时默认采用 `VERCEL_PROJECT_PRODUCTION_URL`。绑定自定义域名后可设置 `SITE_URL`（例如 `https://calendar.example.org`，不带路径）并重新构建。生产构建缺少正式域名时会报错，以免写入临时地址。
+
+本地与预览页面标记为 `noindex`。生产环境的 `/sitemap.xml` 列出首页、使用说明和九章手册，移动版与桌面版共用首页规范网址。上线后可在 Google Search Console 验证正式域名并提交站点地图。运行 `python3 -B test/check_site.py` 可离线检查两种构建结果。
+
+仅在 `VERCEL_ENV=production` 时注入 [Vercel Web Analytics](https://vercel.com/docs/analytics/quickstart)。首次正式部署前，在项目的 Analytics 页面启用 Web Analytics。仅使用默认页面访问统计，发送前去掉页面网址中的查询参数和锚点，不添加表单输入或按钮点击事件。源码页面、本地默认构建、预览部署和离线包均不加载统计脚本。
+
 ## 来源与版权
 
 原作 © 2008–2009 许剑伟。感谢许剑伟先生公开程序及历算资料，感谢 QAIU 等社区维护者历年来的贡献。
