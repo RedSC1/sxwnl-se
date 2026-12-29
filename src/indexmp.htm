@@ -300,7 +300,7 @@
  }
  .cal-empty { background: #F9FCFC; }
  .cal-wknd-cell { background: #FFFDFC; }
- .cal-cell { cursor: pointer; -webkit-tap-highlight-color: rgba(7, 88, 92, 0.14); }
+ .cal-cell { position:relative; cursor: pointer; -webkit-tap-highlight-color: rgba(7, 88, 92, 0.14); }
  .cal-cell.cal-today {
   background: var(--today-bg);
   box-shadow: inset 0 0 0 1.5px var(--today-bd);
@@ -313,14 +313,18 @@
   background: #FFD579;
   box-shadow: inset 0 0 0 2px var(--teal);
  }
- .cal-day-top { line-height: 1.1; margin-bottom: 1px; }
+ .cal-day-top { padding-top:8px; line-height: 1.1; margin-bottom: 1px; }
  .cal-num {
+  display:inline-block; vertical-align:top;
   font-family: "Arial Black", "Arial-Black", Impact, sans-serif;
   font-size: 18px;
   font-weight: 900;
   color: #000000;
   letter-spacing: -0.3px;
  }
+ .cal-mark { position:absolute; top:2px; right:2px; border-radius:3px; color:white; font:700 10px/13px "Microsoft YaHei",sans-serif; width:13px; pointer-events:none; box-shadow:inset 0 1px #ffffff55; }
+ .cal-off { background:linear-gradient(#da463c,#ba241e); }
+ .cal-work { background:linear-gradient(#78868d,#536067); }
  .cal-num-hol { color: #EE0000; }
  .cal-day-sub {
   font-family: "Songti SC", "SimSun", 宋体, serif;
@@ -334,6 +338,8 @@
  .cal-sym-wang { color: #D97706; }
  .cal-sym-xian { color: #B45309; }
  .cal-sym-jq { color: #15803D; }
+ .cal-term { display:block; color:#15803D; white-space:nowrap; }
+ @media (max-width:359px) { .cal-day-sub:has(.cal-term) .cal-hol-b { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; vertical-align:top; font-size:9px; letter-spacing:-1px; white-space:nowrap; } }
  .cal-hol-a { color: var(--red); font-weight: 700; }
  .cal-hol-b { color: var(--blue); }
  .cal-lun-m { color: var(--teal); font-weight: 700; }
@@ -1000,13 +1006,10 @@ function RTS1(jd,vJ,vW,tz){
 日历(某日)信息页面生成
 **********************/
 function renderCalendarDay(ob){
- var evStr = '', holStr = '';
+ var evStr = '', holStr = cnSchedule.notes(ob);
  if(ob.yxmc) evStr += ob.yxmc+' '+ob.yxsj+' ';
  if(ob.jqmc) evStr += '定'+ob.jqmc+' '+ob.jqsj;
  else if(ob.Ljq) evStr += ob.Ljq;
- if(ob.A) holStr += ob.A + ' ';
- if(ob.B) holStr += ob.B + ' ';
- if(ob.C) holStr += ob.C;
  var hd = Ayear2year(ob.y) + '年' + ob.m + '月' + ob.d + '日 · 星期' + JD.Weeks[ob.week];
  var bd = '<div>' + ob.Lyear3+'年 ' + ob.XiZ + ' · ' + ob.Lyear4+'年 '+ob.Lleap + ob.Lmc + '月' + (ob.Ldn>29?'大':'小') + ' ' + ob.Ldc + '日</div>'
         + '<div>干支：' + ob.Lyear2+'年 '+ob.Lmonth2+'月 '+ob.Lday2+'日 · 回历['+ob.Hyear+'年'+ob.Hmonth+'月'+ob.Hday+'日]</div>'

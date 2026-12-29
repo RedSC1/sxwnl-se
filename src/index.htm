@@ -467,6 +467,9 @@
   color: #000000;
   letter-spacing: -0.3px;
  }
+ .cal-mark { position:absolute; top:4px; right:4px; border-radius:3px; color:white; font:700 11px/16px "Microsoft YaHei",sans-serif; width:16px; pointer-events:none; box-shadow:inset 0 1px #ffffff55; }
+ .cal-off { background:linear-gradient(#da463c,#ba241e); }
+ .cal-work { background:linear-gradient(#78868d,#536067); }
  .cal-num-hol { color: #EE0000; }
  .cal-day-sub {
   height:19px; line-height:19px; font-size:13px;
@@ -503,6 +506,21 @@
  .cal-sym-wang { color: #D97706; }
  .cal-sym-xian { color: #B45309; }
  .cal-sym-jq { color: #15803D; }
+ .cal-term { display:block; color:#15803D; white-space:nowrap; }
+ /* 每格正文均占 50px。遇双行时整周略微上移，节气利用下方留白。 */
+ .cal-table tr:has(.cal-term) .cal-day-top { height:26px; line-height:22px; margin-bottom:0; }
+ .cal-table tr:has(.cal-term) .cal-day-sub { height:24px; line-height:15px; }
+ .cal-day-sub:has(.cal-term) { overflow:visible; }
+ @container (max-height:575px) {
+  .cal-table tr:has(.cal-term) .cal-day-top { height:22px; line-height:22px; }
+  .cal-table tr:has(.cal-term) .cal-day-sub { height:28px; line-height:14px; font-size:12px; }
+ }
+ .cal-next time { display:none; }
+ @container (min-height:475px) {
+  #Cal2.four-weeks + .cal-next { height:clamp(76px,calc(100cqh - 390px),120px); }
+  #Cal2.four-weeks + .cal-next b { display:block; font-size:19px; line-height:1.6; }
+  #Cal2.four-weeks + .cal-next time { display:inline; margin-left:6px; }
+ }
  .cal-hol-a { color: var(--red); font-weight: 700; }
  .cal-hol-b { color: var(--blue); }
  .cal-lun-m { color: var(--teal); font-weight: 700; }
@@ -1236,7 +1254,7 @@ function showUpcoming(day){
   if(!next){ target.textContent=label+' 暂无数据'; return; }
   var name=next[key];
   if(name=='朔' || name=='望') name+='月';
-  target.innerHTML=label+'<b>'+name+'</b>'+next.m+'月'+next.d+'日<small>'+(next.d0-day.d0)+' 天后</small>';
+  target.innerHTML=label+'<b>'+name+'</b>'+next.m+'月'+next.d+'日<time>'+ (key=='jqmc'?next.jqsj:next.yxsj)+'</time><small>'+(next.d0-day.d0)+' 天后</small>';
  }
  render('nextTerm','下一节气','jqmc');
  render('nextPhase','下一月相','yxmc');
@@ -1249,7 +1267,7 @@ function renderCalendarDay(ob,select){
   });
  }
  dayHeading.innerHTML=Ayear2year(ob.y)+'年'+ob.m+'月'+ob.d+'日<small>星期'+JD.Weeks[ob.week]+'</small>';
- var notes=[ob.A,ob.B,ob.C].join(' ').trim();
+ var notes=cnSchedule.notes(ob);
  if(ob.Ljq && notes.indexOf(ob.Ljq)<0) notes=ob.Ljq+' '+notes;
  // 农历年以正月初一为界，干支行按立春换年。
  dayInfo.innerHTML='<div class="day-lunar"><strong>'+ob.Lyear3+'年 '+ob.Lleap+ob.Lmc+'月'+ob.Ldc+
@@ -1279,6 +1297,7 @@ function calendarLabel(names){
 }
 
 function renderCalendarMonth(cells,y,m){
+ Cal2.classList.toggle('four-weeks',lun.w0+lun.dn<=28);
  var following=new Lunar();
  following.yueLiCalc(m==12?y+1:y,m==12?1:m+1);
  upcomingDays=lun.lun.slice(0,lun.dn).concat(following.lun.slice(0,following.dn));

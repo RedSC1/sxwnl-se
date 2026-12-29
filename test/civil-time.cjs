@@ -1,6 +1,6 @@
 // node test/civil-time.cjs
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const c=vm.createContext({Math})
+const c=vm.createContext({Math,atob})
 for(const name of ['eph0','lunar','eph','ui'])vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),c)
 const clock=c.civilTime
 // USNO tai-utc.dat: JD at 00:00 UTC, minus 0.5.

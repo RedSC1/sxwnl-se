@@ -3,7 +3,7 @@ const fs = require('node:fs'), vm = require('node:vm')
 const assert = require('node:assert/strict')
 const {execFileSync} = require('node:child_process')
 function load(old) {
-  const ctx = vm.createContext({Math})
+  const ctx = vm.createContext({Math,atob})
   for (const file of ['eph0','lunar','eph','ephB']) {
     const path = 'src/'+file+'.js'
     const code = old ? execFileSync('git',['show','07dbb49:'+path],{encoding:'utf8'}) : fs.readFileSync(path,'utf8')

@@ -24,3 +24,31 @@
 星历校准与核对使用 JPL DE441、DE440 等资料。计算模型、参考系、样本范围与误差口径见[精度说明](docs/accuracy.md)。感谢 QAIU 和上游社区贡献者。
 
 本说明记录原作来源及 SE 修订范围，未对整个项目另行指定 MIT 等统一许可证。
+
+## 中国大陆放假与调休数据
+
+月历采用 [holiday-cn](https://github.com/NateScarlet/holiday-cn/tree/07e46deb75ee1c9510cbd6bfdb0192fb25992276) 年度数据，按实际公历日期合并后压缩为位图。以下许可适用于该数据。
+
+```text
+MIT License
+
+Copyright (c) 2019 NateScarlet
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

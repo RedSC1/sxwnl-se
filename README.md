@@ -14,7 +14,9 @@ SE 使用独立版本号。原作及社区维护版的沿革见[上游说明](RE
 
 ## 界面与功能
 
-![桌面月历，左侧显示当日历法资料、日月升降及本月节气与月相](docs/calendar.png)
+月历角标「休」表示中国大陆放假安排中列明的休息日，「班」表示周末补班。普通周末只显示红色日期。点击日期可查看对应假期。数据来自 [holiday-cn](https://github.com/NateScarlet/holiday-cn)，覆盖 2006-12-30 至 2027-12-31，含跨年补班。范围外沿用原版红字规则，不推测调休。
+
+![2026 年 2 月桌面月历，春节假期标「休」，周末补班标「班」，左侧列出日月升降、节气和月相](docs/calendar.png)
 
 - **月历、年历、气朔**　查看农历日期、节日、干支与节气月相时刻。桌面月历可用方向键切换日期，年历支持多年对照。
 - **日月食、地方食、日食概略**　查询全球食象或观测地可见的日食。桌面版可切换当地过程和全球过程，在时间轴上定位食甚，放大地图查看食带。
@@ -60,9 +62,12 @@ SE 使用独立版本号。原作及社区维护版的沿革见[上游说明](RE
 node test/regression.cjs
 node test/fast-events.cjs
 node test/civil-time.cjs
+node test/holidays.cjs
 node test/solar-year.cjs
 node test/bazi-time.cjs
 ```
+
+运行 `python3 scripts/holidays.py --check` 可核对固定版本的假期数据。已有 holiday-cn 仓库时可加 `--source 本地路径` 离线核对。更新数据时修改脚本中的 `REV`，去掉 `--check` 重新生成，并同步更新覆盖日期、来源和测试。
 
 详见[计算模型与精度验证](docs/accuracy.md)。使用 Python 3.9 或更新版本即可从源码生成离线包，脚本仅依赖标准库。
 
