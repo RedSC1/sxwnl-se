@@ -99,13 +99,16 @@ function dayZone(jd,h){
  var day=jd-h/24;
  return offsetStr(civilTime.utc(day+dt_T(day))?'UTC':'UT1',h);
 }
+function calendarZone(start,end){
+ var first=civilTime.calendarUTC(start),last=civilTime.calendarUTC(end);
+ var label=first?'UTC+8':'UT1+8';
+ if(first==last) return '北京 '+label;
+ var edge=first?civilTime.calendarEnd:civilTime.calendarStart;
+ return '北京 '+label+' → '+(last?'UTC+8':'UT1+8')+'（'+JD.JD2str(J2000+edge).slice(6,11)+' 起）';
+}
 // 年历从上年冬至所在月开始，须在本张历谱的 SSQ.calcY 之后调用。
 function yearZone(){
- var first=dayZone(SSQ.HS[0],8),last=dayZone(SSQ.ZQ[24]-1,8);
- if(first==last) return '北京 '+first;
- var edge=first=='UTC+8'?civilTime.limit:civilTime.table[0][0]-civilTime.table[0][1];
- var date=JD.JD2str(J2000+edge/86400+8/24).slice(6,17);
- return '北京 '+first+' → '+last+'（'+date+' 起）';
+ return calendarZone(SSQ.HS[0],SSQ.ZQ[24]-1);
 }
 function screenTime(tt,tb){
  if(tb==2) return {stamp:JD.JD2str(tt+J2000),label:'TT'};
@@ -602,7 +605,7 @@ function getLunar(){
  if(!Number.isInteger(m) || m<1 || m>12){ Cal_m.focus();Cal_m.select();return; }
  var day=selectedDay==null?null:lun.lun[selectedDay].d;
  lun.yueLiHTML(y,m,curJD);
- eventZone.textContent="北京 "+dayZone(lun.lun[0].d0,8);
+ eventZone.textContent=calendarZone(lun.lun[0].d0,lun.lun[lun.dn-1].d0);
  Cal2.innerHTML=lun.pg1;
  var cells=Cal2.querySelectorAll('.cal-cell'),pick=0;
  renderCalendarMonth(cells,y,m);
@@ -700,7 +703,7 @@ function yearSheet(y,clock){
    var exact=name?obb.qi_accurate2(day):obb.so_accurate2(day);
    var stamp=civilTime.beijing(exact);
    detail='<time>'+stamp.slice(-8)+'</time>';
-   if(int2(exact+0.5)!=day){
+   if(civilTime.calendarDay(exact)!=day){
     different=true;
     detail='<span class="different"><small>'+dateText(stamp)+'</small>'+detail+'</span>';
    }

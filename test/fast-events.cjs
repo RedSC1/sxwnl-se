@@ -7,8 +7,8 @@ let calls = 0
 for (const k of ['sin','cos']) math[k] = x => { calls++; return Math[k](x) }
 const src = ['eph0','lunar'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n')
 // Bind Math locally for the long sweep. nutationLon2 looks up nutB on the global object.
-const {XL,SSQ,obb,dt_T} = vm.runInNewContext(
-  '(function(Math){\n'+src+'\nthis.nutB=nutB;return {XL,SSQ,obb,dt_T};})(Math)', {Math:math})
+const {XL,SSQ,obb,dt_T,civilTime} = vm.runInNewContext(
+  '(function(Math){\n'+src+'\nthis.nutB=nutB;return {XL,SSQ,obb,dt_T,civilTime};})(Math)', {Math:math})
 for (const kind of ['气','朔','望']) {
   const solar = kind==='气', full = kind==='望'
   const step = solar ? Math.PI/12 : Math.PI*2
@@ -28,7 +28,13 @@ for (const kind of ['气','朔','望']) {
     assert.equal(calls,budget)
     const error = Math.abs(tt-dt_T(tt)+8/24-exact)*86400
     assert.ok(error<600,kind+' k='+k+' seconds='+error)
-    if (!full) assert.equal(SSQ.calc(day,kind),day,kind+' k='+k)
+    if (!full) {
+      const midnight = Math.floor(exact)+.5
+      const expected = civilTime.calendarUTC(midnight+.5)
+        ? Math.floor(exact)+Number((solar ? XL.S_aLon_t(w) : XL.MS_aLon_t(w))*36525 >= civilTime.fromClock(midnight-8/24))
+        : day
+      assert.equal(SSQ.calc(day,kind),expected,kind+' k='+k)
+    }
     maxSeconds=Math.max(maxSeconds,error)
     total+=error
     count++

@@ -117,6 +117,9 @@ for(const m of [0,1]) for(let z=0;z<3;z++) {
   }
 }
 console.log({budgets})
+// Isolate the original UT1+8 compatibility comparison from the civil calendar tests.
+const savedEnd = next.civilTime.calendarEnd
+next.civilTime.calendarEnd = next.civilTime.calendarStart
 const a = new old.Lunar(), b = new next.Lunar()
 const changes = {}, eclipses = {}
 function diff(key,date,x,y){
@@ -164,6 +167,7 @@ assert.equal(terms,9600)
 
 assert.equal(phases,19789)
 assert.deepEqual(changes,{})
+next.civilTime.calendarEnd = savedEnd
 assert.equal(eclipses.solar.count,929)
 assert.equal(eclipses.lunar.count,951)
 assert.ok(eclipses.solar.max<1 && eclipses.lunar.max<1)

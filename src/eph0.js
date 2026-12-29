@@ -391,14 +391,30 @@ var JD={ //日期元件
 };
 
 
-// 民用时刻显示。TT、UT1 和农历归日仍按原算法计算。
+// 民用时刻换算与农历归日。固定切换日期只用于排历，不限制通用 UTC 换算。
 // USNO tai-utc.dat：1972-01-01 起 TAI−UTC 为 10 秒。
-// 每项是闰秒生效年月，正号加一秒，负号减一秒。按 IERS Bulletin C 72 覆盖至 2027 年 6 月末。
+// 每项是闰秒生效年月，正号加一秒，负号减一秒。表末沿用最后的 TAI−UTC，按连续 UTC 外推。
 var civilTime={
  changes:[197207,197301,197401,197501,197601,197701,197801,197901,198001,
   198107,198207,198307,198507,198801,199001,199101,199207,199307,199407,
   199601,199707,199901,200601,200901,201207,201507,201701],
- until:202707,
+ // 北京时间日界。首个有 UTC 表值的东八区午夜是 1972-01-02。
+ // 2910-11-26 是本版模型首次超过一小时的午夜。固定此日，后续不再切回。
+ calendarStart:JD.JD(1972,1,2)-J2000+0.5,
+ calendarEnd:JD.JD(2910,11,26)-J2000+0.5,
+ calendarUTC:function(day){
+  return day>=this.calendarStart && day<this.calendarEnd;
+ },
+ // 输入沿用寿星的 UT1+8 日数。按最近的候选午夜选一次日界，用未舍入的 TT 比较。
+ midnightDistance:function(bj){
+  var day=Math.floor(bj)+1, midnight=day-0.5;
+  if(!this.calendarUTC(day)) return bj-midnight;
+  var ut=bj-8/24, tt=ut+dt_T(ut);
+  return ut+dt_T(tt)-this.fromClock(midnight-8/24);
+ },
+ calendarDay:function(bj){
+  return Math.floor(bj)+(this.midnightDistance(bj)>=0?1:0);
+ },
  // J2000 起算，按整秒显示。先在连续的原子时间上舍入，才能正确显示 23:59:60。
  build:function(){
   var offset=10;
@@ -409,14 +425,12 @@ var civilTime={
    offset+=ym<0?-1:1;
    this.table.push([midnight(Math.abs(ym))+offset,offset]);
   }
-  this.limit=midnight(this.until);
-  this.end=this.limit+offset;
  },
  // 民用钟面反算 TT。day 为去掉区时差后的日数，:60 按前一秒传入，另置 leap。
  fromClock:function(day,leap){
   if(!this.table) this.build();
   var sec=Math.round(day*864000000)/10000, a=this.table;
-  if(sec<a[0][0]-a[0][1] || sec>=this.limit) return leap?NaN:day+dt_T(day);
+  if(sec<a[0][0]-a[0][1]) return leap?NaN:day+dt_T(day);
   var i=a.length-1;
   while(i>0 && sec<a[i][0]-a[i][1]) i--;
   var next=a[i+1],last=next && sec>=next[0]-next[1]-1;
@@ -427,7 +441,7 @@ var civilTime={
  utc:function(tt){
   if(!this.table) this.build();
   var tai=Math.round(tt*86400-32.184), a=this.table;
-  if(!(tai>=a[0][0] && tai<this.end)) return '';
+  if(!(tai>=a[0][0])) return '';
   var i=a.length-1;
   while(tai<a[i][0]) i--;
   var utc=tai-a[i][1],next=a[i+1];
@@ -453,7 +467,7 @@ var civilTime={
   return this.stamp(ut+dt_T(tt),h) || JD.JD2str(ut+J2000+h/24);
  },
  beijing:function(day){
-  return this.ut(day-8/24,8);
+  return this.calendarUTC(this.calendarDay(day)) ? this.ut(day-8/24,8) : JD.JD2str(J2000+day);
  }
 };
 

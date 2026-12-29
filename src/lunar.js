@@ -486,15 +486,13 @@ var SSQ={ //实朔实气计算器
  qi_high:function(W){ //较高精度气
   var t = XL.S_aLon_t2(W)*36525;
   t = t - dt_T(t)+8/24;
-  var v = ( (t+0.5) %1 ) * 86400;
-  if(v<1200 || v >86400-1200) t = XL.S_aLon_t(W)*36525 - dt_T(t)+8/24;
+  if(Math.abs(civilTime.midnightDistance(t))*86400<1200) t = obb.qi_accurate(W);
   return  t;
  },
  so_high:function(W){ //较高精度朔
   var t = XL.MS_aLon_t2(W)*36525;
   t = t - dt_T(t)+8/24;
-  var v = ( (t+0.5) %1 ) * 86400;
-  if(v<1800 || v >86400-1800) t = XL.MS_aLon_t(W)*36525 - dt_T(t)+8/24;
+  if(Math.abs(civilTime.midnightDistance(t))*86400<1800) t = obb.so_accurate(W);
   return  t;
  },
 
@@ -576,8 +574,8 @@ var SSQ={ //实朔实气计算器
   var f1=B[0]-pc, f2=B[B.length-1]-pc, f3=2436935;
  
   if( jd<f1 || jd>=f3 ){ //平气朔表中首个之前，使用现代天文算法。1960.1.1以后，使用现代天文算法 (这一部分调用了qi_high和so_high,所以需星历表支持)
-   if(qs=='气') return Math.floor( this.qi_high ( Math.floor((jd+pc-2451259)/365.2422*24) * Math.PI/12 ) +0.5 ); //2451259是1999.3.21,太阳视黄经为0,春分.定气计算
-   else         return Math.floor( this.so_high ( Math.floor((jd+pc-2451551)/29.5306) * Math.PI*2 )      +0.5 ); //2451551是2000.1.7的那个朔日,黄经差为0.定朔计算
+   if(qs=='气') return civilTime.calendarDay( this.qi_high ( Math.floor((jd+pc-2451259)/365.2422*24) * Math.PI/12 ) ); //2451259是1999.3.21,太阳视黄经为0,春分.定气计算
+   else         return civilTime.calendarDay( this.so_high ( Math.floor((jd+pc-2451551)/29.5306) * Math.PI*2 ) ); //2451551是2000.1.7的那个朔日,黄经差为0.定朔计算
   }
 
   if( jd>=f1 && jd<f2 ) { //平气或平朔
@@ -853,7 +851,7 @@ function Lunar(){
   w = int2( (w-0.78)/Math.PI*2 ) * Math.PI/2;
   do {
    d = obb.so_accurate(w);
-   D = int2(d+0.5);
+   D = civilTime.calendarDay(d);
    xn = int2(w/pi2*4+4000000.01)%4;
    w += pi2/4;
    if(D>=Bd0+Bdn) break;
@@ -869,7 +867,7 @@ function Lunar(){
   w = int2( (w-0.13)/pi2*24 ) *pi2/24;
   do {
    d = obb.qi_accurate(w);
-   D = int2(d+0.5);
+   D = civilTime.calendarDay(d);
    xn = int2(w/pi2*24+24000006.01)%24;
    w += pi2/24;
    if(D>=Bd0+Bdn) break;
@@ -971,7 +969,7 @@ function nianLiHTML(y, fg){ //html年历生成
 
   v = obb.so_accurate2(SSQ.HS[i]);
   s2 = '('+ civilTime.beijing(v).substr(9,11)+')';
-  if(int2(v+0.5)!=SSQ.HS[i]) s2 = '<font color=red>'+s2+'</font>';
+  if(civilTime.calendarDay(v)!=SSQ.HS[i]) s2 = '<font color=red>'+s2+'</font>';
   //v=(v+0.5+J2000)%1; if(v>0.5) v=1-v; if(v<8/1440) s2 = '<u>'+s2+'</u>'; //对靠近0点的加注
   s1 += s2 + fg;
 
@@ -985,7 +983,7 @@ function nianLiHTML(y, fg){ //html年历生成
 
     v = obb.qi_accurate2(qi);
     s2 = '('+ civilTime.beijing(v).substr(9,11)+')';
-    if(int2(v+0.5)!=qi) s2 = '<font color=red>'+s2+'</font>';
+    if(civilTime.calendarDay(v)!=qi) s2 = '<font color=red>'+s2+'</font>';
     //v=(v+0.5+J2000)%1; if(v>0.5) v=1-v; if(v<8/1440) s2 = '<u>'+s2+'</u>'; //对靠近0点的加注
     s1 += s2 + fg;
   }
