@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>寿星天文历 SE · 日食</title>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#168b90"/>
+    <stop offset="1" stop-color="#003d46"/>
+  </linearGradient>
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <circle cx="31" cy="33" r="23" fill="#ffcf59"/>
+  <circle cx="33" cy="31" r="19" fill="#053d46"/>
+  <path fill="#fffce5" d="M48 4Q49 15 60 16Q49 17 48 28Q47 17 36 16Q47 15 48 4"/>
+</svg>

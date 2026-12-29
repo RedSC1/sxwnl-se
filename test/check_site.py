@@ -38,6 +38,9 @@ def check():
             html = path.read_text(encoding='utf-8')
             canonical = base if path.name.startswith('index') else base + path.name
             assert canonical in urls and f'rel="canonical" href="{canonical}"' in html
+            for icon in ('favicon.svg', 'favicon.ico'):
+                assert f'href="/{icon}"' in html and (out / icon).is_file()
+            assert 'favicon.png' not in html
             assert html.count(script) == 1 and html.index('window.vaq') < html.index(script)
             assert 'noindex' not in html and 'localhost' not in html
             assert html.count('<title>') == html.count('name="description"') == 1

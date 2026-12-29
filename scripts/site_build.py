@@ -61,7 +61,8 @@ def page(data, name, origin, production):
         f'<title>{escape(title)}</title>',
         f'<meta name="description" content="{escape(summary)}">',
         f'<link rel="canonical" href="{canonical}">',
-        '<link rel="icon" type="image/png" href="/favicon.png">',
+        '<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="64x64">',
+        '<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">',
     ]
     if name == 'index.htm':
         tags.append(f'<link rel="alternate" media="only screen and (max-width: 900px)" href="{origin}/indexmp.htm">')
@@ -105,7 +106,8 @@ def build(env, out):
         target.parent.mkdir(exist_ok=True)
         target.write_bytes(data)
     shutil.copyfile(ROOT / 'docs/calendar.png', out / 'calendar.png')
-    shutil.copyfile(ROOT / 'favicon.ico', out / 'favicon.png')
+    for icon in ('favicon.svg', 'favicon.ico'):
+        shutil.copyfile(ROOT / icon, out / icon)
     ET.ElementTree(sitemap).write(out / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     robots = 'User-agent: *\nAllow: /\n'
     if production:
