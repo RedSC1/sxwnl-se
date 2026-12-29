@@ -1,5 +1,7 @@
 # 寿星天文历 SE 1.0.0
 
+[在线使用](https://sxwnl.redsc1.com/) · [移动版](https://sxwnl.redsc1.com/indexmp.htm) · [使用手册](https://sxwnl.redsc1.com/readme.htm) · [下载离线包](https://github.com/RedSC1/sxwnl-se/releases/download/v1.0.0/sxwnl-se-1.0.0.zip)
+
 寿星天文历 SE（Second Edition）是由 RedSC1 独立维护的天文历算工具，基于许剑伟先生的《寿星天文历》和 [sxwnl 社区维护版](https://github.com/sxwnl/sxwnl)。可在浏览器中离线查询历日、节气、月相和天象，推演日月食，计算指定地点的日月升降。
 
 SE 使用独立版本号。原作及社区维护版的沿革见[上游说明](README-upstream.md)。
